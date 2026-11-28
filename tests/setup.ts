@@ -20,3 +20,4 @@ process.env.NET_MODE = "mock";
 process.env.DATABASE_PATH = ":memory:";
 delete process.env.ANTHROPIC_API_KEY;
 delete process.env.APP_PIN;
+delete process.env.REPORT_SIGNING_KEY;

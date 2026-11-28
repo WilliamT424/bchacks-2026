@@ -39,6 +39,8 @@ const envSchema = z.object({
   APP_PIN: z.string().optional(),
   SHARE_TTL_DAYS: z.coerce.number().int().positive().default(30),
   DATABASE_PATH: z.string().default("./data/app.db"),
+  // ECDSA P-256 private key (PKCS8 PEM) for signed scan reports. Unset: generated once into ./data/.
+  REPORT_SIGNING_KEY: z.string().optional(),
 });
 
 export type Config = z.infer<typeof envSchema>;

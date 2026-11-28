@@ -38,6 +38,14 @@ CREATE TABLE IF NOT EXISTS share_tokens (
   revoked INTEGER NOT NULL DEFAULT 0,
   show_offer INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS signed_reports (
+  id TEXT PRIMARY KEY,
+  appraisal_id TEXT NOT NULL REFERENCES appraisals (id) ON DELETE CASCADE,
+  payload_json TEXT NOT NULL,
+  signature_b64url TEXT NOT NULL,
+  kid TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS vin_cache (vin TEXT PRIMARY KEY, json TEXT NOT NULL, fetched_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS recall_cache (key TEXT PRIMARY KEY, json TEXT NOT NULL, fetched_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS ai_cache (

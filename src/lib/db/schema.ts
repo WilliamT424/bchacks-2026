@@ -36,6 +36,16 @@ export const shareTokens = sqliteTable("share_tokens", {
   showOffer: integer("show_offer").notNull().default(0),
 });
 
+// Signed scan reports. payload_json holds the exact canonical bytes that were signed.
+export const signedReports = sqliteTable("signed_reports", {
+  id: text("id").primaryKey(),
+  appraisalId: text("appraisal_id").notNull(),
+  payloadJson: text("payload_json").notNull(),
+  signatureB64url: text("signature_b64url").notNull(),
+  kid: text("kid").notNull(),
+  createdAt: text("created_at").notNull(),
+});
+
 export const vinCache = sqliteTable("vin_cache", {
   vin: text("vin").primaryKey(),
   json: text("json").notNull(),
