@@ -1,0 +1,347 @@
+{
+  "_fixture": "FIXTURE: demo parts catalog. Prices are plausible but invented, part numbers start with FX-, links go to example.com. Never present this as real data.",
+  "schemaVersion": 1,
+  "retrievedAt": "2026-11-28T02:14:00Z",
+  "vehicles": [
+    {
+      "make": "Volkswagen",
+      "model": "Jetta",
+      "year": 2014,
+      "offers": {
+        "catalytic-converter": [
+          {
+            "title": "Direct-fit catalytic converter (fixture)",
+            "brand": "FixtureCat",
+            "partNumber": "FX-CAT-1418",
+            "kind": "aftermarket",
+            "price": {
+              "amount": 520,
+              "currency": "USD"
+            },
+            "supplier": "AutoParts Store (fixture)",
+            "url": "https://example.com/fixture/cat-1418",
+            "fitment": "confirmed",
+            "fitmentReason": "Fixture listing for 2014 Jetta 1.8T",
+            "notes": [
+              "Fixture note: check CARB compliance for CARB states"
+            ]
+          },
+          {
+            "title": "Genuine OEM catalytic converter (fixture)",
+            "brand": "OEM",
+            "partNumber": "FX-06K131701",
+            "kind": "oem",
+            "price": {
+              "amount": 1450,
+              "currency": "USD"
+            },
+            "supplier": "OEM Dealer Parts (fixture)",
+            "url": "https://example.com/fixture/oem-06k131701",
+            "fitment": "confirmed",
+            "fitmentReason": "Fixture OEM catalog match"
+          }
+        ],
+        "o2-sensor-downstream": [
+          {
+            "title": "Genuine OEM downstream oxygen sensor (fixture)",
+            "brand": "OEM",
+            "partNumber": "FX-OEM-O2-0001",
+            "kind": "oem",
+            "price": {
+              "amount": 95,
+              "currency": "USD"
+            },
+            "supplier": "OEM Dealer Parts (fixture)",
+            "url": "https://example.com/fixture/oem-o2-0001",
+            "fitment": "confirmed",
+            "fitmentReason": "Fixture OEM catalog match"
+          },
+          {
+            "title": "Downstream O2 sensor (fixture)",
+            "brand": "FixtureSense",
+            "partNumber": "FX-O2-2264",
+            "kind": "aftermarket",
+            "price": {
+              "amount": 48,
+              "currency": "USD"
+            },
+            "supplier": "AutoParts Store (fixture)",
+            "url": "https://example.com/fixture/o2-2264",
+            "fitment": "likely",
+            "fitmentReason": "Fixture listing for 2014 Jetta 1.8T"
+          }
+        ],
+        "exhaust-gasket": [
+          {
+            "title": "Exhaust flange gasket (fixture)",
+            "brand": "FixtureSeal",
+            "partNumber": "FX-EG-0142",
+            "kind": "aftermarket",
+            "price": {
+              "amount": 12,
+              "currency": "USD"
+            },
+            "supplier": "AutoParts Store (fixture)",
+            "url": "https://example.com/fixture/eg-0142",
+            "fitment": "likely",
+            "fitmentReason": "Fixture listing for 2014 Jetta 1.8T"
+          }
+        ]
+      }
+    },
+    {
+      "make": "Ford",
+      "model": "F-150",
+      "year": 2012,
+      "offers": {
+        "ignition-coil": [
+          {
+            "title": "Genuine OEM ignition coil (fixture)",
+            "brand": "OEM",
+            "partNumber": "FX-OEM-IC-0002",
+            "kind": "oem",
+            "price": {
+              "amount": 68,
+              "currency": "USD"
+            },
+            "supplier": "OEM Dealer Parts (fixture)",
+            "url": "https://example.com/fixture/oem-ic-0002",
+            "fitment": "confirmed",
+            "fitmentReason": "Fixture OEM catalog match"
+          },
+          {
+            "title": "Ignition coil (fixture)",
+            "brand": "FixtureSpark",
+            "partNumber": "FX-IC-5022",
+            "kind": "aftermarket",
+            "price": {
+              "amount": 32,
+              "currency": "USD"
+            },
+            "supplier": "AutoParts Store (fixture)",
+            "url": "https://example.com/fixture/ic-5022",
+            "fitment": "likely",
+            "fitmentReason": "Fixture listing for 2012 F-150 5.0L"
+          }
+        ],
+        "spark-plug-set": [
+          {
+            "title": "OEM iridium spark plugs, set of 8 (fixture)",
+            "brand": "OEM",
+            "partNumber": "FX-OEM-SP-0003",
+            "kind": "oem",
+            "price": {
+              "amount": 96,
+              "currency": "USD"
+            },
+            "supplier": "OEM Dealer Parts (fixture)",
+            "url": "https://example.com/fixture/oem-sp-0003",
+            "fitment": "confirmed",
+            "fitmentReason": "Fixture OEM catalog match"
+          },
+          {
+            "title": "Iridium spark plugs, set of 8 (fixture)",
+            "brand": "FixtureSpark",
+            "partNumber": "FX-SP-8801",
+            "kind": "aftermarket",
+            "price": {
+              "amount": 58,
+              "currency": "USD"
+            },
+            "supplier": "AutoParts Store (fixture)",
+            "url": "https://example.com/fixture/sp-8801",
+            "fitment": "likely",
+            "fitmentReason": "Fixture listing for 2012 F-150 5.0L"
+          }
+        ],
+        "fuel-injector": [
+          {
+            "title": "Genuine OEM fuel injector (fixture)",
+            "brand": "OEM",
+            "partNumber": "FX-OEM-FI-0004",
+            "kind": "oem",
+            "price": {
+              "amount": 145,
+              "currency": "USD"
+            },
+            "supplier": "OEM Dealer Parts (fixture)",
+            "url": "https://example.com/fixture/oem-fi-0004",
+            "fitment": "confirmed",
+            "fitmentReason": "Fixture OEM catalog match"
+          },
+          {
+            "title": "Fuel injector (fixture)",
+            "brand": "FixtureFlow",
+            "partNumber": "FX-FI-2210",
+            "kind": "aftermarket",
+            "price": {
+              "amount": 85,
+              "currency": "USD"
+            },
+            "supplier": "AutoParts Store (fixture)",
+            "url": "https://example.com/fixture/fi-2210",
+            "fitment": "likely",
+            "fitmentReason": "Fixture listing for 2012 F-150 5.0L"
+          }
+        ]
+      }
+    },
+    {
+      "make": "Toyota",
+      "model": "Camry",
+      "year": 2015,
+      "offers": {
+        "maf-sensor": [
+          {
+            "title": "Genuine OEM mass air flow sensor (fixture)",
+            "brand": "OEM",
+            "partNumber": "FX-OEM-MAF-0005",
+            "kind": "oem",
+            "price": {
+              "amount": 189,
+              "currency": "USD"
+            },
+            "supplier": "OEM Dealer Parts (fixture)",
+            "url": "https://example.com/fixture/oem-maf-0005",
+            "fitment": "confirmed",
+            "fitmentReason": "Fixture OEM catalog match"
+          },
+          {
+            "title": "Mass air flow sensor (fixture)",
+            "brand": "FixtureFlow",
+            "partNumber": "FX-MAF-7741",
+            "kind": "aftermarket",
+            "price": {
+              "amount": 74,
+              "currency": "USD"
+            },
+            "supplier": "AutoParts Store (fixture)",
+            "url": "https://example.com/fixture/maf-7741",
+            "fitment": "likely",
+            "fitmentReason": "Fixture listing for 2015 Camry 2.5L"
+          }
+        ],
+        "vacuum-hose": [
+          {
+            "title": "Genuine OEM PCV hose (fixture)",
+            "brand": "OEM",
+            "partNumber": "FX-OEM-VH-0006",
+            "kind": "oem",
+            "price": {
+              "amount": 36,
+              "currency": "USD"
+            },
+            "supplier": "OEM Dealer Parts (fixture)",
+            "url": "https://example.com/fixture/oem-vh-0006",
+            "fitment": "confirmed",
+            "fitmentReason": "Fixture OEM catalog match"
+          },
+          {
+            "title": "Intake PCV hose (fixture)",
+            "brand": "FixtureSeal",
+            "partNumber": "FX-VH-3310",
+            "kind": "aftermarket",
+            "price": {
+              "amount": 18,
+              "currency": "USD"
+            },
+            "supplier": "AutoParts Store (fixture)",
+            "url": "https://example.com/fixture/vh-3310",
+            "fitment": "likely",
+            "fitmentReason": "Fixture listing for 2015 Camry 2.5L"
+          }
+        ],
+        "pcv-valve": [
+          {
+            "title": "Genuine OEM PCV valve (fixture)",
+            "brand": "OEM",
+            "partNumber": "FX-OEM-PCV-0007",
+            "kind": "oem",
+            "price": {
+              "amount": 22,
+              "currency": "USD"
+            },
+            "supplier": "OEM Dealer Parts (fixture)",
+            "url": "https://example.com/fixture/oem-pcv-0007",
+            "fitment": "confirmed",
+            "fitmentReason": "Fixture OEM catalog match"
+          },
+          {
+            "title": "PCV valve (fixture)",
+            "brand": "FixtureSeal",
+            "partNumber": "FX-PCV-0915",
+            "kind": "aftermarket",
+            "price": {
+              "amount": 9,
+              "currency": "USD"
+            },
+            "supplier": "AutoParts Store (fixture)",
+            "url": "https://example.com/fixture/pcv-0915",
+            "fitment": "likely",
+            "fitmentReason": "Fixture listing for 2015 Camry 2.5L"
+          }
+        ],
+        "fuel-cap": [
+          {
+            "title": "Genuine OEM fuel cap (fixture)",
+            "brand": "OEM",
+            "partNumber": "FX-OEM-GC-0008",
+            "kind": "oem",
+            "price": {
+              "amount": 28,
+              "currency": "USD"
+            },
+            "supplier": "OEM Dealer Parts (fixture)",
+            "url": "https://example.com/fixture/oem-gc-0008",
+            "fitment": "confirmed",
+            "fitmentReason": "Fixture OEM catalog match"
+          },
+          {
+            "title": "Locking fuel cap (fixture)",
+            "brand": "FixtureSeal",
+            "partNumber": "FX-GC-1180",
+            "kind": "aftermarket",
+            "price": {
+              "amount": 14,
+              "currency": "USD"
+            },
+            "supplier": "AutoParts Store (fixture)",
+            "url": "https://example.com/fixture/gc-1180",
+            "fitment": "likely",
+            "fitmentReason": "Fixture listing for 2015 Camry 2.5L"
+          }
+        ],
+        "evap-purge-valve": [
+          {
+            "title": "Genuine OEM EVAP purge valve (fixture)",
+            "brand": "OEM",
+            "partNumber": "FX-OEM-PV-0009",
+            "kind": "oem",
+            "price": {
+              "amount": 96,
+              "currency": "USD"
+            },
+            "supplier": "OEM Dealer Parts (fixture)",
+            "url": "https://example.com/fixture/oem-pv-0009",
+            "fitment": "confirmed",
+            "fitmentReason": "Fixture OEM catalog match"
+          },
+          {
+            "title": "EVAP purge valve (fixture)",
+            "brand": "FixtureFlow",
+            "partNumber": "FX-PV-4402",
+            "kind": "aftermarket",
+            "price": {
+              "amount": 38,
+              "currency": "USD"
+            },
+            "supplier": "AutoParts Store (fixture)",
+            "url": "https://example.com/fixture/pv-4402",
+            "fitment": "likely",
+            "fitmentReason": "Fixture listing for 2015 Camry 2.5L"
+          }
+        ]
+      }
+    }
+  ]
+}

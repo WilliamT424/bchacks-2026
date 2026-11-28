@@ -4,6 +4,7 @@ import { desc, eq } from "drizzle-orm";
 import { z } from "zod/v4";
 import { DiagnosisResultSchema, type DiagnosisResult } from "../ai/schemas";
 import { RecallSchema, VehicleInfoSchema, type Recall, type VehicleInfo } from "../enrich/types";
+import { PartsResultListSchema, type PartsResult } from "../parts/types";
 import { ScanResultSchema, type ScanResult } from "../scan/types";
 import { getDb, type Db } from "./client";
 import { newAppraisalId } from "./ids";
@@ -36,6 +37,7 @@ export type Appraisal = {
   redFlags: RedFlag[] | null;
   recalls: Recall[] | null;
   diagnosis: DiagnosisResult | null;
+  parts: PartsResult[] | null;
 };
 
 export type AppraisalSummary = {
@@ -51,7 +53,7 @@ export type AppraisalSummary = {
 };
 
 export type AppraisalPatch = Partial<
-  Pick<Appraisal, "status" | "scenarioId" | "vehicle" | "scan" | "redFlags" | "recalls" | "diagnosis">
+  Pick<Appraisal, "status" | "scenarioId" | "vehicle" | "scan" | "redFlags" | "recalls" | "diagnosis" | "parts">
 >;
 
 type Row = typeof appraisals.$inferSelect;
@@ -73,6 +75,7 @@ function rowToAppraisal(row: Row): Appraisal {
     redFlags: decodeJsonLenient(RedFlagListSchema, row.redflagsJson, label("redflags_json")),
     recalls: decodeJsonLenient(RecallListSchema, row.recallsJson, label("recalls_json")),
     diagnosis: decodeJsonLenient(DiagnosisResultSchema, row.diagnosisJson, label("diagnosis_json")),
+    parts: decodeJsonLenient(PartsResultListSchema, row.partsJson, label("parts_json")),
   };
 }
 
@@ -143,6 +146,7 @@ export function updateAppraisal(id: string, patch: AppraisalPatch, db: Db = getD
   if (patch.redFlags !== undefined) set.redflagsJson = encodeOrNull(RedFlagListSchema, patch.redFlags);
   if (patch.recalls !== undefined) set.recallsJson = encodeOrNull(RecallListSchema, patch.recalls);
   if (patch.diagnosis !== undefined) set.diagnosisJson = encodeOrNull(DiagnosisResultSchema, patch.diagnosis);
+  if (patch.parts !== undefined) set.partsJson = encodeOrNull(PartsResultListSchema, patch.parts);
   const result = db.update(appraisals).set(set).where(eq(appraisals.id, id)).run();
   return result.changes > 0 ? getAppraisal(id, db) : null;
 }

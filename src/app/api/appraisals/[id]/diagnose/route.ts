@@ -12,6 +12,7 @@ export const POST = handler<{ id: string }>(async (req, { id }) => {
   if (!appraisal.scan) throw new ApiError(409, "scan_required", "Scan the car before asking for a diagnosis.");
 
   const result = await diagnose(buildDiagnosisRequest(appraisal), { scenarioId: appraisal.scenarioId });
-  updateAppraisal(id, { diagnosis: result, status: "diagnosed" });
+  // Parts were found for the old causes, so they go too.
+  updateAppraisal(id, { diagnosis: result, status: "diagnosed", parts: null });
   return json(result);
 });

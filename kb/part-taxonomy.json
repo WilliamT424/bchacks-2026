@@ -1,0 +1,989 @@
+{
+  "_note": "Canonical part types for the parts finder (PLAN.md §14.3). laborDefault (hours) is also the estimate's fallback labor; pseudo types are labor only and are never searched.",
+  "schemaVersion": 1,
+  "types": [
+    {
+      "id": "catalytic-converter",
+      "name": "Catalytic converter",
+      "synonyms": [
+        "cat",
+        "catalyst",
+        "cat converter",
+        "catalytic converter bank 1",
+        "front catalytic converter",
+        "direct-fit catalytic converter",
+        "catalytic converter assembly"
+      ],
+      "searchKeywords": [
+        "catalytic converter",
+        "direct fit catalytic converter"
+      ],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 1.5,
+        "high": 2.5
+      },
+      "notes": [
+        "CARB-compliant unit required in CARB states"
+      ]
+    },
+    {
+      "id": "catalytic-converter-rear",
+      "name": "Rear catalytic converter",
+      "synonyms": [
+        "underbody catalytic converter",
+        "rear cat",
+        "secondary catalytic converter"
+      ],
+      "searchKeywords": [
+        "rear catalytic converter",
+        "underbody catalytic converter"
+      ],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 1.0,
+        "high": 2.0
+      },
+      "notes": [
+        "CARB-compliant unit required in CARB states"
+      ]
+    },
+    {
+      "id": "o2-sensor-upstream",
+      "name": "Upstream oxygen sensor",
+      "synonyms": [
+        "front O2 sensor",
+        "upstream O2 sensor",
+        "pre-cat O2 sensor",
+        "oxygen sensor bank 1 sensor 1",
+        "O2 sensor bank 1 sensor 1",
+        "lambda sensor (front)"
+      ],
+      "searchKeywords": [
+        "upstream oxygen sensor",
+        "O2 sensor bank 1 sensor 1"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 0.4,
+        "high": 1.0
+      },
+      "notes": [
+        "Use anti-seize on threads unless pre-coated"
+      ]
+    },
+    {
+      "id": "o2-sensor-downstream",
+      "name": "Downstream oxygen sensor",
+      "synonyms": [
+        "rear O2 sensor",
+        "downstream O2 sensor",
+        "post-cat O2 sensor",
+        "oxygen sensor bank 1 sensor 2",
+        "O2 sensor bank 1 sensor 2",
+        "lambda sensor (rear)"
+      ],
+      "searchKeywords": [
+        "downstream oxygen sensor",
+        "O2 sensor bank 1 sensor 2"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 0.4,
+        "high": 1.0
+      },
+      "notes": [
+        "Use anti-seize on threads unless pre-coated"
+      ]
+    },
+    {
+      "id": "air-fuel-ratio-sensor",
+      "name": "Air-fuel ratio sensor",
+      "synonyms": [
+        "A/F sensor",
+        "AFR sensor",
+        "air fuel ratio sensor",
+        "wideband O2 sensor",
+        "wideband oxygen sensor"
+      ],
+      "searchKeywords": [
+        "air fuel ratio sensor",
+        "A/F sensor"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 0.5,
+        "high": 1.0
+      },
+      "notes": []
+    },
+    {
+      "id": "ignition-coil",
+      "name": "Ignition coil",
+      "synonyms": [
+        "coil pack",
+        "ignition coil pack",
+        "coil-on-plug",
+        "COP coil",
+        "coil"
+      ],
+      "searchKeywords": [
+        "ignition coil",
+        "coil on plug"
+      ],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 0.3,
+        "high": 1.0
+      },
+      "notes": [
+        "Swap the coil to another cylinder first to confirm"
+      ]
+    },
+    {
+      "id": "spark-plug-set",
+      "name": "Spark plugs (set)",
+      "synonyms": [
+        "spark plug",
+        "spark plugs",
+        "spark plug set",
+        "plugs"
+      ],
+      "searchKeywords": [
+        "spark plugs",
+        "iridium spark plug set"
+      ],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 0.5,
+        "high": 1.5
+      },
+      "notes": [
+        "Replace plugs together as a set"
+      ]
+    },
+    {
+      "id": "fuel-injector",
+      "name": "Fuel injector",
+      "synonyms": [
+        "injector",
+        "fuel injectors"
+      ],
+      "searchKeywords": [
+        "fuel injector"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 1.0,
+        "high": 2.5
+      },
+      "notes": []
+    },
+    {
+      "id": "maf-sensor",
+      "name": "Mass air flow sensor",
+      "synonyms": [
+        "MAF sensor",
+        "MAF",
+        "mass airflow sensor",
+        "air flow meter",
+        "mass air flow (MAF) sensor"
+      ],
+      "searchKeywords": [
+        "mass air flow sensor",
+        "MAF sensor"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 0.2,
+        "high": 0.5
+      },
+      "notes": [
+        "Try cleaning with MAF cleaner before replacing"
+      ]
+    },
+    {
+      "id": "intake-manifold-gasket",
+      "name": "Intake manifold gasket",
+      "synonyms": [
+        "intake gasket",
+        "intake manifold gasket set"
+      ],
+      "searchKeywords": [
+        "intake manifold gasket"
+      ],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 1.5,
+        "high": 3.5
+      },
+      "notes": []
+    },
+    {
+      "id": "pcv-valve",
+      "name": "PCV valve",
+      "synonyms": [
+        "positive crankcase ventilation valve",
+        "PCV",
+        "crankcase breather valve",
+        "oil separator"
+      ],
+      "searchKeywords": [
+        "PCV valve"
+      ],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 0.3,
+        "high": 1.0
+      },
+      "notes": []
+    },
+    {
+      "id": "vacuum-hose",
+      "name": "Vacuum hose",
+      "synonyms": [
+        "vacuum line",
+        "intake hose",
+        "PCV hose",
+        "intake/PCV hose",
+        "intake PCV hose",
+        "vacuum hoses"
+      ],
+      "searchKeywords": [
+        "PCV hose",
+        "intake vacuum hose"
+      ],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 0.3,
+        "high": 1.0
+      },
+      "notes": [
+        "Smoke-test to find the leak before replacing hoses"
+      ]
+    },
+    {
+      "id": "fuel-pump",
+      "name": "Fuel pump",
+      "synonyms": [
+        "fuel pump module",
+        "in-tank fuel pump",
+        "fuel pump assembly"
+      ],
+      "searchKeywords": [
+        "fuel pump module"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 1.5,
+        "high": 3.0
+      },
+      "notes": []
+    },
+    {
+      "id": "fuel-filter",
+      "name": "Fuel filter",
+      "synonyms": [
+        "in-line fuel filter",
+        "fuel strainer"
+      ],
+      "searchKeywords": [
+        "fuel filter"
+      ],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 0.3,
+        "high": 1.0
+      },
+      "notes": []
+    },
+    {
+      "id": "fuel-pressure-sensor",
+      "name": "Fuel pressure sensor",
+      "synonyms": [
+        "fuel rail pressure sensor",
+        "rail pressure sensor"
+      ],
+      "searchKeywords": [
+        "fuel rail pressure sensor"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 0.5,
+        "high": 1.5
+      },
+      "notes": []
+    },
+    {
+      "id": "fuel-cap",
+      "name": "Fuel cap",
+      "synonyms": [
+        "gas cap",
+        "fuel filler cap",
+        "gas tank cap",
+        "fuel tank cap"
+      ],
+      "searchKeywords": [
+        "gas cap",
+        "fuel cap"
+      ],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 0.0,
+        "high": 0.1
+      },
+      "notes": []
+    },
+    {
+      "id": "evap-purge-valve",
+      "name": "EVAP purge valve",
+      "synonyms": [
+        "purge valve",
+        "canister purge valve",
+        "purge solenoid",
+        "EVAP purge solenoid",
+        "purge control valve"
+      ],
+      "searchKeywords": [
+        "EVAP purge valve",
+        "canister purge solenoid"
+      ],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 0.3,
+        "high": 0.8
+      },
+      "notes": []
+    },
+    {
+      "id": "evap-vent-valve",
+      "name": "EVAP vent valve",
+      "synonyms": [
+        "vent valve",
+        "canister vent valve",
+        "vent solenoid",
+        "EVAP vent solenoid",
+        "canister close valve"
+      ],
+      "searchKeywords": [
+        "EVAP vent valve",
+        "canister vent solenoid"
+      ],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 0.3,
+        "high": 1.0
+      },
+      "notes": []
+    },
+    {
+      "id": "evap-hose",
+      "name": "EVAP hose",
+      "synonyms": [
+        "EVAP line",
+        "evaporative emission hose",
+        "evap hoses",
+        "filler neck hose",
+        "vapor hose"
+      ],
+      "searchKeywords": [
+        "EVAP hose"
+      ],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 0.3,
+        "high": 1.5
+      },
+      "notes": [
+        "Smoke-test the EVAP system to find the leak"
+      ]
+    },
+    {
+      "id": "charcoal-canister",
+      "name": "Charcoal canister",
+      "synonyms": [
+        "EVAP canister",
+        "carbon canister",
+        "vapor canister",
+        "charcoal canister assembly"
+      ],
+      "searchKeywords": [
+        "EVAP charcoal canister"
+      ],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 0.8,
+        "high": 2.0
+      },
+      "notes": []
+    },
+    {
+      "id": "thermostat",
+      "name": "Thermostat (with gasket)",
+      "synonyms": [
+        "thermostat",
+        "engine thermostat",
+        "thermostat housing",
+        "thermostat and gasket"
+      ],
+      "searchKeywords": [
+        "thermostat with gasket"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 0.8,
+        "high": 2.0
+      },
+      "notes": [
+        "Refill and bleed the cooling system after replacement"
+      ]
+    },
+    {
+      "id": "coolant-temp-sensor",
+      "name": "Coolant temperature sensor",
+      "synonyms": [
+        "ECT sensor",
+        "engine coolant temperature sensor",
+        "coolant temp sensor",
+        "coolant sensor"
+      ],
+      "searchKeywords": [
+        "engine coolant temperature sensor"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 0.3,
+        "high": 1.0
+      },
+      "notes": []
+    },
+    {
+      "id": "iat-sensor",
+      "name": "Intake air temperature sensor",
+      "synonyms": [
+        "IAT sensor",
+        "air temperature sensor",
+        "intake air temp sensor"
+      ],
+      "searchKeywords": [
+        "intake air temperature sensor"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 0.2,
+        "high": 0.5
+      },
+      "notes": []
+    },
+    {
+      "id": "camshaft-position-sensor",
+      "name": "Camshaft position sensor",
+      "synonyms": [
+        "cam sensor",
+        "CMP sensor",
+        "cam position sensor",
+        "camshaft sensor"
+      ],
+      "searchKeywords": [
+        "camshaft position sensor"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 0.3,
+        "high": 1.0
+      },
+      "notes": []
+    },
+    {
+      "id": "crankshaft-position-sensor",
+      "name": "Crankshaft position sensor",
+      "synonyms": [
+        "crank sensor",
+        "CKP sensor",
+        "crank position sensor",
+        "crankshaft sensor"
+      ],
+      "searchKeywords": [
+        "crankshaft position sensor"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 0.5,
+        "high": 1.5
+      },
+      "notes": []
+    },
+    {
+      "id": "knock-sensor",
+      "name": "Knock sensor",
+      "synonyms": [
+        "detonation sensor"
+      ],
+      "searchKeywords": [
+        "knock sensor"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 0.5,
+        "high": 3.0
+      },
+      "notes": []
+    },
+    {
+      "id": "throttle-body",
+      "name": "Throttle body",
+      "synonyms": [
+        "electronic throttle body",
+        "throttle valve",
+        "throttle body assembly"
+      ],
+      "searchKeywords": [
+        "electronic throttle body"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 0.5,
+        "high": 1.0
+      },
+      "notes": [
+        "Try cleaning before replacing"
+      ]
+    },
+    {
+      "id": "throttle-position-sensor",
+      "name": "Throttle position sensor",
+      "synonyms": [
+        "TPS",
+        "throttle sensor",
+        "TP sensor"
+      ],
+      "searchKeywords": [
+        "throttle position sensor"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 0.3,
+        "high": 0.8
+      },
+      "notes": []
+    },
+    {
+      "id": "idle-air-control-valve",
+      "name": "Idle air control valve",
+      "synonyms": [
+        "IAC valve",
+        "idle control valve",
+        "idle air control motor"
+      ],
+      "searchKeywords": [
+        "idle air control valve"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 0.3,
+        "high": 1.0
+      },
+      "notes": []
+    },
+    {
+      "id": "egr-valve",
+      "name": "EGR valve",
+      "synonyms": [
+        "exhaust gas recirculation valve",
+        "EGR"
+      ],
+      "searchKeywords": [
+        "EGR valve"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 0.8,
+        "high": 2.0
+      },
+      "notes": [
+        "Clean clogged EGR passages at the same time"
+      ]
+    },
+    {
+      "id": "secondary-air-pump",
+      "name": "Secondary air injection pump",
+      "synonyms": [
+        "air pump",
+        "secondary air pump",
+        "SAI pump",
+        "air injection pump"
+      ],
+      "searchKeywords": [
+        "secondary air injection pump"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 1.0,
+        "high": 2.0
+      },
+      "notes": []
+    },
+    {
+      "id": "secondary-air-check-valve",
+      "name": "Secondary air check valve",
+      "synonyms": [
+        "air check valve",
+        "combi valve",
+        "secondary air valve"
+      ],
+      "searchKeywords": [
+        "secondary air check valve"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 0.5,
+        "high": 1.5
+      },
+      "notes": []
+    },
+    {
+      "id": "vvt-solenoid",
+      "name": "Variable valve timing solenoid",
+      "synonyms": [
+        "VVT solenoid",
+        "cam phaser solenoid",
+        "oil control valve",
+        "camshaft adjuster solenoid",
+        "camshaft position actuator solenoid",
+        "variable valve timing (VVT) solenoid"
+      ],
+      "searchKeywords": [
+        "variable valve timing solenoid",
+        "VVT solenoid"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 0.5,
+        "high": 1.5
+      },
+      "notes": [
+        "Check oil level and condition first"
+      ]
+    },
+    {
+      "id": "timing-chain-kit",
+      "name": "Timing chain kit",
+      "synonyms": [
+        "timing chain",
+        "timing chain set",
+        "timing chain tensioner",
+        "timing chain and tensioner"
+      ],
+      "searchKeywords": [
+        "timing chain kit"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 6.0,
+        "high": 12.0
+      },
+      "notes": []
+    },
+    {
+      "id": "engine-oil-and-filter",
+      "name": "Engine oil and filter",
+      "synonyms": [
+        "oil change",
+        "oil and filter",
+        "engine oil",
+        "oil filter"
+      ],
+      "searchKeywords": [
+        "engine oil and filter"
+      ],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 0.3,
+        "high": 0.5
+      },
+      "notes": []
+    },
+    {
+      "id": "battery",
+      "name": "Battery",
+      "synonyms": [
+        "12V battery",
+        "car battery",
+        "12 volt battery",
+        "starting battery"
+      ],
+      "searchKeywords": [
+        "car battery"
+      ],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 0.2,
+        "high": 0.5
+      },
+      "notes": [
+        "Some cars need the new battery registered with a scan tool"
+      ]
+    },
+    {
+      "id": "alternator",
+      "name": "Alternator",
+      "synonyms": [
+        "generator",
+        "charging alternator"
+      ],
+      "searchKeywords": [
+        "alternator"
+      ],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 1.0,
+        "high": 2.5
+      },
+      "notes": []
+    },
+    {
+      "id": "voltage-regulator",
+      "name": "Voltage regulator",
+      "synonyms": [
+        "alternator voltage regulator",
+        "charging voltage regulator"
+      ],
+      "searchKeywords": [
+        "alternator voltage regulator"
+      ],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 0.5,
+        "high": 1.5
+      },
+      "notes": []
+    },
+    {
+      "id": "engine-control-module",
+      "name": "Engine control module",
+      "synonyms": [
+        "ECM",
+        "PCM",
+        "engine computer",
+        "powertrain control module"
+      ],
+      "searchKeywords": [
+        "engine control module"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 1.0,
+        "high": 2.0
+      },
+      "notes": [
+        "Usually needs programming to the VIN at a dealer"
+      ]
+    },
+    {
+      "id": "wheel-speed-sensor",
+      "name": "Wheel speed sensor",
+      "synonyms": [
+        "ABS sensor",
+        "ABS wheel speed sensor",
+        "wheel sensor"
+      ],
+      "searchKeywords": [
+        "ABS wheel speed sensor"
+      ],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 0.5,
+        "high": 1.0
+      },
+      "notes": []
+    },
+    {
+      "id": "vehicle-speed-sensor",
+      "name": "Vehicle speed sensor",
+      "synonyms": [
+        "VSS",
+        "speed sensor",
+        "output speed sensor",
+        "transmission output speed sensor"
+      ],
+      "searchKeywords": [
+        "vehicle speed sensor"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 0.5,
+        "high": 1.0
+      },
+      "notes": []
+    },
+    {
+      "id": "input-speed-sensor",
+      "name": "Input speed sensor",
+      "synonyms": [
+        "turbine speed sensor",
+        "input shaft speed sensor",
+        "input/turbine speed sensor"
+      ],
+      "searchKeywords": [
+        "transmission input speed sensor"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 0.8,
+        "high": 2.5
+      },
+      "notes": []
+    },
+    {
+      "id": "transmission-range-sensor",
+      "name": "Transmission range sensor",
+      "synonyms": [
+        "neutral safety switch",
+        "PRNDL switch",
+        "range sensor",
+        "gear position switch"
+      ],
+      "searchKeywords": [
+        "transmission range sensor"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 0.8,
+        "high": 2.0
+      },
+      "notes": []
+    },
+    {
+      "id": "torque-converter-solenoid",
+      "name": "Torque converter clutch solenoid",
+      "synonyms": [
+        "TCC solenoid",
+        "lock-up solenoid",
+        "torque converter solenoid"
+      ],
+      "searchKeywords": [
+        "torque converter clutch solenoid"
+      ],
+      "oemPreferredDefault": true,
+      "laborDefault": {
+        "low": 1.5,
+        "high": 3.5
+      },
+      "notes": []
+    },
+    {
+      "id": "exhaust-gasket",
+      "name": "Exhaust gasket",
+      "synonyms": [
+        "exhaust manifold gasket",
+        "exhaust flange gasket",
+        "flange gasket",
+        "downpipe gasket"
+      ],
+      "searchKeywords": [
+        "exhaust flange gasket"
+      ],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 0.5,
+        "high": 1.5
+      },
+      "notes": []
+    },
+    {
+      "id": "flex-pipe",
+      "name": "Exhaust flex pipe",
+      "synonyms": [
+        "flex pipe",
+        "exhaust flex joint",
+        "flex joint"
+      ],
+      "searchKeywords": [
+        "exhaust flex pipe"
+      ],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 0.8,
+        "high": 1.5
+      },
+      "notes": []
+    },
+    {
+      "id": "engine-air-filter",
+      "name": "Engine air filter",
+      "synonyms": [
+        "air filter",
+        "air cleaner element",
+        "engine air cleaner"
+      ],
+      "searchKeywords": [
+        "engine air filter"
+      ],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 0.1,
+        "high": 0.3
+      },
+      "notes": []
+    },
+    {
+      "id": "serpentine-belt",
+      "name": "Serpentine belt",
+      "synonyms": [
+        "drive belt",
+        "accessory belt",
+        "fan belt",
+        "multi-rib belt"
+      ],
+      "searchKeywords": [
+        "serpentine belt"
+      ],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 0.3,
+        "high": 0.8
+      },
+      "notes": []
+    },
+    {
+      "id": "wiring-repair",
+      "name": "Wiring repair",
+      "synonyms": [
+        "wiring",
+        "connector repair",
+        "harness repair",
+        "wiring/connector",
+        "wiring and connectors"
+      ],
+      "searchKeywords": [],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 0.5,
+        "high": 2.0
+      },
+      "notes": [
+        "Labor only: no part to search for"
+      ],
+      "pseudo": true
+    },
+    {
+      "id": "diagnostic-labor",
+      "name": "Diagnostic labor",
+      "synonyms": [
+        "diagnosis",
+        "diagnostic time",
+        "further diagnosis"
+      ],
+      "searchKeywords": [],
+      "oemPreferredDefault": false,
+      "laborDefault": {
+        "low": 0.5,
+        "high": 1.0
+      },
+      "notes": [
+        "Labor only: no part to search for"
+      ],
+      "pseudo": true
+    }
+  ]
+}
