@@ -2,6 +2,7 @@
 import "server-only";
 import { desc, eq } from "drizzle-orm";
 import { z } from "zod/v4";
+import { DiagnosisResultSchema, type DiagnosisResult } from "../ai/schemas";
 import { RecallSchema, VehicleInfoSchema, type Recall, type VehicleInfo } from "../enrich/types";
 import { ScanResultSchema, type ScanResult } from "../scan/types";
 import { getDb, type Db } from "./client";
@@ -34,6 +35,7 @@ export type Appraisal = {
   scan: ScanResult | null;
   redFlags: RedFlag[] | null;
   recalls: Recall[] | null;
+  diagnosis: DiagnosisResult | null;
 };
 
 export type AppraisalSummary = {
@@ -49,7 +51,7 @@ export type AppraisalSummary = {
 };
 
 export type AppraisalPatch = Partial<
-  Pick<Appraisal, "status" | "scenarioId" | "vehicle" | "scan" | "redFlags" | "recalls">
+  Pick<Appraisal, "status" | "scenarioId" | "vehicle" | "scan" | "redFlags" | "recalls" | "diagnosis">
 >;
 
 type Row = typeof appraisals.$inferSelect;
@@ -70,6 +72,7 @@ function rowToAppraisal(row: Row): Appraisal {
     scan: decodeJsonLenient(ScanResultSchema, row.scanJson, label("scan_json")),
     redFlags: decodeJsonLenient(RedFlagListSchema, row.redflagsJson, label("redflags_json")),
     recalls: decodeJsonLenient(RecallListSchema, row.recallsJson, label("recalls_json")),
+    diagnosis: decodeJsonLenient(DiagnosisResultSchema, row.diagnosisJson, label("diagnosis_json")),
   };
 }
 
@@ -139,6 +142,7 @@ export function updateAppraisal(id: string, patch: AppraisalPatch, db: Db = getD
   if (patch.scan !== undefined) set.scanJson = encodeOrNull(ScanResultSchema, patch.scan);
   if (patch.redFlags !== undefined) set.redflagsJson = encodeOrNull(RedFlagListSchema, patch.redFlags);
   if (patch.recalls !== undefined) set.recallsJson = encodeOrNull(RecallListSchema, patch.recalls);
+  if (patch.diagnosis !== undefined) set.diagnosisJson = encodeOrNull(DiagnosisResultSchema, patch.diagnosis);
   const result = db.update(appraisals).set(set).where(eq(appraisals.id, id)).run();
   return result.changes > 0 ? getAppraisal(id, db) : null;
 }
