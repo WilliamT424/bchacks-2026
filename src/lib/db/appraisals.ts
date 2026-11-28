@@ -4,6 +4,9 @@ import { desc, eq } from "drizzle-orm";
 import { z } from "zod/v4";
 import { DiagnosisResultSchema, type DiagnosisResult } from "../ai/schemas";
 import { RecallSchema, VehicleInfoSchema, type Recall, type VehicleInfo } from "../enrich/types";
+import { EstimateSchema, type Estimate } from "../estimate/estimate";
+import { OrderSchema, type Order } from "../order/order";
+import { SelectionSchema, type Selection } from "../order/selection";
 import { PartsResultListSchema, type PartsResult } from "../parts/types";
 import { ScanResultSchema, type ScanResult } from "../scan/types";
 import { getDb, type Db } from "./client";
@@ -38,6 +41,9 @@ export type Appraisal = {
   recalls: Recall[] | null;
   diagnosis: DiagnosisResult | null;
   parts: PartsResult[] | null;
+  selection: Selection | null;
+  estimate: Estimate | null;
+  order: Order | null;
 };
 
 export type AppraisalSummary = {
@@ -53,7 +59,7 @@ export type AppraisalSummary = {
 };
 
 export type AppraisalPatch = Partial<
-  Pick<Appraisal, "status" | "scenarioId" | "vehicle" | "scan" | "redFlags" | "recalls" | "diagnosis" | "parts">
+  Pick<Appraisal, "status" | "scenarioId" | "vehicle" | "scan" | "redFlags" | "recalls" | "diagnosis" | "parts" | "selection" | "estimate" | "order">
 >;
 
 type Row = typeof appraisals.$inferSelect;
@@ -76,6 +82,9 @@ function rowToAppraisal(row: Row): Appraisal {
     recalls: decodeJsonLenient(RecallListSchema, row.recallsJson, label("recalls_json")),
     diagnosis: decodeJsonLenient(DiagnosisResultSchema, row.diagnosisJson, label("diagnosis_json")),
     parts: decodeJsonLenient(PartsResultListSchema, row.partsJson, label("parts_json")),
+    selection: decodeJsonLenient(SelectionSchema, row.selectedCausesJson, label("selected_causes_json")),
+    estimate: decodeJsonLenient(EstimateSchema, row.estimateJson, label("estimate_json")),
+    order: decodeJsonLenient(OrderSchema, row.orderJson, label("order_json")),
   };
 }
 
@@ -147,6 +156,9 @@ export function updateAppraisal(id: string, patch: AppraisalPatch, db: Db = getD
   if (patch.recalls !== undefined) set.recallsJson = encodeOrNull(RecallListSchema, patch.recalls);
   if (patch.diagnosis !== undefined) set.diagnosisJson = encodeOrNull(DiagnosisResultSchema, patch.diagnosis);
   if (patch.parts !== undefined) set.partsJson = encodeOrNull(PartsResultListSchema, patch.parts);
+  if (patch.selection !== undefined) set.selectedCausesJson = encodeOrNull(SelectionSchema, patch.selection);
+  if (patch.estimate !== undefined) set.estimateJson = encodeOrNull(EstimateSchema, patch.estimate);
+  if (patch.order !== undefined) set.orderJson = encodeOrNull(OrderSchema, patch.order);
   const result = db.update(appraisals).set(set).where(eq(appraisals.id, id)).run();
   return result.changes > 0 ? getAppraisal(id, db) : null;
 }

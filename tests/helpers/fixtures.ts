@@ -53,6 +53,9 @@ export function makeAppraisal(overrides: Partial<Appraisal> = {}): Appraisal {
     recalls: [],
     diagnosis: null,
     parts: null,
+    selection: null,
+    estimate: null,
+    order: null,
     ...overrides,
   };
 }

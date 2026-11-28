@@ -4,6 +4,7 @@ import { z } from "zod/v4";
 import { getAppraisal, updateAppraisal } from "@/lib/db/appraisals";
 import { findParts, mergePartsResults } from "@/lib/parts/resolver";
 import { ApiError, handler, json, notFound, readJson, requirePin } from "../../../_lib/http";
+import { currentSelection, recompute } from "../../../_lib/recompute";
 
 const PartsBodySchema = z.object({ needKeys: z.array(z.string().min(1).max(200)).max(50).optional() });
 
@@ -23,6 +24,8 @@ export const POST = handler<{ id: string }>(async (req, { id }) => {
     needKeys,
   });
   const parts = mergePartsResults(appraisal.parts ?? [], fresh, diagnosis);
-  updateAppraisal(id, { parts });
+  // New prices change the estimate and order, so keep the stored ones current.
+  const computed = recompute({ ...appraisal, parts }, currentSelection(appraisal));
+  updateAppraisal(id, { parts, estimate: computed?.estimate ?? null, order: computed?.order ?? null });
   return json({ parts });
 });

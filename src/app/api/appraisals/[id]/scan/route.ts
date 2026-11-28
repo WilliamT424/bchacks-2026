@@ -25,6 +25,9 @@ export const PUT = handler<{ id: string }>(async (req, { id }) => {
     // A new scan makes everything computed from the old one stale.
     diagnosis: null,
     parts: null,
+    selection: null,
+    estimate: null,
+    order: null,
   });
   return json({ redFlags, vehicle, recalls, notices });
 });
