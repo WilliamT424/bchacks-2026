@@ -7,6 +7,7 @@ import { getDb, type Db } from "../db/client";
 import type { VehicleInfo } from "../enrich/types";
 import { readPartsCache, writePartsCache, partsCacheKey } from "./cache";
 import { defaultNeeds, listNeeds, type PartNeedRef } from "./needs";
+import { claudeWebProvider } from "./providers/claudeWeb";
 import { mockCatalogProvider } from "./providers/mock";
 import { pickOffers, priceRangeFor, rankOffers } from "./rank";
 import { searchLinksFor } from "./searchLinks";
@@ -16,8 +17,9 @@ const MOCK_TIMEOUT_MS = 2_000;
 const LIVE_TIMEOUT_MS = 40_000;
 const CONCURRENCY = 3;
 
+// The Claude web provider switches itself on only when AI_MODE=live. eBay (P1) isn't built.
 export function defaultProviders(): PartsProvider[] {
-  return [mockCatalogProvider];
+  return [mockCatalogProvider, claudeWebProvider];
 }
 
 export type FindPartsInput = {
