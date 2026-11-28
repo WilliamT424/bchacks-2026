@@ -9,9 +9,3 @@ Add transport.ts and elm327.ts: serial queue, prompt framing, init sequence, tim
 ## Done when
 Tests with a fake transport cover fragmented responses, timeouts and a forbidden command.
 
-## Result
-No branch.
-
-```
-the agent changed no files
-```
