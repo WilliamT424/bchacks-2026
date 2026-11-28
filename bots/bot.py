@@ -3,6 +3,7 @@
 
   bot.py plan  (laptops) asks the local model for one task and pushes it.
   bot.py work  (desktop) takes the oldest task, runs Cline, checks, and merges.
+                 It queues follow-ups, and plans its own task when the queue is empty.
 
 This script does all the git work. The models only write plans and code.
 """
@@ -22,6 +23,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BRANCH = "overnight"  # bots never touch main
 TODO, DONE, FAILED = (ROOT / "tasks" / n for n in ("todo", "done", "failed"))
+IDEA = ROOT / ".bot-new-task.md"  # the coder leaves a follow-up task here
+MAX_FOLLOWUP_QUEUE = 60
 PROTECTED = ["bots", "tasks", "GOALS.md", "PLAN.md", "AGENTS.md", ".gitignore"]  # the coder may not change these
 
 
@@ -160,6 +163,7 @@ def check():
 
 
 def run_cline(task, minutes):
+    IDEA.unlink(missing_ok=True)
     (ROOT / ".bot-task.md").write_text(
         "Implement the task below in this repository.\n"
         "- Follow AGENTS.md. PLAN.md is large: read only the sections the task names.\n"
@@ -167,7 +171,9 @@ def run_cline(task, minutes):
         "- Do not run git commands. Commits are handled for you.\n"
         f"- Do not edit {', '.join(PROTECTED)}.\n"
         "- Do not touch files outside this repository.\n"
-        "- Update README.md if setup, structure, or behaviour changes.\n\n"
+        "- Update README.md if setup, structure, or behaviour changes.\n"
+        "- If you see other needed work outside this task, do not do it now. Describe ONE follow-up in "
+        f"{IDEA.name} as '# Title', '## Why', '## What to change', '## Done when'.\n\n"
         + task, encoding="utf-8")
     cline = shutil.which("cline")
     try:
@@ -178,6 +184,25 @@ def run_cline(task, minutes):
         log("cline finished: " + (r.stdout + r.stderr).strip()[-300:])
     except subprocess.TimeoutExpired:
         log("cline timed out")
+
+
+def queue_followup():
+    """Turn the coder's follow-up note into a queued task. Call after sync()."""
+    if not IDEA.exists():
+        return
+    text = IDEA.read_text(encoding="utf-8", errors="replace").strip()
+    IDEA.unlink()
+    match = re.match(r"#\s+(.+)", text)
+    slug = slugify(match.group(1)) if match else ""
+    if not slug or "## Done when" not in text:
+        log("follow-up was not in the task format, skipped")
+    elif slug in names(TODO, 999) + names(DONE, 999) + names(FAILED, 999):
+        log(f"follow-up already exists, skipped: {slug}")
+    elif len(list(TODO.glob("*.md"))) >= MAX_FOLLOWUP_QUEUE:
+        log("queue is full, follow-up dropped")
+    else:
+        (TODO / f"{datetime.now():%m%d-%H%M%S}_followup_{slug}.md").write_text(text + "\n", encoding="utf-8")
+        log(f"queued follow-up: {slug}")
 
 
 def finish(task_path, dest, note):
@@ -226,6 +251,7 @@ def work_once(args):
         if not ok:
             output = "merge conflict"
             git("merge", "--abort", check=False)
+    queue_followup()  # committed together with the task result
     if ok:
         finish(task_path, DONE, f"Merged from `{branch}`.")
         git("commit", "-qm", f"chore: merge task {slug}\n\nWhat: merged {branch}\n"
@@ -279,8 +305,9 @@ def main():
             else:
                 result = work_once(args)
                 if result is None:
-                    log("no tasks, waiting")
-                    pause = 120
+                    log("no tasks, thinking of one")
+                    plan_once(args)
+                    pause = 60
                 else:
                     failures = 0 if result else failures + 1
         except Exception as e:  # keep going through network or model hiccups

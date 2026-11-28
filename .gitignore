@@ -78,6 +78,7 @@ tmp/
 # Overnight bots
 .botclone
 .bot-task.md
+.bot-new-task.md
 
 # App data and test output
 data/

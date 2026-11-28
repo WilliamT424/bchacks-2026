@@ -11,6 +11,8 @@ laptop B (9B) ─┘        ▲                                                 
 
 - `main` is yours. Bots only push `overnight` and `task/*`.
 - Planners only add files to `tasks/todo/`, each with a unique name, so they don't conflict.
+- The desktop also creates tasks: the coder can leave one follow-up per task, and when the queue is empty
+  the worker plans a task itself.
 - Run **one** worker. There is no locking, so a second worker would take the same task.
 
 ## Before the first night
@@ -104,7 +106,7 @@ The first tasks build the foundation everything else depends on, so watch at lea
 and read the code before leaving it.
 
 ```powershell
-python bots/bot.py plan --hours 0.01 --max-todo 50     # one planner round
+python bots/bot.py plan --hours 0.01 --wait 1 --max-todo 50   # one planner round
 python bots/bot.py work --hours 0.01 --minutes 45      # one task (the scaffold is slow)
 ```
 
