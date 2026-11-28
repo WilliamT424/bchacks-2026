@@ -4,6 +4,7 @@ One line per deviation or judgement call.
 
 | Date | Task | Decision | Reason |
 |------|------|----------|--------|
+| 2026-11-28 | queue | Backend built by hand on backend/person4; bot tasks 160, 170, 180, 230, 250, 260-290, 310, 330, 340 and 1128-122458 moved to tasks/done. Bots keep the OBD layer, mock car, scan orchestrator and red-flag rules | Team decided one Claude Code agent owns the whole backend, so the bots don't rebuild it |
 | 2026-11-28 | queue | UI tasks moved to `tasks/frontend/`. Tasks 330, 340, 350 and 360 split into a logic half (bots) and a UI half (frontend) | A human frontend developer now owns the UI, so bots and the human don't edit the same files |
 | 2026-11-28 | backend §17 | New backend schemas use `zod/v4` (bundled in the installed zod 3.25); `config.ts` stays on the v3 API | v4 has the built-in JSON-Schema export §7.2 asks for, which the AI tool schemas need |
 | 2026-11-28 | backend §10.2 | The backend created `src/lib/scan/types.ts` (the `ScanResult` zod schema only, per §10.2, with monitor names taken from §8.8). The orchestrator (task 120) should build on it | The appraisal API must validate scans before the scan layer exists |

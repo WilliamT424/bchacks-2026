@@ -8,3 +8,6 @@ Add src/lib/enrich and the api/vin and api/recalls routes. Recall fixtures use F
 
 ## Done when
 Mock mode returns fixtures for each demo scenario without network access.
+
+## Result
+Done by hand on branch backend/person4, merged into claude/hackathon-frontend-setup-4tr7zv (17d0757).

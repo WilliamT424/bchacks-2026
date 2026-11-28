@@ -8,3 +8,6 @@ Add parts/verifyUrls.ts and rank.ts.
 
 ## Done when
 Tests cover the four URL cases, dedupe and price range.
+
+## Result
+Done by hand on branch backend/person4, merged into claude/hackathon-frontend-setup-4tr7zv (17d0757).

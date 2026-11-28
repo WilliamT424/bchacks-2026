@@ -26,7 +26,8 @@ SQLite or Node crypto start with `// @vitest-environment node`. The signed scan 
 - `main` is the humans' branch. The bots push only to `overnight` and `task/*` (see bots/README.md).
 - The human frontend developer owns the UI: pages and layouts in `src/app` (except `src/app/api`),
   `src/components`, `src/styles` and the Playwright tests. The UI backlog is `tasks/frontend/`.
-- The bots build the logic the UI calls: `src/lib`, `src/app/api`, `kb/` and unit tests. Their queue is `tasks/todo/`.
+- This session also owns the server: `src/app/api`, `src/lib/{db,ai,enrich,parts,report,estimate,order}` and `kb/`.
+- The bots own the car side: `src/lib/{obd,sim,scan,rules}`. Their queue is `tasks/todo/`.
   Read their code before building on it, and don't edit their files unless the task needs it.
 
 ## How to work here

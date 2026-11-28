@@ -26,8 +26,8 @@ PLAN.md was written for a different loop setup. Where it mentions these, use thi
 - `src/lib/{obd,sim,scan,rules,estimate,order,units,money}`: pure TypeScript. No React, no Node-only APIs,
   no DOM (except the Web Bluetooth transport).
 - `src/lib/{ai,enrich,db}` and `src/lib/parts/providers`: start with `import 'server-only'`.
-- The UI belongs to the human frontend developer. Overnight agents don't edit pages or layouts in `src/app`
-  (route handlers in `src/app/api` are fine), `src/components` or `src/styles`.
+- Humans own the UI and the server. Overnight agents work only in `src/lib/{obd,sim,scan,rules}` and their tests,
+  plus the one-line hook in `src/app/api/_lib/redflags.ts` when task 140 asks for it.
 
 ## Working
 - Do one task. Make the smallest change that meets "Done when". Don't change the product scope.

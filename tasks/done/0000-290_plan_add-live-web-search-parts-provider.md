@@ -8,3 +8,6 @@ Add providers/claudeWeb.ts (research then extract). Off unless AI_MODE=live.
 
 ## Done when
 Tests with a stubbed client prove unseen URLs are dropped.
+
+## Result
+Done by hand on branch backend/person4, merged into claude/hackathon-frontend-setup-4tr7zv (17d0757).

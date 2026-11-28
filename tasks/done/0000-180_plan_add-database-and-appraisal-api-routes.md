@@ -8,3 +8,6 @@ Add drizzle schema, client, and routes to create, list, read appraisals and save
 
 ## Done when
 Integration test: create, save the hero scan, read back red flags.
+
+## Result
+Done by hand on branch backend/person4, merged into claude/hackathon-frontend-setup-4tr7zv (17d0757).

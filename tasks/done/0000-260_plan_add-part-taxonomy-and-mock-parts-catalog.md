@@ -8,3 +8,6 @@ Add kb/part-taxonomy.json (at least 40 types), kb/labor-defaults.json and the mo
 
 ## Done when
 Synonyms resolve to the right type and demo needs return offers.
+
+## Result
+Done by hand on branch backend/person4, merged into claude/hackathon-frontend-setup-4tr7zv (17d0757).

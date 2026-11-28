@@ -8,3 +8,6 @@ Add ai/schemas.ts with post-validation checks, a KB-only fallback, a hero fixtur
 
 ## Done when
 Tests cover each post-validation rule.
+
+## Result
+Done by hand on branch backend/person4, merged into claude/hackathon-frontend-setup-4tr7zv (17d0757).

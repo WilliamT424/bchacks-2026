@@ -9,3 +9,6 @@ data for a token. No report page or QR code: the frontend developer builds those
 
 ## Done when
 A test shows the report data has no dealer-only offer math by default.
+
+## Result
+Done by hand on branch backend/person4, merged into claude/hackathon-frontend-setup-4tr7zv (17d0757).

@@ -8,3 +8,6 @@ Add ai/client.ts, diagnose.ts and the system prompt with one repair retry, timeo
 
 ## Done when
 Tests with a stubbed client cover success, repair, failure and cache hit.
+
+## Result
+Done by hand on branch backend/person4, merged into claude/hackathon-frontend-setup-4tr7zv (17d0757).

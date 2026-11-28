@@ -17,9 +17,10 @@ Demo car "cleared-jetta" → scan → red flag "codes cleared 9 miles ago, P0420
 parts → estimate → parts order CSV → customer report link.
 
 ## Who builds what
-A human frontend developer builds the UI: pages and layouts in `src/app` (except `src/app/api`),
-`src/components`, `src/styles` and the Playwright tests. Their backlog is `tasks/frontend/`.
-Bots build the logic the UI calls: `src/lib`, `src/app/api` route handlers, `kb/`, unit and integration tests.
+Humans (with Claude Code) build the UI and the server: pages, components, styles, Playwright tests,
+`src/app/api`, `src/lib/{db,ai,enrich,parts,report,estimate,order}` and `kb/`. The UI backlog is `tasks/frontend/`.
+Bots build the car side: the OBD layer, mock car scenarios, scan orchestrator and red-flag rules
+(`src/lib/{obd,sim,scan,rules}`) and their unit tests.
 
 ## Priorities (most important first)
 1. Anything broken in the demo flow above
@@ -32,7 +33,7 @@ Bots build the logic the UI calls: `src/lib`, `src/app/api` route handlers, `kb/
 §15 estimate, §16 UI, §17 database, §18 API, §19 config, §20 testing
 
 ## Never propose
-- UI work: pages, components, styles, layout, Playwright tests (the frontend developer owns these)
+- UI or server work: pages, components, styles, Playwright tests, API routes, database, AI, parts, estimate, reports
 - Anything that writes to the car (clearing codes, coding, actuator tests)
 - Accounts, payments, real ordering, DMS integration, iOS Bluetooth
 - New frameworks or paid services not already in PLAN.md
