@@ -21,6 +21,9 @@ npm run dev      # start the app
 npm run check    # typecheck, lint, test
 ```
 
+In VS Code, open the folder (`code .`) and install the recommended extensions when asked: ESLint, Tailwind CSS IntelliSense, Vitest and Playwright.
+The workspace settings in `.vscode/` use the project's TypeScript, fix lint on save and keep LF line endings on Windows.
+
 If the project needs environment variables, list their names (never their values) in `.env.example`, then copy it to `.env`.
 
 ## Project structure
