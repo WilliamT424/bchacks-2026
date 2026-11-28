@@ -13,7 +13,10 @@ export type PostValidation = { diagnosis: Diagnosis; warnings: string[]; errors:
 const LIKELIHOOD_ORDER: Record<Likelihood, number> = { high: 0, medium: 1, low: 2 };
 const KIND_ORDER = { stored: 0, pending: 1, permanent: 2 } as const;
 
-export const RESCAN_NOTE = "Re-scan after a 50-mile mixed drive so the unfinished self-tests can complete.";
+export function rescanNote(units: "imperial" | "metric"): string {
+  const drive = units === "metric" ? "an 80 km" : "a 50-mile";
+  return `Re-scan after ${drive} mixed drive so the unfinished self-tests can complete.`;
+}
 const RESCAN_PATTERN = /\bre-?scan|scan (it )?again|drive cycle/i;
 
 const URL_PATTERN = /\b(?:https?:\/\/|www\.)[^\s)>\]]+/gi;
@@ -146,7 +149,7 @@ export function postValidate(input: Diagnosis, request: DiagnosisRequest): PostV
   const clearedRecently = request.redFlags.some((r) => r.id === "RF-CLEARED-RECENT");
   if (request.dtcs.length === 0 && clearedRecently && !diagnosis.generalNotes.some((n) => RESCAN_PATTERN.test(n))) {
     warnings.push("Added re-scan advice (codes were reset recently)");
-    diagnosis = { ...diagnosis, generalNotes: [...diagnosis.generalNotes.slice(0, 4), RESCAN_NOTE] };
+    diagnosis = { ...diagnosis, generalNotes: [...diagnosis.generalNotes.slice(0, 4), rescanNote(request.units)] };
   }
 
   const parsed = DiagnosisSchema.safeParse(diagnosis);

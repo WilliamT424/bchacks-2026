@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import heroFixture from "@/lib/ai/fixtures/diagnosis/cleared-jetta.json";
-import { looksLikePartNumber, postValidate, RESCAN_NOTE, scrubText } from "@/lib/ai/postValidate";
+import { looksLikePartNumber, postValidate, rescanNote, scrubText } from "@/lib/ai/postValidate";
 import { buildDiagnosisRequest } from "@/lib/ai/request";
 import { DiagnosisSchema, type Diagnosis, type DiagnosisRequest } from "@/lib/ai/schemas";
 import { heroRedFlags, makeAppraisal } from "../../helpers/fixtures";
@@ -107,7 +107,10 @@ describe("rule 5: re-scan advice after a recent reset", () => {
 
   it("adds the note when no codes but RF-CLEARED-RECENT fired", () => {
     const result = postValidate(empty, noCodes);
-    expect(result.diagnosis.generalNotes).toEqual([RESCAN_NOTE]);
+    expect(result.diagnosis.generalNotes).toEqual([rescanNote("imperial")]);
+    expect(postValidate(empty, { ...noCodes, units: "metric" }).diagnosis.generalNotes).toEqual([
+      "Re-scan after an 80 km mixed drive so the unfinished self-tests can complete.",
+    ]);
   });
 
   it("doesn't add it twice, or when the flag didn't fire", () => {

@@ -87,6 +87,8 @@ export type DiagnosisRequest = {
   live: ScanResult["live"];
   redFlags: Array<Pick<RedFlag, "id" | "severity" | "title">>;
   region: string;
+  // How to write distances in the text: miles or kilometres (config UNITS).
+  units: "imperial" | "metric";
 };
 
 // What POST /api/appraisals/:id/diagnose returns and appraisals.diagnosis_json stores.

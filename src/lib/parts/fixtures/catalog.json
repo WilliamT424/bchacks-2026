@@ -1,5 +1,5 @@
 {
-  "_fixture": "FIXTURE: demo parts catalog. Prices are plausible but invented, part numbers start with FX-, links go to example.com. Never present this as real data.",
+  "_fixture": "FIXTURE: demo parts catalog. Prices (USD and CAD) are plausible but invented, part numbers start with FX-, links go to example.com. Never present this as real data.",
   "schemaVersion": 1,
   "retrievedAt": "2026-11-28T02:14:00Z",
   "vehicles": [
@@ -14,9 +14,9 @@
             "brand": "FixtureCat",
             "partNumber": "FX-CAT-1418",
             "kind": "aftermarket",
-            "price": {
-              "amount": 520,
-              "currency": "USD"
+            "prices": {
+              "USD": 520,
+              "CAD": 712
             },
             "supplier": "AutoParts Store (fixture)",
             "url": "https://example.com/fixture/cat-1418",
@@ -31,9 +31,9 @@
             "brand": "OEM",
             "partNumber": "FX-06K131701",
             "kind": "oem",
-            "price": {
-              "amount": 1450,
-              "currency": "USD"
+            "prices": {
+              "USD": 1450,
+              "CAD": 1987
             },
             "supplier": "OEM Dealer Parts (fixture)",
             "url": "https://example.com/fixture/oem-06k131701",
@@ -47,9 +47,9 @@
             "brand": "OEM",
             "partNumber": "FX-OEM-O2-0001",
             "kind": "oem",
-            "price": {
-              "amount": 95,
-              "currency": "USD"
+            "prices": {
+              "USD": 95,
+              "CAD": 130
             },
             "supplier": "OEM Dealer Parts (fixture)",
             "url": "https://example.com/fixture/oem-o2-0001",
@@ -61,9 +61,9 @@
             "brand": "FixtureSense",
             "partNumber": "FX-O2-2264",
             "kind": "aftermarket",
-            "price": {
-              "amount": 48,
-              "currency": "USD"
+            "prices": {
+              "USD": 48,
+              "CAD": 66
             },
             "supplier": "AutoParts Store (fixture)",
             "url": "https://example.com/fixture/o2-2264",
@@ -77,9 +77,9 @@
             "brand": "FixtureSeal",
             "partNumber": "FX-EG-0142",
             "kind": "aftermarket",
-            "price": {
-              "amount": 12,
-              "currency": "USD"
+            "prices": {
+              "USD": 12,
+              "CAD": 16
             },
             "supplier": "AutoParts Store (fixture)",
             "url": "https://example.com/fixture/eg-0142",
@@ -100,9 +100,9 @@
             "brand": "OEM",
             "partNumber": "FX-OEM-IC-0002",
             "kind": "oem",
-            "price": {
-              "amount": 68,
-              "currency": "USD"
+            "prices": {
+              "USD": 68,
+              "CAD": 93
             },
             "supplier": "OEM Dealer Parts (fixture)",
             "url": "https://example.com/fixture/oem-ic-0002",
@@ -114,9 +114,9 @@
             "brand": "FixtureSpark",
             "partNumber": "FX-IC-5022",
             "kind": "aftermarket",
-            "price": {
-              "amount": 32,
-              "currency": "USD"
+            "prices": {
+              "USD": 32,
+              "CAD": 44
             },
             "supplier": "AutoParts Store (fixture)",
             "url": "https://example.com/fixture/ic-5022",
@@ -130,9 +130,9 @@
             "brand": "OEM",
             "partNumber": "FX-OEM-SP-0003",
             "kind": "oem",
-            "price": {
-              "amount": 96,
-              "currency": "USD"
+            "prices": {
+              "USD": 96,
+              "CAD": 132
             },
             "supplier": "OEM Dealer Parts (fixture)",
             "url": "https://example.com/fixture/oem-sp-0003",
@@ -144,9 +144,9 @@
             "brand": "FixtureSpark",
             "partNumber": "FX-SP-8801",
             "kind": "aftermarket",
-            "price": {
-              "amount": 58,
-              "currency": "USD"
+            "prices": {
+              "USD": 58,
+              "CAD": 79
             },
             "supplier": "AutoParts Store (fixture)",
             "url": "https://example.com/fixture/sp-8801",
@@ -160,9 +160,9 @@
             "brand": "OEM",
             "partNumber": "FX-OEM-FI-0004",
             "kind": "oem",
-            "price": {
-              "amount": 145,
-              "currency": "USD"
+            "prices": {
+              "USD": 145,
+              "CAD": 199
             },
             "supplier": "OEM Dealer Parts (fixture)",
             "url": "https://example.com/fixture/oem-fi-0004",
@@ -174,9 +174,9 @@
             "brand": "FixtureFlow",
             "partNumber": "FX-FI-2210",
             "kind": "aftermarket",
-            "price": {
-              "amount": 85,
-              "currency": "USD"
+            "prices": {
+              "USD": 85,
+              "CAD": 116
             },
             "supplier": "AutoParts Store (fixture)",
             "url": "https://example.com/fixture/fi-2210",
@@ -197,9 +197,9 @@
             "brand": "OEM",
             "partNumber": "FX-OEM-MAF-0005",
             "kind": "oem",
-            "price": {
-              "amount": 189,
-              "currency": "USD"
+            "prices": {
+              "USD": 189,
+              "CAD": 259
             },
             "supplier": "OEM Dealer Parts (fixture)",
             "url": "https://example.com/fixture/oem-maf-0005",
@@ -211,9 +211,9 @@
             "brand": "FixtureFlow",
             "partNumber": "FX-MAF-7741",
             "kind": "aftermarket",
-            "price": {
-              "amount": 74,
-              "currency": "USD"
+            "prices": {
+              "USD": 74,
+              "CAD": 101
             },
             "supplier": "AutoParts Store (fixture)",
             "url": "https://example.com/fixture/maf-7741",
@@ -227,9 +227,9 @@
             "brand": "OEM",
             "partNumber": "FX-OEM-VH-0006",
             "kind": "oem",
-            "price": {
-              "amount": 36,
-              "currency": "USD"
+            "prices": {
+              "USD": 36,
+              "CAD": 49
             },
             "supplier": "OEM Dealer Parts (fixture)",
             "url": "https://example.com/fixture/oem-vh-0006",
@@ -241,9 +241,9 @@
             "brand": "FixtureSeal",
             "partNumber": "FX-VH-3310",
             "kind": "aftermarket",
-            "price": {
-              "amount": 18,
-              "currency": "USD"
+            "prices": {
+              "USD": 18,
+              "CAD": 25
             },
             "supplier": "AutoParts Store (fixture)",
             "url": "https://example.com/fixture/vh-3310",
@@ -257,9 +257,9 @@
             "brand": "OEM",
             "partNumber": "FX-OEM-PCV-0007",
             "kind": "oem",
-            "price": {
-              "amount": 22,
-              "currency": "USD"
+            "prices": {
+              "USD": 22,
+              "CAD": 30
             },
             "supplier": "OEM Dealer Parts (fixture)",
             "url": "https://example.com/fixture/oem-pcv-0007",
@@ -271,9 +271,9 @@
             "brand": "FixtureSeal",
             "partNumber": "FX-PCV-0915",
             "kind": "aftermarket",
-            "price": {
-              "amount": 9,
-              "currency": "USD"
+            "prices": {
+              "USD": 9,
+              "CAD": 12
             },
             "supplier": "AutoParts Store (fixture)",
             "url": "https://example.com/fixture/pcv-0915",
@@ -287,9 +287,9 @@
             "brand": "OEM",
             "partNumber": "FX-OEM-GC-0008",
             "kind": "oem",
-            "price": {
-              "amount": 28,
-              "currency": "USD"
+            "prices": {
+              "USD": 28,
+              "CAD": 38
             },
             "supplier": "OEM Dealer Parts (fixture)",
             "url": "https://example.com/fixture/oem-gc-0008",
@@ -301,9 +301,9 @@
             "brand": "FixtureSeal",
             "partNumber": "FX-GC-1180",
             "kind": "aftermarket",
-            "price": {
-              "amount": 14,
-              "currency": "USD"
+            "prices": {
+              "USD": 14,
+              "CAD": 19
             },
             "supplier": "AutoParts Store (fixture)",
             "url": "https://example.com/fixture/gc-1180",
@@ -317,9 +317,9 @@
             "brand": "OEM",
             "partNumber": "FX-OEM-PV-0009",
             "kind": "oem",
-            "price": {
-              "amount": 96,
-              "currency": "USD"
+            "prices": {
+              "USD": 96,
+              "CAD": 132
             },
             "supplier": "OEM Dealer Parts (fixture)",
             "url": "https://example.com/fixture/oem-pv-0009",
@@ -331,9 +331,9 @@
             "brand": "FixtureFlow",
             "partNumber": "FX-PV-4402",
             "kind": "aftermarket",
-            "price": {
-              "amount": 38,
-              "currency": "USD"
+            "prices": {
+              "USD": 38,
+              "CAD": 52
             },
             "supplier": "AutoParts Store (fixture)",
             "url": "https://example.com/fixture/pv-4402",

@@ -2,7 +2,7 @@
 // of the ai_cache key, so old cached answers stop being served.
 import "server-only";
 
-export const DIAGNOSE_PROMPT_VERSION = "diagnose-v1";
+export const DIAGNOSE_PROMPT_VERSION = "diagnose-v2";
 
 export const DIAGNOSE_SYSTEM_PROMPT = `You are an experienced, ASE-certified master technician helping a car dealership appraise a trade-in
 and helping the car's owner understand the result. You receive read-only OBD-II scan data.

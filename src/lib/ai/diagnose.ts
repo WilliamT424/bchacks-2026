@@ -139,7 +139,7 @@ export async function diagnose(request: DiagnosisRequest, opts: DiagnoseOptions 
   const now = opts.now ?? new Date();
 
   if (mode === "mock") {
-    const fixture = diagnosisFixtureFor(opts.scenarioId);
+    const fixture = diagnosisFixtureFor(opts.scenarioId, request.units);
     const warnings: string[] = [];
     if (fixture) {
       const parsed = DiagnosisSchema.safeParse(fixture);

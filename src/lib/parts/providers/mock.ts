@@ -6,7 +6,10 @@ import catalogJson from "../fixtures/catalog.json";
 import { normalizePartNumber } from "../rank";
 import { PartOfferSchema, type PartOffer, type PartsProvider } from "../types";
 
-const CatalogOfferSchema = PartOfferSchema.omit({ retrievedAt: true, source: true, verified: true, partNumberNormalized: true });
+// Fixture prices are given per currency (USD and CAD) so CURRENCY=CAD demos have prices too.
+const CatalogOfferSchema = PartOfferSchema.omit({ retrievedAt: true, source: true, verified: true, partNumberNormalized: true, price: true }).extend({
+  prices: z.record(z.string(), z.number().nonnegative()),
+});
 const CatalogSchema = z.object({
   schemaVersion: z.literal(1),
   retrievedAt: z.string(),
@@ -35,8 +38,9 @@ export const mockCatalogProvider: PartsProvider = {
     );
     const offers = vehicle?.offers[q.partType.id] ?? [];
     return offers.map(
-      (o): PartOffer => ({
+      ({ prices, ...o }): PartOffer => ({
         ...o,
+        price: prices[q.currency] === undefined ? undefined : { amount: prices[q.currency], currency: q.currency },
         partNumberNormalized: o.partNumber ? normalizePartNumber(o.partNumber) : undefined,
         retrievedAt: catalog.retrievedAt,
         source: "mock",

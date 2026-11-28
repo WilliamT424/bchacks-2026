@@ -1,6 +1,7 @@
 // Builds the diagnosis request from an appraisal (PLAN.md §13.1). Only vehicle data goes in:
 // never the customer's name, the VIN or any id (PLAN.md §5.4).
 import "server-only";
+import { config } from "../config";
 import type { Appraisal } from "../db/appraisals";
 import { kbLookup } from "./kb";
 import type { DiagnosisRequest } from "./schemas";
@@ -45,6 +46,7 @@ export function buildDiagnosisRequest(appraisal: Appraisal): DiagnosisRequest {
     live: scan.live,
     redFlags: (appraisal.redFlags ?? []).map((r) => ({ id: r.id, severity: r.severity, title: r.title })),
     region: appraisal.region,
+    units: config.UNITS,
   };
 }
 
@@ -59,6 +61,9 @@ export function diagnosisUserMessage(request: DiagnosisRequest): string {
     "```json",
     JSON.stringify(request),
     "```",
+    request.units === "metric"
+      ? "Write distances in kilometres (km). All distances in the data are in km."
+      : "Write distances in miles (1 mile = 1.609 km). All distances in the data are in km.",
     "Call the submit_diagnosis tool with your answer.",
   ];
   return lines.filter(Boolean).join("\n");
