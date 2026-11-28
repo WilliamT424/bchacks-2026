@@ -15,6 +15,14 @@ Trade-in Truth: a read-only OBD-II car scanner web app for trade-in appraisals, 
 
 `npm install`, `npm run dev`, `npm run check` (typecheck, lint, test), `npm run build`. `npm run test:e2e` is planned (PLAN.md §20.2) but has no Playwright config or tests yet.
 
+## Branches and ownership
+
+- `main` is the humans' branch. The bots push only to `overnight` and `task/*` (see bots/README.md).
+- The human frontend developer owns the UI: pages and layouts in `src/app` (except `src/app/api`),
+  `src/components`, `src/styles` and the Playwright tests. The UI backlog is `tasks/frontend/`.
+- The bots build the logic the UI calls: `src/lib`, `src/app/api`, `kb/` and unit tests. Their queue is `tasks/todo/`.
+  Read their code before building on it, and don't edit their files unless the task needs it.
+
 ## How to work here
 
 - Hackathon pace: build the simplest thing that works for the demo. Avoid premature abstraction.
