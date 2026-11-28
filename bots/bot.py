@@ -77,23 +77,24 @@ def names(folder, last=15):
 
 # ---------- planner ----------
 
-def ask_model(url, model, prompt, max_tokens=6000):
+def ask_model(url, model, prompt, max_tokens=None):
     def call(path, body=None):
         req = urllib.request.Request(
             url + path, data=json.dumps(body).encode() if body else None,
             headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=900) as res:
+        with urllib.request.urlopen(req, timeout=1800) as res:
             return json.load(res)
 
     if not model:
         model = next(m["id"] for m in call("/models")["data"] if "embed" not in m["id"])
-    reply = call("/chat/completions", {
-        "model": model, "temperature": 0.8, "max_tokens": max_tokens,
-        "messages": [{"role": "user", "content": prompt}]})
+    body = {"model": model, "temperature": 0.8, "messages": [{"role": "user", "content": prompt}]}
+    if max_tokens:  # otherwise the loaded context length is the only limit
+        body["max_tokens"] = max_tokens
+    reply = call("/chat/completions", body)
     choice = reply["choices"][0]
     text = choice["message"]["content"] or ""
     if choice.get("finish_reason") == "length":
-        log("the model hit its length limit before finishing (long thinking, or context too small)")
+        log("the model hit its length limit before finishing (long thinking, context too small, or --max-tokens too low)")
     return text.split("</think>")[-1].strip()
 
 
@@ -285,8 +286,8 @@ def main():
     ap.add_argument("--url", default="http://localhost:1234/v1")
     ap.add_argument("--model", help="model id; default is the first one LM Studio lists")
     ap.add_argument("--minutes", type=int, default=30, help="time limit per task")
-    ap.add_argument("--max-tokens", type=int, default=6000,
-                    help="longest planner reply, including thinking")
+    ap.add_argument("--max-tokens", type=int,
+                    help="cap the planner reply, including thinking; default is no cap")
     args = ap.parse_args()
 
     # sync() deletes uncommitted work, so only run where the user has opted in.
