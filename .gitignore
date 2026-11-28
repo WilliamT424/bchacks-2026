@@ -1,0 +1,76 @@
+# Secrets (never commit these)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+serviceAccount*.json
+secrets.*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+
+# Claude Code local settings
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Node / web
+node_modules/
+.next/
+.nuxt/
+.svelte-kit/
+.expo/
+.vercel/
+.netlify/
+.turbo/
+dist/
+build/
+out/
+coverage/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Java / Kotlin / Android
+*.class
+target/
+.gradle/
+local.properties
+
+# Swift / iOS
+DerivedData/
+xcuserdata/
+
+# Rust
+# target/ is already ignored above
+
+# Logs and temp files
+*.log
+logs/
+tmp/
+.cache/
+
+# Local databases
+*.sqlite
+*.sqlite3
+*.db
