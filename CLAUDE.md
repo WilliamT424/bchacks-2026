@@ -14,6 +14,12 @@ Trade-in Truth: a read-only OBD-II car scanner web app for trade-in appraisals, 
 ## Commands
 
 `npm install`, `npm run dev`, `npm run check` (typecheck, lint, test), `npm run build`. `npm run test:e2e` is planned (PLAN.md §20.2) but has no Playwright config or tests yet.
+`npm run eval:ai` is the LIVE AI eval (PLAN.md §13.7): human-run only, needs Anthropic credentials, never run it in tests.
+
+Backend layout: route handlers in `src/app/api/**` (shared helpers in `src/app/api/_lib`), server code in
+`src/lib/{db,ai,enrich,parts,report}`, pure logic in `src/lib/{estimate,order}`, data in `kb/`. Tests that touch
+SQLite or Node crypto start with `// @vitest-environment node`. The signed scan report is described in
+[docs/signed-report.md](docs/signed-report.md).
 
 ## Branches and ownership
 

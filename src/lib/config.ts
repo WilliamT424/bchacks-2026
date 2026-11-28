@@ -13,6 +13,8 @@ const envSchema = z.object({
   AI_MODEL_EXTRACT: z.string().default("claude-haiku-5-5"),
   PARTS_MAX_SEARCHES_PER_NEED: z.coerce.number().int().positive().default(4),
   PARTS_MAX_NEEDS_PER_APPRAISAL: z.coerce.number().int().positive().default(8),
+  // Web search tool version for the live parts finder. The newer version needs a recent model.
+  PARTS_WEB_SEARCH_TOOL: z.enum(["web_search_20260209", "web_search_20250305"]).default("web_search_20260209"),
 
   // eBay (P1, optional)
   EBAY_CLIENT_ID: z.string().optional(),
@@ -37,6 +39,8 @@ const envSchema = z.object({
   APP_PIN: z.string().optional(),
   SHARE_TTL_DAYS: z.coerce.number().int().positive().default(30),
   DATABASE_PATH: z.string().default("./data/app.db"),
+  // ECDSA P-256 private key (PKCS8 PEM) for signed scan reports. Unset: generated once into ./data/.
+  REPORT_SIGNING_KEY: z.string().optional(),
 });
 
 export type Config = z.infer<typeof envSchema>;

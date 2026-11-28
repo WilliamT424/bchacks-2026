@@ -1,0 +1,74 @@
+// drizzle table definitions (PLAN.md §17.1). Timestamps are ISO-8601 strings. The matching
+// CREATE TABLE statements live in client.ts and run at startup.
+import "server-only";
+import { integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+
+export const APPRAISAL_STATUSES = ["draft", "scanned", "diagnosed", "estimated", "shared"] as const;
+export type AppraisalStatus = (typeof APPRAISAL_STATUSES)[number];
+
+export const appraisals = sqliteTable("appraisals", {
+  id: text("id").primaryKey(),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+  status: text("status", { enum: APPRAISAL_STATUSES }).notNull(),
+  customerFirstName: text("customer_first_name"),
+  userOdometerKm: real("user_odometer_km").notNull(),
+  baseValueCents: integer("base_value_cents"),
+  region: text("region").notNull(),
+  vehicleJson: text("vehicle_json"),
+  scanJson: text("scan_json"),
+  redflagsJson: text("redflags_json"),
+  recallsJson: text("recalls_json"),
+  diagnosisJson: text("diagnosis_json"),
+  partsJson: text("parts_json"),
+  estimateJson: text("estimate_json"),
+  selectedCausesJson: text("selected_causes_json"),
+  orderJson: text("order_json"),
+  scenarioId: text("scenario_id"),
+});
+
+export const shareTokens = sqliteTable("share_tokens", {
+  token: text("token").primaryKey(),
+  appraisalId: text("appraisal_id").notNull(),
+  createdAt: text("created_at").notNull(),
+  expiresAt: text("expires_at").notNull(),
+  revoked: integer("revoked").notNull().default(0),
+  showOffer: integer("show_offer").notNull().default(0),
+});
+
+// Signed scan reports. payload_json holds the exact canonical bytes that were signed.
+export const signedReports = sqliteTable("signed_reports", {
+  id: text("id").primaryKey(),
+  appraisalId: text("appraisal_id").notNull(),
+  payloadJson: text("payload_json").notNull(),
+  signatureB64url: text("signature_b64url").notNull(),
+  kid: text("kid").notNull(),
+  createdAt: text("created_at").notNull(),
+});
+
+export const vinCache = sqliteTable("vin_cache", {
+  vin: text("vin").primaryKey(),
+  json: text("json").notNull(),
+  fetchedAt: text("fetched_at").notNull(),
+});
+
+export const recallCache = sqliteTable("recall_cache", {
+  key: text("key").primaryKey(),
+  json: text("json").notNull(),
+  fetchedAt: text("fetched_at").notNull(),
+});
+
+export const aiCache = sqliteTable("ai_cache", {
+  key: text("key").primaryKey(),
+  kind: text("kind").notNull(),
+  json: text("json").notNull(),
+  createdAt: text("created_at").notNull(),
+  expiresAt: text("expires_at").notNull(),
+});
+
+export const partsCache = sqliteTable("parts_cache", {
+  key: text("key").primaryKey(),
+  json: text("json").notNull(),
+  createdAt: text("created_at").notNull(),
+  expiresAt: text("expires_at").notNull(),
+});

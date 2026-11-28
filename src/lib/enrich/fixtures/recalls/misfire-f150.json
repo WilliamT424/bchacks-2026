@@ -1,0 +1,26 @@
+{
+  "_fixture": "FIXTURE: invented example recalls for the demo. Not real NHTSA campaigns.",
+  "Count": 2,
+  "Message": "FIXTURE data",
+  "make": "FORD",
+  "model": "F-150",
+  "modelYear": "2012",
+  "results": [
+    {
+      "NHTSACampaignNumber": "FIXTURE-0002",
+      "Component": "EXAMPLE COMPONENT (FIXTURE)",
+      "Summary": "Example recall used by the demo. This is fixture data, not a real recall.",
+      "Consequence": "Example consequence text for the demo.",
+      "Remedy": "Example remedy text for the demo.",
+      "ReportReceivedDate": "01/02/2026"
+    },
+    {
+      "NHTSACampaignNumber": "FIXTURE-0003",
+      "Component": "EXAMPLE COMPONENT (FIXTURE)",
+      "Summary": "Second example recall used by the demo. This is fixture data, not a real recall.",
+      "Consequence": "Example consequence text for the demo.",
+      "Remedy": "Example remedy text for the demo.",
+      "ReportReceivedDate": "01/02/2026"
+    }
+  ]
+}

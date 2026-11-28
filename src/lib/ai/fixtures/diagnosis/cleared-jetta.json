@@ -1,0 +1,56 @@
+{
+  "summaryForDealer": "Codes were cleared about 9 miles ago, and P0420 is still in permanent memory, so the catalyst efficiency fault was likely not repaired. Expect a catalytic converter replacement; check the downstream O2 sensor first.",
+  "summaryForCustomer": "Your car's computer still remembers a problem with the part that cleans the exhaust. The most likely cause is a worn catalytic converter, which is common at this mileage.",
+  "findings": [
+    {
+      "code": "P0420",
+      "kinds": ["permanent"],
+      "title": "Catalyst System Efficiency Below Threshold (Bank 1)",
+      "plainEnglish": "The catalytic converter cleans the exhaust. The car measured that it isn't cleaning as well as it should.",
+      "urgency": "monitor",
+      "driveable": "yes",
+      "causes": [
+        {
+          "id": "worn-cat",
+          "title": "Worn catalytic converter",
+          "likelihood": "high",
+          "why": "Common on this engine above 100k miles, and the permanent code survived a recent memory reset, so the fault came back on its own.",
+          "confirmBy": [
+            "Compare upstream and downstream O2 sensor activity with a scan tool at a steady 2500 rpm",
+            "Check for exhaust leaks ahead of the downstream sensor"
+          ],
+          "repair": "Replace catalytic converter (bank 1)",
+          "parts": [
+            { "partType": "Catalytic converter", "position": "Bank 1", "qty": 1, "oemPreferred": false, "notes": "CARB-compliant unit required in CARB states" }
+          ],
+          "laborHours": { "low": 1.5, "high": 2.5 }
+        },
+        {
+          "id": "o2-downstream",
+          "title": "Faulty downstream oxygen sensor",
+          "likelihood": "medium",
+          "why": "A slow rear sensor can make a healthy catalyst look worn.",
+          "confirmBy": ["Watch downstream sensor voltage at a steady 2500 rpm; it should stay fairly flat"],
+          "repair": "Replace downstream O2 sensor",
+          "parts": [
+            { "partType": "Downstream oxygen sensor", "position": "Bank 1 Sensor 2", "qty": 1, "oemPreferred": true }
+          ],
+          "laborHours": { "low": 0.5, "high": 1.0 }
+        },
+        {
+          "id": "exhaust-leak",
+          "title": "Exhaust leak before the rear sensor",
+          "likelihood": "low",
+          "why": "A leak lets outside air in and skews the sensor readings.",
+          "confirmBy": ["Smoke test the exhaust", "Listen for ticking at a cold start"],
+          "repair": "Repair the exhaust leak or replace the gasket",
+          "parts": [{ "partType": "Exhaust gasket", "qty": 1, "oemPreferred": false }],
+          "laborHours": { "low": 0.5, "high": 1.5 }
+        }
+      ],
+      "relatedCodes": ["P0430", "P0137", "P0141"]
+    }
+  ],
+  "generalNotes": ["Re-scan after a 50-mile mixed drive so the unfinished self-tests can complete."],
+  "disclaimer": "Based on read-only scan data. Confirm with a hands-on inspection before repairs."
+}
