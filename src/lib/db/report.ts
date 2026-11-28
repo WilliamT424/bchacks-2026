@@ -1,0 +1,159 @@
+// Customer report data for /r/[token] (PLAN.md §16.6 S8). Built field by field from customer-safe
+// data only: no customer name, VIN, base value, dealer text or raw log. Offer math is included only
+// when the dealer shared it (show_offer).
+import "server-only";
+import type { Urgency } from "../ai/schemas";
+import { config } from "../config";
+import { RECALL_LOOKUP_URL } from "../enrich/recalls";
+import type { MonitorName } from "../scan/types";
+import { getAppraisal } from "./appraisals";
+import { getDb, type Db } from "./client";
+import { checkShareToken } from "./share";
+
+const MONITOR_LABELS: Record<MonitorName, string> = {
+  misfire: "Misfire check",
+  fuelSystem: "Fuel system",
+  components: "Engine components",
+  catalyst: "Catalytic converter",
+  heatedCatalyst: "Heated catalytic converter",
+  evap: "Fuel vapor (EVAP) system",
+  secondaryAir: "Secondary air system",
+  acRefrigerant: "A/C refrigerant",
+  o2Sensor: "Oxygen sensors",
+  o2Heater: "Oxygen sensor heaters",
+  egrVvt: "EGR / variable valve timing",
+  nmhcCatalyst: "Diesel catalyst",
+  noxScr: "NOx / SCR system",
+  boostPressure: "Boost pressure",
+  exhaustGasSensor: "Exhaust gas sensor",
+  pmFilter: "Particulate filter",
+};
+
+const URGENCY_TEXT: Record<Urgency, string> = {
+  safety: "Get this fixed before driving much more",
+  soon: "Get this fixed soon",
+  monitor: "Keep an eye on it",
+  cosmetic: "Not urgent",
+};
+
+const DRIVEABLE_TEXT = { yes: "OK to drive", "yes-with-caution": "Drive with care", no: "Don't drive until it's fixed" } as const;
+
+export type Range = { low: number; expected: number; high: number };
+
+export type ReportData = {
+  generatedAt: string;
+  scannedAt: string | null;
+  units: "imperial" | "metric";
+  currency: string;
+  vehicle: { year: number; make: string; model: string; trim?: string } | null;
+  odometerKm: number;
+  summary: string | null;
+  redFlags: Array<{ id: string; severity: "high" | "medium" | "info"; text: string }>;
+  findings: Array<{
+    code: string;
+    title: string;
+    plainEnglish: string;
+    likelyFix: string | null;
+    urgency: Urgency;
+    urgencyText: string;
+    driveableText: string;
+    cost: Range | null;
+  }>;
+  couldntCheck: { unfinishedSelfTests: string[]; notes: string[] };
+  recalls: { count: number; items: Array<{ campaignNumber: string; component: string; summary: string }>; lookupUrl: string; note: string };
+  costs: { totals: Range; lines: Array<{ label: string; low: number; expected: number; high: number; note?: string }> } | null;
+  parts: Array<{ partType: string; position?: string; qty: number; brand?: string; partNumber?: string; unitPrice: number | null; supplier: string }>;
+  // Only when the dealer chose "Share offer math with customer".
+  offer?: { base: number; suggested: number; deduction: number; explanation: string[] };
+  demoData: boolean;
+  notice: string | null;
+  disclaimer: string[];
+};
+
+export type ReportResult = { ok: true; report: ReportData } | { ok: false; reason: "not_found" | "expired" | "revoked" };
+
+export function buildReportData(token: string, now: Date = new Date(), db: Db = getDb()): ReportResult {
+  const check = checkShareToken(token, now, db);
+  if (!check.ok) return check;
+  const a = getAppraisal(check.share.appraisalId, db);
+  if (!a) return { ok: false, reason: "not_found" };
+
+  const scan = a.scan;
+  const diagnosis = a.diagnosis?.diagnosis ?? null;
+  const estimate = a.estimate;
+
+  const findings: ReportData["findings"] = (diagnosis?.findings ?? []).map((f) => {
+    const lines = (estimate?.lines ?? []).filter((l) => l.findingCode === f.code);
+    const cost = lines.length
+      ? lines.reduce((r, l) => ({ low: r.low + l.low, expected: r.expected + l.expected, high: r.high + l.high }), { low: 0, expected: 0, high: 0 })
+      : null;
+    return {
+      code: f.code,
+      title: f.title,
+      plainEnglish: f.plainEnglish,
+      likelyFix: f.causes[0]?.repair ?? null,
+      urgency: f.urgency,
+      urgencyText: URGENCY_TEXT[f.urgency],
+      driveableText: DRIVEABLE_TEXT[f.driveable],
+      cost,
+    };
+  });
+
+  const unfinishedSelfTests = Object.entries(scan?.monitors ?? {})
+    .filter(([, m]) => m?.state === "incomplete")
+    .map(([name]) => MONITOR_LABELS[name as MonitorName] ?? name);
+  const notes = ["This is a read-only computer scan, not a full mechanical inspection."];
+  if (scan && !scan.complete) notes.push("We couldn't finish every check during the scan.");
+  if (scan && scan.odometer.pidKm === null) notes.push("This car doesn't report its mileage to the scanner. That's normal for many models.");
+  if (scan && scan.engineRunning === false) notes.push("The engine was off, so live data and charging checks were skipped.");
+
+  const parts = (a.order?.groups ?? []).flatMap((g) =>
+    g.lines.map((l) => ({
+      partType: l.partType,
+      position: l.position,
+      qty: l.qty,
+      brand: l.brand,
+      partNumber: l.partNumber,
+      unitPrice: l.unitPrice,
+      supplier: l.supplier,
+    })),
+  );
+  const demoData =
+    a.vehicle?.source === "fixture" ||
+    a.diagnosis?.source === "fixture" ||
+    (a.order?.groups ?? []).some((g) => g.lines.some((l) => l.source === "mock"));
+
+  const report: ReportData = {
+    generatedAt: now.toISOString(),
+    scannedAt: scan?.finishedAt ?? null,
+    units: config.UNITS,
+    currency: estimate?.currency ?? config.CURRENCY,
+    vehicle: a.vehicle ? { year: a.vehicle.year, make: a.vehicle.make, model: a.vehicle.model, trim: a.vehicle.trim } : null,
+    odometerKm: a.userOdometerKm,
+    summary: diagnosis?.summaryForCustomer ?? null,
+    redFlags: (a.redFlags ?? []).map((r) => ({ id: r.id, severity: r.severity, text: r.customerText })),
+    findings,
+    couldntCheck: { unfinishedSelfTests, notes },
+    recalls: {
+      count: (a.recalls ?? []).length,
+      items: (a.recalls ?? []).map((r) => ({ campaignNumber: r.campaignNumber, component: r.component, summary: r.summary })),
+      lookupUrl: RECALL_LOOKUP_URL,
+      note: "Recalls are listed for this model and year, not this exact car, so they may already have been fixed. Check with the VIN on the official lookup.",
+    },
+    costs: estimate
+      ? { totals: estimate.totals, lines: estimate.lines.map((l) => ({ label: l.label, low: l.low, expected: l.expected, high: l.high, note: l.note })) }
+      : null,
+    parts,
+    demoData,
+    notice: a.diagnosis?.notice ?? null,
+    disclaimer: [
+      ...(diagnosis?.disclaimer ? [diagnosis.disclaimer] : []),
+      "Codes are symptoms. A technician should confirm the cause before ordering parts.",
+    ],
+  };
+  if (check.share.showOffer && estimate?.tradeIn) {
+    const t = estimate.tradeIn;
+    report.offer = { base: t.base, suggested: t.suggested, deduction: t.deduction, explanation: t.explanation };
+  }
+  return { ok: true, report };
+}
