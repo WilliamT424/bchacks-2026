@@ -9,7 +9,7 @@
 - **Tech stack:** Next.js, TypeScript, Tailwind, SQLite, Claude API, Web Bluetooth (planned, see [PLAN.md](PLAN.md))
 - **Event:** AFTERLIFE hackathon, "Give old tech a second life"
 - **Demo:** _link to video or deployed app_
-- **Status:** scaffolded with a placeholder home page; features not built yet
+- **Status:** backend API working in demo mode (appraisals, scan storage, VIN and recalls, AI diagnosis, parts, estimate, parts order CSV, share links, signed scan reports); UI screens in progress
 
 ## Getting started
 
@@ -37,6 +37,9 @@ If the project needs environment variables, list their names (never their values
 | `bots/` | Overnight agent loops ([setup guide](bots/README.md)) |
 | `tasks/` | Bot task queue: `todo/`, `done/`, `failed/` |
 | `tasks/frontend/` | UI backlog for the frontend developer (bots don't read it) |
+| `kb/` | Trouble-code knowledge base and part taxonomy |
+| `docs/` | Feature notes, e.g. [signed scan reports](docs/signed-report.md) |
+| `scripts/` | Human-run tools, e.g. the live AI eval (`npm run eval:ai`) |
 
 ## Documentation rules: every commit
 
@@ -107,3 +110,7 @@ Comment code only where the reason isn't obvious from reading it.
 ## Credits
 
 _List third-party libraries, APIs, datasets, assets, and AI tools used. Hackathons often require this._
+
+- [Anthropic Claude API](https://docs.claude.com) via `@anthropic-ai/sdk`: diagnosis and parts search (live mode)
+- [NHTSA vPIC](https://vpic.nhtsa.dot.gov/api/) VIN decoding and [NHTSA recalls](https://api.nhtsa.gov/recalls/recallsByVehicle) API (live mode)
+- SQLite via `better-sqlite3` and `drizzle-orm`; validation with `zod`
