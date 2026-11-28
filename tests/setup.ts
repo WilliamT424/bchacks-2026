@@ -15,3 +15,8 @@ globalThis.fetch = async (input: RequestInfo | URL): Promise<Response> => {
 // Force mock modes for all tests
 process.env.AI_MODE = "mock";
 process.env.NET_MODE = "mock";
+
+// Never touch the real database, never see a real API key, never inherit a PIN from the shell.
+process.env.DATABASE_PATH = ":memory:";
+delete process.env.ANTHROPIC_API_KEY;
+delete process.env.APP_PIN;

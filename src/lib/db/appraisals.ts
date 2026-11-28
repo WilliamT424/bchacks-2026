@@ -1,0 +1,144 @@
+// Appraisal repository: typed reads and writes over the appraisals table (PLAN.md §17).
+import "server-only";
+import { desc, eq } from "drizzle-orm";
+import { z } from "zod/v4";
+import { RecallSchema, VehicleInfoSchema, type Recall, type VehicleInfo } from "../enrich/types";
+import { ScanResultSchema, type ScanResult } from "../scan/types";
+import { getDb, type Db } from "./client";
+import { newAppraisalId } from "./ids";
+import { decodeJsonLenient, encodeJson } from "./json";
+import { appraisals, type AppraisalStatus } from "./schema";
+import { RedFlagListSchema, type RedFlag } from "./schemas";
+
+export const NewAppraisalSchema = z.object({
+  userOdometerKm: z.number().positive().max(3_000_000),
+  customerFirstName: z.string().trim().max(60).optional(),
+  baseValueCents: z.number().int().nonnegative().max(10_000_000_000).optional(),
+  region: z.string().trim().min(2).max(10).optional(),
+});
+export type NewAppraisal = z.infer<typeof NewAppraisalSchema>;
+
+const RecallListSchema = z.array(RecallSchema);
+
+export type Appraisal = {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  status: AppraisalStatus;
+  customerFirstName: string | null;
+  userOdometerKm: number;
+  baseValueCents: number | null;
+  region: string;
+  scenarioId: string | null;
+  vehicle: VehicleInfo | null;
+  scan: ScanResult | null;
+  redFlags: RedFlag[] | null;
+  recalls: Recall[] | null;
+};
+
+export type AppraisalSummary = {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  status: AppraisalStatus;
+  userOdometerKm: number;
+  scenarioId: string | null;
+  vehicle: Pick<VehicleInfo, "year" | "make" | "model" | "trim"> | null;
+  flagCounts: { high: number; medium: number; info: number };
+  dtcCount: number;
+};
+
+export type AppraisalPatch = Partial<
+  Pick<Appraisal, "status" | "scenarioId" | "vehicle" | "scan" | "redFlags" | "recalls">
+>;
+
+type Row = typeof appraisals.$inferSelect;
+
+function rowToAppraisal(row: Row): Appraisal {
+  const label = (column: string) => `appraisals.${column} (${row.id})`;
+  return {
+    id: row.id,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+    status: row.status,
+    customerFirstName: row.customerFirstName,
+    userOdometerKm: row.userOdometerKm,
+    baseValueCents: row.baseValueCents,
+    region: row.region,
+    scenarioId: row.scenarioId,
+    vehicle: decodeJsonLenient(VehicleInfoSchema, row.vehicleJson, label("vehicle_json")),
+    scan: decodeJsonLenient(ScanResultSchema, row.scanJson, label("scan_json")),
+    redFlags: decodeJsonLenient(RedFlagListSchema, row.redflagsJson, label("redflags_json")),
+    recalls: decodeJsonLenient(RecallListSchema, row.recallsJson, label("recalls_json")),
+  };
+}
+
+function encodeOrNull<T>(schema: z.ZodType<T>, value: T | null): string | null {
+  return value === null ? null : encodeJson(schema, value);
+}
+
+export function createAppraisal(input: NewAppraisal, defaultRegion: string, db: Db = getDb()): Appraisal {
+  const now = new Date().toISOString();
+  const row: Row = {
+    id: newAppraisalId(),
+    createdAt: now,
+    updatedAt: now,
+    status: "draft",
+    customerFirstName: input.customerFirstName ? input.customerFirstName : null,
+    userOdometerKm: input.userOdometerKm,
+    baseValueCents: input.baseValueCents ?? null,
+    region: input.region ?? defaultRegion,
+    vehicleJson: null,
+    scanJson: null,
+    redflagsJson: null,
+    recallsJson: null,
+    diagnosisJson: null,
+    partsJson: null,
+    estimateJson: null,
+    selectedCausesJson: null,
+    orderJson: null,
+    scenarioId: null,
+  };
+  db.insert(appraisals).values(row).run();
+  return rowToAppraisal(row);
+}
+
+export function getAppraisal(id: string, db: Db = getDb()): Appraisal | null {
+  const row = db.select().from(appraisals).where(eq(appraisals.id, id)).get();
+  return row ? rowToAppraisal(row) : null;
+}
+
+export function listAppraisals(limit = 50, db: Db = getDb()): AppraisalSummary[] {
+  const rows = db.select().from(appraisals).orderBy(desc(appraisals.createdAt), desc(appraisals.id)).limit(limit).all();
+  return rows.map((row) => {
+    const a = rowToAppraisal(row);
+    const flagCounts = { high: 0, medium: 0, info: 0 };
+    for (const flag of a.redFlags ?? []) flagCounts[flag.severity]++;
+    return {
+      id: a.id,
+      createdAt: a.createdAt,
+      updatedAt: a.updatedAt,
+      status: a.status,
+      userOdometerKm: a.userOdometerKm,
+      scenarioId: a.scenarioId,
+      vehicle: a.vehicle
+        ? { year: a.vehicle.year, make: a.vehicle.make, model: a.vehicle.model, trim: a.vehicle.trim }
+        : null,
+      flagCounts,
+      dtcCount: new Set((a.scan?.dtcs ?? []).map((d) => d.code)).size,
+    };
+  });
+}
+
+// Applies a partial update. JSON fields are validated before anything is written.
+export function updateAppraisal(id: string, patch: AppraisalPatch, db: Db = getDb()): Appraisal | null {
+  const set: Partial<Row> = { updatedAt: new Date().toISOString() };
+  if (patch.status !== undefined) set.status = patch.status;
+  if (patch.scenarioId !== undefined) set.scenarioId = patch.scenarioId;
+  if (patch.vehicle !== undefined) set.vehicleJson = encodeOrNull(VehicleInfoSchema, patch.vehicle);
+  if (patch.scan !== undefined) set.scanJson = encodeOrNull(ScanResultSchema, patch.scan);
+  if (patch.redFlags !== undefined) set.redflagsJson = encodeOrNull(RedFlagListSchema, patch.redFlags);
+  if (patch.recalls !== undefined) set.recallsJson = encodeOrNull(RecallListSchema, patch.recalls);
+  const result = db.update(appraisals).set(set).where(eq(appraisals.id, id)).run();
+  return result.changes > 0 ? getAppraisal(id, db) : null;
+}
