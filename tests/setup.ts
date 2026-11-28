@@ -1,0 +1,17 @@
+// Tests must never touch the network. Replace fetch with a stub that throws.
+
+class UnmockedNetworkError extends Error {
+  constructor(url: string) {
+    super(`Unmocked network call to ${url}. All tests must mock external requests.`);
+    this.name = "UnmockedNetworkError";
+  }
+}
+
+globalThis.fetch = async (input: RequestInfo | URL): Promise<Response> => {
+  const url = typeof input === "string" ? input : input.toString();
+  throw new UnmockedNetworkError(url);
+};
+
+// Force mock modes for all tests
+process.env.AI_MODE = "mock";
+process.env.NET_MODE = "mock";
