@@ -32,7 +32,8 @@ If the project needs environment variables, list their names (never their values
 | `DECISIONS.md` | Judgement calls and deviations from the plan |
 | `GOALS.md` | What the overnight planners should work toward |
 | `bots/` | Overnight agent loops ([setup guide](bots/README.md)) |
-| `tasks/` | Task queue: `todo/`, `done/`, `failed/` |
+| `tasks/` | Bot task queue: `todo/`, `done/`, `failed/` |
+| `tasks/frontend/` | UI backlog for the frontend developer (bots don't read it) |
 
 ## Documentation rules: every commit
 
