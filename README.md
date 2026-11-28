@@ -21,7 +21,11 @@ If the project needs environment variables, list their names (never their values
 
 ## Project structure
 
-_Add a short map of the main folders once they exist._
+| Path | Contents |
+|------|----------|
+| `GOALS.md` | What the overnight planners should work toward |
+| `bots/` | Overnight agent loops ([setup guide](bots/README.md)) |
+| `tasks/` | Task queue: `todo/`, `done/`, `failed/` |
 
 ## Documentation rules: every commit
 

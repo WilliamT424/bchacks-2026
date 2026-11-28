@@ -1,0 +1,295 @@
+#!/usr/bin/env python3
+"""Overnight agent loops. See bots/README.md.
+
+  bot.py plan  (laptops) asks the local model for one task and pushes it.
+  bot.py work  (desktop) takes the oldest task, runs Cline, checks, and merges.
+
+This script does all the git work. The models only write plans and code.
+"""
+import argparse
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BRANCH = "overnight"  # bots never touch main
+TODO, DONE, FAILED = (ROOT / "tasks" / n for n in ("todo", "done", "failed"))
+PROTECTED = ["bots", "tasks", "GOALS.md", ".gitignore"]  # the coder may not change these
+
+
+def log(msg):
+    print(f"[{datetime.now():%H:%M:%S}] {msg}", flush=True)
+
+
+def run(cmd, timeout=600):
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0")  # never hang on a password prompt
+    return subprocess.run(cmd, cwd=ROOT, env=env, timeout=timeout, capture_output=True,
+                          encoding="utf-8", errors="replace")
+
+
+def git(*args, check=True):
+    result = run(["git", *args])
+    if check and result.returncode:
+        raise RuntimeError(f"git {' '.join(args)}: {result.stderr.strip()}")
+    return result
+
+
+def sync():
+    """Make this clone identical to the remote branch. Discards local changes."""
+    git("fetch", "-q", "origin")
+    git("checkout", "-qf", BRANCH)
+    git("reset", "-q", "--hard", f"origin/{BRANCH}")
+    git("clean", "-qfd")
+
+
+def push():
+    for _ in range(5):
+        if not git("push", "-q", "origin", BRANCH, check=False).returncode:
+            return
+        git("fetch", "-q", "origin")
+        git("rebase", "-q", "--rebase-merges", f"origin/{BRANCH}")
+    raise RuntimeError("push failed 5 times")
+
+
+def read(path, limit):
+    path = ROOT / path
+    return path.read_text(encoding="utf-8", errors="replace")[:limit] if path.exists() else ""
+
+
+def slugify(title):
+    return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:50]
+
+
+def names(folder, last=15):
+    return [p.stem.split("_", 2)[-1] for p in sorted(folder.glob("*.md"))][-last:]
+
+
+# ---------- planner ----------
+
+def ask_model(url, model, prompt):
+    def call(path, body=None):
+        req = urllib.request.Request(
+            url + path, data=json.dumps(body).encode() if body else None,
+            headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=900) as res:
+            return json.load(res)
+
+    if not model:
+        model = next(m["id"] for m in call("/models")["data"] if "embed" not in m["id"])
+    reply = call("/chat/completions", {
+        "model": model, "temperature": 0.8, "max_tokens": 6000,
+        "messages": [{"role": "user", "content": prompt}]})
+    text = reply["choices"][0]["message"]["content"] or ""
+    return text.split("</think>")[-1].strip()
+
+
+def plan_once(args):
+    sync()
+    if len(list(TODO.glob("*.md"))) >= args.max_todo:
+        log("queue is full, waiting")
+        return
+
+    failures = "\n\n".join(p.read_text(encoding="utf-8", errors="replace")[-600:]
+                           for p in sorted(FAILED.glob("*.md"))[-3:])
+    prompt = f"""You plan tasks for a coding agent working on a hackathon project.
+Propose exactly ONE new task. Your focus: {args.focus}.
+
+Rules:
+- It must serve the goals below.
+- It must be small: one change a coder can finish in under 30 minutes.
+- It must not repeat anything queued, done, or failed. A smaller version of a failed task is fine.
+
+Reply in this format and nothing else:
+TITLE: <short title>
+## Why
+## What to change
+## Done when
+
+# Goals
+{read("GOALS.md", 4000)}
+
+# Files
+{git("ls-files", "--", ".", ":!tasks", ":!bots").stdout[:4000]}
+
+# README
+{read("README.md", 2000)}
+
+# Queued: {names(TODO)}
+# Done: {names(DONE)}
+# Failed: {names(FAILED)}
+{failures}
+"""
+    text = ask_model(args.url, args.model, prompt)
+    match = re.search(r"^\W*TITLE:\s*(.+)$", text, re.M)
+    slug = slugify(match.group(1)) if match else ""
+    if not slug or "## Done when" not in text:
+        log("reply was not in the task format, skipped")
+        return
+    if slug in names(TODO, 999) + names(DONE, 999) + names(FAILED, 999):
+        log(f"duplicate, skipped: {slug}")
+        return
+
+    title = match.group(1).strip(" *")
+    TODO.mkdir(parents=True, exist_ok=True)
+    # Timestamp and machine name keep files unique, so planners never conflict.
+    path = TODO / f"{datetime.now():%m%d-%H%M%S}_{slugify(args.name)}_{slug}.md"
+    path.write_text(f"# {title}\n\n{text[match.end():].strip()}\n", encoding="utf-8")
+    git("add", str(path))
+    git("commit", "-qm", f"docs: add task {slug}\n\nWhat: new task from planner {args.name}\n"
+        f"Why: proposed for the overnight queue\nTest: not tested (plan only)")
+    push()
+    log(f"queued: {title}")
+
+
+# ---------- worker ----------
+
+def check():
+    try:
+        r = run([sys.executable, "bots/check.py"], timeout=900)
+    except subprocess.TimeoutExpired:
+        return False, "check timed out"
+    return r.returncode == 0, (r.stdout + r.stderr)[-1500:]
+
+
+def run_cline(task, minutes):
+    (ROOT / ".bot-task.md").write_text(
+        "Implement the task below in this repository.\n"
+        "- Make the smallest change that satisfies 'Done when'.\n"
+        "- Do not run git commands. Commits are handled for you.\n"
+        f"- Do not edit {', '.join(PROTECTED)}.\n"
+        "- Do not touch files outside this repository.\n"
+        "- Update README.md if setup, structure, or behaviour changes.\n\n"
+        + task, encoding="utf-8")
+    cline = shutil.which("cline")
+    try:
+        r = run([cline, "--auto-approve", "true", "--retries", "5",
+                 "--timeout", str(minutes * 60),
+                 "Read the file .bot-task.md and complete the task in it."],
+                timeout=minutes * 60 + 120)
+        log("cline finished: " + (r.stdout + r.stderr).strip()[-300:])
+    except subprocess.TimeoutExpired:
+        log("cline timed out")
+
+
+def finish(task_path, dest, note):
+    dest.mkdir(parents=True, exist_ok=True)
+    target = dest / task_path.name
+    task_path.rename(target)
+    with target.open("a", encoding="utf-8") as f:
+        f.write(f"\n## Result\n{note}\n")
+    git("add", "-A", "--", "tasks")
+
+
+def work_once(args):
+    """Return None if idle, True if the task was merged, False if it failed."""
+    sync()
+    todo = sorted(TODO.glob("*.md"))
+    if not todo:
+        return None
+    task_path = todo[0]
+    slug = task_path.stem.split("_", 2)[-1]
+    task = task_path.read_text(encoding="utf-8")
+    branch = f"task/{task_path.stem}_{datetime.now():%H%M%S}"
+    base = git("rev-parse", "HEAD").stdout.strip()
+    log(f"working on {slug}")
+    git("checkout", "-qb", branch)
+    run_cline(task, args.minutes)
+
+    # Whatever the agent did with git, put its file changes on the task branch.
+    git("symbolic-ref", "HEAD", f"refs/heads/{branch}")
+    git("reset", "-q", base)
+    git("checkout", "-q", base, "--", *[p for p in PROTECTED if (ROOT / p).exists()])
+    git("clean", "-qfd", "--", *PROTECTED)
+    git("add", "-A")
+
+    changed = git("diff", "--cached", "--quiet", check=False).returncode != 0
+    ok, output = check() if changed else (False, "the agent changed no files")
+    if changed:
+        git("commit", "-qm", f"feat: {slug.replace('-', ' ')}\n\nWhat: agent implementation of "
+            f"task {task_path.name}\nWhy: queued by a planner\n"
+            f"Test: bots/check.py {'passed' if ok else 'FAILED'}")
+        git("push", "-q", "origin", branch)
+
+    sync()
+    task_path = TODO / task_path.name
+    if ok:
+        ok = not git("merge", "-q", "--no-ff", "--no-commit", branch, check=False).returncode
+        if not ok:
+            output = "merge conflict"
+            git("merge", "--abort", check=False)
+    if ok:
+        finish(task_path, DONE, f"Merged from `{branch}`.")
+        git("commit", "-qm", f"chore: merge task {slug}\n\nWhat: merged {branch}\n"
+            f"Why: checks passed\nTest: bots/check.py passed")
+    else:
+        where = f"Code is on `{branch}`." if changed else "No branch."
+        finish(task_path, FAILED, f"{where}\n\n```\n{output}\n```")
+        git("commit", "-qm", f"chore: mark task {slug} failed\n\nWhat: moved to tasks/failed\n"
+            f"Why: it did not pass\nTest: not applicable")
+    push()
+    log(f"{'merged' if ok else 'failed'}: {slug}")
+    return ok
+
+
+# ---------- main ----------
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("role", choices=["plan", "work"])
+    ap.add_argument("--hours", type=float, default=8, help="stop after this long")
+    ap.add_argument("--wait", type=int, default=300, help="seconds between planner rounds")
+    ap.add_argument("--name", default=socket.gethostname().split(".")[0])
+    ap.add_argument("--focus", default="features that make the demo better")
+    ap.add_argument("--max-todo", type=int, default=8)
+    ap.add_argument("--url", default="http://localhost:1234/v1")
+    ap.add_argument("--model", help="model id; default is the first one LM Studio lists")
+    ap.add_argument("--minutes", type=int, default=30, help="time limit per task")
+    args = ap.parse_args()
+
+    # sync() deletes uncommitted work, so only run where the user has opted in.
+    if not (ROOT / ".botclone").exists():
+        sys.exit("Refusing to run: use a separate clone and create an empty .botclone file in it. "
+                 "The bot deletes uncommitted changes.")
+    if args.role == "work":
+        if not shutil.which("cline"):
+            sys.exit("cline CLI not found. Install it with: npm install -g cline")
+        sync()
+        ok, output = check()
+        if not ok:
+            sys.exit(f"bots/check.py fails on a clean {BRANCH} branch, fix that first:\n{output}")
+
+    end = time.time() + args.hours * 3600
+    failures = 0
+    while time.time() < end:
+        pause = args.wait if args.role == "plan" else 10
+        try:
+            if args.role == "plan":
+                plan_once(args)
+            else:
+                result = work_once(args)
+                if result is None:
+                    log("no tasks, waiting")
+                    pause = 120
+                else:
+                    failures = 0 if result else failures + 1
+        except Exception as e:  # keep going through network or model hiccups
+            log(f"error: {e}")
+            failures += 1
+            pause = 60
+        if args.role == "work" and failures >= 5:
+            sys.exit("5 failures in a row, stopping. Check the log and tasks/failed.")
+        time.sleep(pause)
+    log("time is up")
+
+
+if __name__ == "__main__":
+    main()
