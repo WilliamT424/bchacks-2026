@@ -37,6 +37,7 @@ If the project needs environment variables, list their names (never their values
 | `bots/` | Overnight agent loops ([setup guide](bots/README.md)) |
 | `tasks/` | Bot task queue: `todo/`, `done/`, `failed/` |
 | `tasks/frontend/` | UI backlog for the frontend developer (bots don't read it) |
+| `.claude/skills/` | Claude Code skills shared by the team (see Credits) |
 
 ## Documentation rules: every commit
 
@@ -107,3 +108,7 @@ Comment code only where the reason isn't obvious from reading it.
 ## Credits
 
 _List third-party libraries, APIs, datasets, assets, and AI tools used. Hackathons often require this._
+
+- Claude Code skills in `.claude/skills/`, copied unchanged:
+  - `webapp-testing` from [anthropics/skills](https://github.com/anthropics/skills) (commit e4bb5d9, Apache-2.0, licence in the folder)
+  - `vercel-react-best-practices` and `web-design-guidelines` from [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) (commit 5a37a63, MIT)
