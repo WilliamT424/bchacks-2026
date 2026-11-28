@@ -8,3 +8,10 @@ Add src/lib/obd/guard.ts and errors.ts.
 
 ## Done when
 Tests cover every forbidden example in §8.3 and prove mode 04 cannot pass.
+
+## Result
+No branch.
+
+```
+the agent changed no files
+```
