@@ -20,8 +20,9 @@ Thumbs.db
 .idea/
 *.swp
 
-# Claude Code local settings
+# Claude Code local settings and agent worktrees
 .claude/settings.local.json
+.claude/worktrees/
 CLAUDE.local.md
 
 # Node / web
