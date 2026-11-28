@@ -90,7 +90,10 @@ def ask_model(url, model, prompt):
     reply = call("/chat/completions", {
         "model": model, "temperature": 0.8, "max_tokens": 6000,
         "messages": [{"role": "user", "content": prompt}]})
-    text = reply["choices"][0]["message"]["content"] or ""
+    choice = reply["choices"][0]
+    text = choice["message"]["content"] or ""
+    if choice.get("finish_reason") == "length":
+        log("the model hit its length limit before finishing (long thinking, or context too small)")
     return text.split("</think>")[-1].strip()
 
 
@@ -131,10 +134,11 @@ TITLE: <short title>
 {failures}
 """
     text = ask_model(args.url, args.model, prompt)
-    match = re.search(r"^\W*TITLE:\s*(.+)$", text, re.M)
+    match = re.search(r"^\W*TITLE\b\W*(.+)$", text, re.M | re.I)
     slug = slugify(match.group(1)) if match else ""
-    if not slug or "## Done when" not in text:
-        log("reply was not in the task format, skipped")
+    if not slug or not re.search(r"^\W*done when", text, re.M | re.I):
+        log("reply was not in the task format, skipped. " +
+            (f"It began:\n{text[:600]}" if text else "The reply was empty."))
         return
     if slug in names(TODO, 999) + names(DONE, 999) + names(FAILED, 999):
         log(f"duplicate, skipped: {slug}")
