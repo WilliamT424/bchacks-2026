@@ -9,3 +9,6 @@ Add src/lib/obd/guard.ts and errors.ts.
 ## Done when
 Tests cover every forbidden example in §8.3 and prove mode 04 cannot pass.
 
+
+## Result
+Merged from `task/0000-040_plan_add-obd-command-guard-and-typed-errors_134730`.
