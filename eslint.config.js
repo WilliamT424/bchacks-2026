@@ -1,5 +1,5 @@
-const nextConfig = require("eslint-config-next");
+const { FlatCompat } = require("@eslint/eslintrc");
 
-module.exports = [
-  ...nextConfig,
-];
+const compat = new FlatCompat({ baseDirectory: __dirname });
+
+module.exports = [...compat.extends("next/core-web-vitals", "next/typescript")];

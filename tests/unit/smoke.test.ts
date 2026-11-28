@@ -8,7 +8,7 @@ describe("test infrastructure", () => {
   });
 
   it("blocks unmocked network calls", async () => {
-    await expect(fetch("https://example.com")).rejects.toThrow("UnmockedNetworkError");
+    await expect(fetch("https://example.com")).rejects.toMatchObject({ name: "UnmockedNetworkError" });
   });
 
   it("forces mock modes in env", () => {

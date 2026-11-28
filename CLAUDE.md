@@ -13,7 +13,7 @@ Trade-in Truth: a read-only OBD-II car scanner web app for trade-in appraisals, 
 
 ## Commands
 
-The app is not scaffolded yet. Planned (PLAN.md §20.2): `npm install`, `npm run dev`, `npm run check`, `npm run test:e2e`, `npm run build`.
+`npm install`, `npm run dev`, `npm run check` (typecheck, lint, test), `npm run build`. `npm run test:e2e` is planned (PLAN.md §20.2) but has no Playwright config or tests yet.
 
 ## How to work here
 

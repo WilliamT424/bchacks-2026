@@ -9,14 +9,13 @@
 - **Tech stack:** Next.js, TypeScript, Tailwind, SQLite, Claude API, Web Bluetooth (planned, see [PLAN.md](PLAN.md))
 - **Event:** AFTERLIFE hackathon, "Give old tech a second life"
 - **Demo:** _link to video or deployed app_
-- **Status:** planned; the app is not built yet
+- **Status:** scaffolded with a placeholder home page; features not built yet
 
 ## Getting started
 
 ```bash
 git clone https://github.com/WilliamT424/bchacks-2026.git
 cd bchacks-2026
-# Once the scaffold task has run:
 npm install
 npm run dev      # start the app
 npm run check    # typecheck, lint, test
