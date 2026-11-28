@@ -1,0 +1,2 @@
+# Same line endings on every machine, so tests and linting behave the same on Windows.
+* text=auto eol=lf

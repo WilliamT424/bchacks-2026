@@ -1,20 +1,25 @@
 # BCHacks 2026
 
-> _One sentence: what the project does and who it is for._
+> **Trade-in Truth:** old phone, honest cars. A retired Android phone becomes a read-only inspection tool for used-car trade-ins.
 
 ## Overview
 
-- **Problem:** _TBD_
-- **Solution:** _TBD_
-- **Tech stack:** _TBD_
+- **Problem:** dealers appraise paint, tires and glass but can't see mechanical faults, and customers can't see why an offer is low.
+- **Solution:** scan the car with a BLE OBD-II adapter, flag hidden problems, rank likely repairs with AI, find parts, estimate the cost, and share a plain-English report.
+- **Tech stack:** Next.js, TypeScript, Tailwind, SQLite, Claude API, Web Bluetooth (planned, see [PLAN.md](PLAN.md))
+- **Event:** AFTERLIFE hackathon, "Give old tech a second life"
 - **Demo:** _link to video or deployed app_
+- **Status:** planned; the app is not built yet
 
 ## Getting started
 
 ```bash
 git clone https://github.com/WilliamT424/bchacks-2026.git
 cd bchacks-2026
-# TODO: install and run commands
+# Once the scaffold task has run:
+npm install
+npm run dev      # start the app
+npm run check    # typecheck, lint, test
 ```
 
 If the project needs environment variables, list their names (never their values) in `.env.example`, then copy it to `.env`.
@@ -23,6 +28,9 @@ If the project needs environment variables, list their names (never their values
 
 | Path | Contents |
 |------|----------|
+| `PLAN.md` | Full product and technical plan |
+| `AGENTS.md` | Rules for coding agents |
+| `DECISIONS.md` | Judgement calls and deviations from the plan |
 | `GOALS.md` | What the overnight planners should work toward |
 | `bots/` | Overnight agent loops ([setup guide](bots/README.md)) |
 | `tasks/` | Task queue: `todo/`, `done/`, `failed/` |

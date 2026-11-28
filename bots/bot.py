@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BRANCH = "overnight"  # bots never touch main
 TODO, DONE, FAILED = (ROOT / "tasks" / n for n in ("todo", "done", "failed"))
-PROTECTED = ["bots", "tasks", "GOALS.md", ".gitignore"]  # the coder may not change these
+PROTECTED = ["bots", "tasks", "GOALS.md", "PLAN.md", "AGENTS.md", ".gitignore"]  # the coder may not change these
 
 
 def log(msg):
@@ -162,6 +162,7 @@ def check():
 def run_cline(task, minutes):
     (ROOT / ".bot-task.md").write_text(
         "Implement the task below in this repository.\n"
+        "- Follow AGENTS.md. PLAN.md is large: read only the sections the task names.\n"
         "- Make the smallest change that satisfies 'Done when'.\n"
         "- Do not run git commands. Commits are handled for you.\n"
         f"- Do not edit {', '.join(PROTECTED)}.\n"
@@ -242,6 +243,7 @@ def work_once(args):
 # ---------- main ----------
 
 def main():
+    sys.stdout.reconfigure(errors="replace")
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("role", choices=["plan", "work"])

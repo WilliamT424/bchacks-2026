@@ -78,3 +78,10 @@ tmp/
 # Overnight bots
 .botclone
 .bot-task.md
+
+# App data and test output
+data/
+artifacts/screenshots/*
+!artifacts/screenshots/.gitkeep
+playwright-report/
+test-results/

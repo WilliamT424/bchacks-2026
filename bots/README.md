@@ -15,30 +15,38 @@ laptop B (9B) ─┘        ▲                                                 
 
 ## Before the first night
 
-1. Write `GOALS.md`. This steers everything the planners propose.
-2. Get a small working app into the repo by hand.
-3. Put real commands in `bots/check.py`.
-4. Commit and push `main`, then create the bot branch:
-   ```bash
-   git switch -c overnight && git push -u origin overnight && git switch main
+1. Check `GOALS.md` (steers the planners) and `tasks/todo/` (the build order from `PLAN.md`).
+2. Commit and push `main`, then create or update the bot branch:
+   ```powershell
+   git push origin main
+   git push origin main:overnight
    ```
-5. On GitHub, protect `main` so a bot cannot push to it.
+3. On GitHub, protect `main` so a bot cannot push to it.
 
 ## Every machine
 
-Needs git, Python 3.9+, and LM Studio. Git must be able to push without asking for a password.
+The commands below are for Windows PowerShell. Needs git, Python 3.9+, and LM Studio. The desktop also needs Node.js (an LTS version) and internet for `npm install`. Git must be able to push without asking for a password.
 
-```bash
+```powershell
 git clone -b overnight https://github.com/WilliamT424/bchacks-2026.git bot-clone
 cd bot-clone
-touch .botclone      # PowerShell: ni .botclone
+ni .botclone         # Command Prompt: type nul > .botclone
+git push --dry-run   # checks that this machine can push; changes nothing
+```
+
+Already cloned? Skip the `git clone` line, and inside that folder run these before `ni .botclone`:
+
+```powershell
+git fetch origin
+git switch overnight
+git pull
 ```
 
 Use this clone only for the bot. It deletes uncommitted changes.
 
 Load the model and start the server (check flags with `lms load --help`):
 
-```bash
+```powershell
 lms ls
 lms load <model-key> --context-length 32768
 lms server start
@@ -48,24 +56,26 @@ If the model doesn't fit in memory at 32768, try a smaller quantization before a
 
 ## Laptops (planners)
 
-Give each a different focus so they don't propose the same things:
+Give each a different focus so they don't propose the same things. The queue starts with the planned tasks,
+so `--max-todo 50` leaves room for the planners to add their own after them:
 
-```bash
-python3 bots/bot.py plan --name laptop-a --focus "features that make the demo better"
-python3 bots/bot.py plan --name laptop-b --focus "bugs, tests, and UI polish"
+```powershell
+python bots/bot.py plan --name laptop-a --max-todo 50 --focus "missing tests and error states for work already built"
+python bots/bot.py plan --name laptop-b --max-todo 50 --focus "UI polish and accessibility for screens already built"
 ```
 
 ## Desktop (worker)
 
 Install the Cline CLI and point it at LM Studio once:
 
-```bash
+```powershell
 npm install -g cline
 cline auth           # choose LM Studio, base URL http://localhost:1234, pick the 27B model
 cline "say hello"    # confirm it answers
-python3 bots/bot.py work
+python bots/bot.py work
 ```
 
+If PowerShell says running scripts is disabled, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
 The CLI has its own settings, separate from the Cline editor extension.
 
 ## Safety
@@ -79,22 +89,28 @@ committed do not limit what a command can do on the machine.
 
 ## Keep the machines awake
 
-- macOS: `caffeinate -i python3 bots/bot.py work` (keep laptops plugged in with the lid open)
-- Windows: set Sleep to Never in power settings
-- Linux: `systemd-inhibit python3 bots/bot.py work`
+Keep them plugged in. In Settings > System > Power, set Sleep to Never, or run:
 
-Add `| tee bot.log` to keep a log.
+```powershell
+powercfg /change standby-timeout-ac 0
+powercfg /change hibernate-timeout-ac 0
+```
+
+On laptops, leave the lid open. To keep a log, add `| Tee-Object bot.log` to the command.
 
 ## First run (while you're awake)
 
-```bash
-python3 bots/bot.py plan --hours 0.01     # one planner round
-python3 bots/bot.py work --hours 0.01     # one task
+The first tasks build the foundation everything else depends on, so watch at least the first one or two
+and read the code before leaving it.
+
+```powershell
+python bots/bot.py plan --hours 0.01 --max-todo 50     # one planner round
+python bots/bot.py work --hours 0.01 --minutes 45      # one task (the scaffold is slow)
 ```
 
 ## The next morning
 
-```bash
+```powershell
 git fetch
 git log --first-parent origin/main..origin/overnight --oneline
 git diff origin/main origin/overnight
@@ -118,6 +134,6 @@ Files are taken in name order, so that name jumps the queue.
 
 ## Settings
 
-`python3 bots/bot.py --help` lists them: run length (`--hours`, default 8), queue limit
+`python bots/bot.py --help` lists them: run length (`--hours`, default 8), queue limit
 (`--max-todo`, default 8), time per task (`--minutes`, default 30), and LM Studio address (`--url`).
 The worker stops after 5 failures in a row.

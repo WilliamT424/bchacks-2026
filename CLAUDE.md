@@ -4,11 +4,16 @@ Guidance for Claude Code in this repository.
 
 ## Project
 
-BCHacks 2026 hackathon project. The idea and tech stack are not decided yet. Once they are, fill in this section and Commands.
+Trade-in Truth: a read-only OBD-II car scanner web app for trade-in appraisals, run on an old Android phone.
+
+- [PLAN.md](PLAN.md) is the source of truth for scope, behaviour and design. It is large; read only the sections you need.
+- [AGENTS.md](AGENTS.md) has the rules that must never be broken and the code boundaries. They apply to you too.
+- Stack: Next.js App Router, TypeScript strict, Tailwind, zod, SQLite with drizzle, Vitest, Playwright.
+- Overnight loops are described in [bots/README.md](bots/README.md).
 
 ## Commands
 
-_TBD: install, run, build, test, lint._
+The app is not scaffolded yet. Planned (PLAN.md §20.2): `npm install`, `npm run dev`, `npm run check`, `npm run test:e2e`, `npm run build`.
 
 ## How to work here
 
