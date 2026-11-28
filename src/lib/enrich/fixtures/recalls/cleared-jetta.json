@@ -1,0 +1,18 @@
+{
+  "_fixture": "FIXTURE: invented example recalls for the demo. Not real NHTSA campaigns.",
+  "Count": 1,
+  "Message": "FIXTURE data",
+  "make": "VOLKSWAGEN",
+  "model": "Jetta",
+  "modelYear": "2014",
+  "results": [
+    {
+      "NHTSACampaignNumber": "FIXTURE-0001",
+      "Component": "EXAMPLE COMPONENT (FIXTURE)",
+      "Summary": "Example recall used by the demo. This is fixture data, not a real recall.",
+      "Consequence": "Example consequence text for the demo.",
+      "Remedy": "Example remedy text for the demo.",
+      "ReportReceivedDate": "01/02/2026"
+    }
+  ]
+}

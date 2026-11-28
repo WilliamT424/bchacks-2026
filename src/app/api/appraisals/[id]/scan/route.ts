@@ -1,6 +1,7 @@
 // PUT /api/appraisals/:id/scan: store the phone's ScanResult, then run enrichment and red-flag rules
 // (PLAN.md §18). The server's red flags are authoritative.
 import { getAppraisal, updateAppraisal } from "@/lib/db/appraisals";
+import { enrichScan } from "@/lib/enrich/enrich";
 import { ScanResultSchema } from "@/lib/scan/types";
 import { handler, json, notFound, readJson, requirePin } from "../../../_lib/http";
 import { evaluateRedFlags } from "../../../_lib/redflags";
@@ -11,9 +12,7 @@ export const PUT = handler<{ id: string }>(async (req, { id }) => {
   if (!appraisal) throw notFound();
   const scan = await readJson(req, ScanResultSchema);
 
-  const vehicle = appraisal.vehicle;
-  const recalls = appraisal.recalls ?? [];
-  const notices: string[] = [];
+  const { vehicle, recalls, notices } = await enrichScan(scan, appraisal.vehicle);
   const redFlags = evaluateRedFlags(scan, vehicle, recalls);
 
   updateAppraisal(id, {
