@@ -137,5 +137,6 @@ Files are taken in name order, so that name jumps the queue.
 ## Settings
 
 `python bots/bot.py --help` lists them: run length (`--hours`, default 8), queue limit
-(`--max-todo`, default 8), time per task (`--minutes`, default 30), and LM Studio address (`--url`).
+(`--max-todo`, default 8), time per task (`--minutes`, default 30), planner reply cap (`--max-tokens`, default none), and LM Studio
+address (`--url`).
 The worker stops after 5 failures in a row.
