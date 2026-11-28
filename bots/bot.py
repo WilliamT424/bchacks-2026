@@ -77,7 +77,7 @@ def names(folder, last=15):
 
 # ---------- planner ----------
 
-def ask_model(url, model, prompt):
+def ask_model(url, model, prompt, max_tokens=6000):
     def call(path, body=None):
         req = urllib.request.Request(
             url + path, data=json.dumps(body).encode() if body else None,
@@ -88,7 +88,7 @@ def ask_model(url, model, prompt):
     if not model:
         model = next(m["id"] for m in call("/models")["data"] if "embed" not in m["id"])
     reply = call("/chat/completions", {
-        "model": model, "temperature": 0.8, "max_tokens": 6000,
+        "model": model, "temperature": 0.8, "max_tokens": max_tokens,
         "messages": [{"role": "user", "content": prompt}]})
     choice = reply["choices"][0]
     text = choice["message"]["content"] or ""
@@ -133,7 +133,7 @@ TITLE: <short title>
 # Failed: {names(FAILED)}
 {failures}
 """
-    text = ask_model(args.url, args.model, prompt)
+    text = ask_model(args.url, args.model, prompt, args.max_tokens)
     match = re.search(r"^\W*TITLE\b\W*(.+)$", text, re.M | re.I)
     slug = slugify(match.group(1)) if match else ""
     if not slug or not re.search(r"^\W*done when", text, re.M | re.I):
@@ -285,6 +285,8 @@ def main():
     ap.add_argument("--url", default="http://localhost:1234/v1")
     ap.add_argument("--model", help="model id; default is the first one LM Studio lists")
     ap.add_argument("--minutes", type=int, default=30, help="time limit per task")
+    ap.add_argument("--max-tokens", type=int, default=6000,
+                    help="longest planner reply, including thinking")
     args = ap.parse_args()
 
     # sync() deletes uncommitted work, so only run where the user has opted in.
