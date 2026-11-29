@@ -23,6 +23,7 @@ export const ERROR_CATALOG = {
   // Server: steps out of order
   scan_required: { kind: "server", status: 409, message: "Scan the car first.", action: "Connect the adapter and run a scan, or use a demo car." },
   diagnosis_required: { kind: "server", status: 409, message: "Run the diagnosis first.", action: "Open the diagnosis screen and let it finish." },
+  signed_report_required: { kind: "server", status: 409, message: "Sign this scan first.", action: "Create a signed report on the findings screen, then start the check." },
   // Server: lookups and share links
   vin_not_decoded: { kind: "server", status: 404, message: "We couldn't look up this VIN. Enter the year, make and model.", action: "Enter the year, make and model by hand." },
   lookup_unavailable: { kind: "server", status: 503, message: "Vehicle lookup is offline right now.", action: "Enter the vehicle by hand, or try again later." },
