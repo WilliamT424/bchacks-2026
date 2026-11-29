@@ -99,3 +99,6 @@ describe("reassemble with one broken module", () => {
 
 ## Claimed
 By `desktop` at 2026-11-29 00:02.
+
+## Result
+Merged from `task/2100-020_audit_isotp-keep-good-modules_000238` by `desktop`.
