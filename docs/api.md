@@ -145,6 +145,17 @@ Typed-in vehicle when the VIN can't be read or decoded. Body: `{ year, make, mod
 Stored with `source: "manual"` (a later scan keeps it), refreshes recalls and red flags.
 `200 { vehicle, recalls, redFlags, notices }`. Errors: `400`, `404 not_found`.
 
+### POST /api/appraisals/:id/photos · GET · DELETE /api/appraisals/:id/photos/:photoId
+
+Condition photos (dents, tires, the dashboard). Body: `{ image: base64 (no data: prefix, ≤ 5 MB), mediaType:
+"image/jpeg" | "image/png" | "image/webp", label?: string (≤ 60) }`. Up to 12 per appraisal.
+`201 { id, createdAt, mediaType, label, sha256, bytes, url: "/api/photos/<id>", reminder }`. `GET` →
+`{ photos: [...same...], reminder }`. `DELETE` → `204`. Show `reminder` before the camera opens (photograph the car,
+not people). A signed report issued afterwards lists every photo's id and SHA-256 (optional `photos` field), and the
+verify page checks each one (see `GET /api/reports/:reportId/photos`). Deleting a photo after signing makes it show
+as missing there. Deleting the appraisal deletes its photos.
+Errors: `400 invalid_request` (also over the limit), `404 not_found`.
+
 ### POST /api/appraisals/:id/diagnose
 
 No body. Mock fixture in `AI_MODE=mock`, a live answer (cached) in `AI_MODE=live`; any AI problem falls back to
@@ -224,6 +235,12 @@ Every check answers exactly one `status`. Map each to one UI state:
 **`POST /api/reports/verify { payload, signature, kid }`** (an uploaded copy) → always `200`:
 `{ valid: boolean, status, reason: string|null, message, action: string|null }`. Errors: `400 invalid_request`
 (body isn't `{ payload: object, signature, kid }`), `500 report_verification_failed`.
+
+**`GET /api/reports/:reportId/photos`** (the verify page, public) → always `200 { status, photos }`. Every
+condition photo the signed report lists, checked against the hash it was signed with:
+`[{ id, sha256, mediaType, label?, status: "match" | "changed" | "missing", url: string | null }]`. Photos are only
+checked when the report itself verifies; otherwise `photos` is `[]`. `GET /api/photos/:photoId` serves the stored
+bytes (public; the id is a 128-bit random token).
 
 **On the device:** `checkReportInBrowser({ payload, signature, kid }, await (await fetch("/api/report-key")).json())`
 gives the same `{ status, reason, message, action }` with WebCrypto (needs HTTPS), so the buyer's own browser

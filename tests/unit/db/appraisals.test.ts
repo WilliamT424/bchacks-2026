@@ -26,7 +26,8 @@ describe("database startup", () => {
       .prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
       .all()
       .map((r) => (r as { name: string }).name);
-    expect(names).toEqual(["ai_cache", "appraisals", "parts_cache", "recall_cache", "share_tokens", "signed_reports", "vin_cache"]);
+    // photos: condition photos for signed reports (issue #46).
+    expect(names).toEqual(["ai_cache", "appraisals", "parts_cache", "photos", "recall_cache", "share_tokens", "signed_reports", "vin_cache"]);
   });
 
   it("is idempotent when the DDL runs twice", () => {

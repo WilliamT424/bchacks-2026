@@ -41,6 +41,9 @@ export const SignedReportPayloadSchema = z.strictObject({
     }),
   ),
   scanComplete: z.boolean(),
+  // Condition photos (issue #46): each photo's id and the SHA-256 (hex) of its stored bytes. Optional, so
+  // older reports still verify. The verify page fetches each photo and checks it against its hash.
+  photos: z.array(z.strictObject({ id: z.string(), sha256: z.string(), mediaType: z.string(), label: z.string().optional() })).optional(),
   offer: z
     .strictObject({ currency: z.string(), base: z.number(), suggested: z.number(), deduction: z.number(), explanation: z.array(z.string()) })
     .optional(),
@@ -53,6 +56,8 @@ export type PayloadOptions = {
   appVersion: string;
   units: "imperial" | "metric";
   showOffer: boolean;
+  // From issueSignedReport, which reads the stored photos. Left out (or empty) when there are none.
+  photos?: Array<{ id: string; sha256: string; mediaType: string; label?: string }>;
 };
 
 const sortedUnique = (codes: string[]) => [...new Set(codes)].sort();
@@ -96,6 +101,7 @@ export function buildSignedPayload(appraisal: Appraisal, opts: PayloadOptions): 
     })),
     scanComplete: scan.complete,
   };
+  if (opts.photos?.length) payload.photos = opts.photos;
   if (opts.showOffer && tradeIn && appraisal.estimate) {
     payload.offer = {
       currency: appraisal.estimate.currency,

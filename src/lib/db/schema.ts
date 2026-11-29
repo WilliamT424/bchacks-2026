@@ -1,7 +1,7 @@
 // drizzle table definitions (PLAN.md §17.1). Timestamps are ISO-8601 strings. The matching
 // CREATE TABLE statements live in client.ts and run at startup.
 import "server-only";
-import { integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { blob, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 // scanning and scan_failed are set by the phone (PUT /api/appraisals/:id/scan-status) around a Bluetooth scan.
 export const APPRAISAL_STATUSES = ["draft", "scanning", "scan_failed", "scanned", "diagnosed", "estimated", "shared"] as const;
@@ -47,6 +47,18 @@ export const signedReports = sqliteTable("signed_reports", {
   signatureB64url: text("signature_b64url").notNull(),
   kid: text("kid").notNull(),
   createdAt: text("created_at").notNull(),
+});
+
+// Condition photos (issue #46). The bytes live in SQLite so `npm run db:reset` and deleting an appraisal
+// remove them too. sha256 is of the exact stored bytes; a signed report lists it.
+export const photos = sqliteTable("photos", {
+  id: text("id").primaryKey(),
+  appraisalId: text("appraisal_id").notNull(),
+  createdAt: text("created_at").notNull(),
+  mediaType: text("media_type").notNull(),
+  label: text("label"),
+  sha256: text("sha256").notNull(),
+  data: blob("data", { mode: "buffer" }).notNull(),
 });
 
 export const vinCache = sqliteTable("vin_cache", {
