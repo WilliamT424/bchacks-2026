@@ -13,6 +13,7 @@ type AppraisalSummary = {
   createdAt: string;
   updatedAt: string;
   status: string;
+  customerFirstName: string | null;
   userOdometerKm: number;
   scenarioId: string | null;
   vehicle: {
@@ -344,7 +345,7 @@ export default function Home() {
                       type="search"
                       value={filter.query}
                       onChange={(event) => setFilter({ ...filter, query: event.target.value })}
-                      placeholder="Year, make or model"
+                      placeholder="Year, make, model or name"
                       className="min-h-11 border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--text)] outline-none focus:border-[var(--peach)]"
                     />
                   </label>
@@ -450,6 +451,9 @@ export default function Home() {
                         </h3>
 
                         <p className="mt-1 font-mono-code text-xs text-[var(--text-muted)]">
+                          {appraisal.customerFirstName && (
+                            <span className="text-[var(--text)]">{appraisal.customerFirstName.toUpperCase()} / </span>
+                          )}
                           {Math.round(appraisal.userOdometerKm).toLocaleString()}{" "}
                           KM / {formatDate(appraisal.createdAt)}
                         </p>

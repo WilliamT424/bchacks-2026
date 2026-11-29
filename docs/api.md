@@ -94,8 +94,10 @@ Creates a draft. Body: `{ userOdometerKm: number (> 0, km), customerFirstName?: 
 ### GET /api/appraisals
 
 Newest 50: `200 { appraisals: AppraisalSummary[] }`, each
-`{ id, createdAt, updatedAt, status, userOdometerKm, scenarioId: string|null, vehicle: { year, make, model, trim? } | null, flagCounts: { high, medium, info }, dtcCount, confidence: TradeInConfidence | null }`.
+`{ id, createdAt, updatedAt, status, customerFirstName: string|null, userOdometerKm, scenarioId: string|null, vehicle: { year, make, model, trim? } | null, flagCounts: { high, medium, info }, dtcCount, confidence: TradeInConfidence | null }`.
 `confidence` is null before a scan (the list's Trade-in Confidence chip).
+`customerFirstName` is for the dealer's own list only: it never goes on the customer report, the signed report or the
+AI request.
 
 ### GET /api/appraisals/:id
 

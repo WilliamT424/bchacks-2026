@@ -70,6 +70,8 @@ export type AppraisalSummary = {
   createdAt: string;
   updatedAt: string;
   status: AppraisalStatus;
+  // For the dealer's own list only (issue #29). Never on the customer report, the signed report or the AI request.
+  customerFirstName: string | null;
   userOdometerKm: number;
   scenarioId: string | null;
   vehicle: Pick<VehicleInfo, "year" | "make" | "model" | "trim"> | null;
@@ -173,6 +175,7 @@ export function listAppraisals(limit = 50, db: Db = getDb()): AppraisalSummary[]
       createdAt: a.createdAt,
       updatedAt: a.updatedAt,
       status: a.status,
+      customerFirstName: a.customerFirstName,
       userOdometerKm: a.userOdometerKm,
       scenarioId: a.scenarioId,
       vehicle: a.vehicle
