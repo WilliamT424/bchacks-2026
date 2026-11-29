@@ -19,7 +19,7 @@ import { checkReportInBrowser, type PublicJwk } from "@/lib/report/verifyBrowser
 import { ctx, noParams, readBody, request } from "../helpers/api";
 
 type Signed = { reportId: string; payload: SignedReportPayload; signature: string; kid: string };
-type VerifyAnswer = { status: string; reason: string | null; message: string; report?: { payload: SignedReportPayload; signature: string; kid: string } };
+type VerifyAnswer = { status: string; reason: string | null; message: string; questions?: Array<{ id: string; text: string }> | null; report?: { payload: SignedReportPayload; signature: string; kid: string } };
 
 beforeEach(() => closeDb());
 afterEach(() => resetReportKeyForTests(undefined));
@@ -51,6 +51,16 @@ describe("GET /api/reports/:reportId/verify", () => {
     const answer = await byId(r.reportId);
     expect(answer).toMatchObject({ status: "verified", reason: null, report: { payload: r.payload, signature: r.signature, kid: r.kid } });
     expect(answer.message).toMatch(/hasn't been changed/);
+    // What to ask the seller (issue #54), only for a verified report.
+    expect(answer.questions?.map((q) => q.id)).toEqual(expect.arrayContaining(["cleared-recent", "code-P0420"]));
+  });
+
+  it("gives no seller questions for a report that was changed", async () => {
+    const r = await issued();
+    editRow(r.reportId, { payloadJson: JSON.stringify({ ...r.payload, odometer: { ...r.payload.odometer, userKm: 1 } }) });
+    const answer = await byId(r.reportId);
+    expect(answer.status).toBe("modified");
+    expect(answer.questions).toBeNull();
   });
 
   it("not_found for an unknown or absurd id (still 200)", async () => {
