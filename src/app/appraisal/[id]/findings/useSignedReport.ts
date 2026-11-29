@@ -36,7 +36,7 @@ export function useSignedReport(appraisalId: string, version: string | undefined
     }
   }, [appraisalId]);
 
-  return { report, busy, error, create };
+  return { appraisalId, report, busy, error, create };
 }
 
 export type SignedReportState = ReturnType<typeof useSignedReport>;

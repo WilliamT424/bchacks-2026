@@ -13,7 +13,7 @@ const actionRow =
 const actionIcon = "flex w-[30px] shrink-0 justify-center";
 
 export function SignedReport({ state }: { state: SignedReportState }) {
-  const { report, busy, error, create } = state;
+  const { appraisalId, report, busy, error, create } = state;
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
 
@@ -95,7 +95,7 @@ export function SignedReport({ state }: { state: SignedReportState }) {
           <div className="ml-4 h-[0.5px] bg-separator" />
           <ul className="ios-rows ios-rows-icons">
             <li>
-              <Link href={`/verify/${report.reportId}`} className={actionRow}>
+              <Link href={`/verify/${report.reportId}?from=${appraisalId}`} className={actionRow}>
                 <span className={actionIcon}>
                   <ShieldCheck size={22} aria-hidden />
                 </span>
@@ -115,7 +115,7 @@ export function SignedReport({ state }: { state: SignedReportState }) {
               )}
             </li>
             <li>
-              <Link href={`/verify/${report.reportId}?print=1`} className={actionRow}>
+              <Link href={`/verify/${report.reportId}?print=1&from=${appraisalId}`} className={actionRow}>
                 <span className={actionIcon}>
                   <FileText size={22} aria-hidden />
                 </span>

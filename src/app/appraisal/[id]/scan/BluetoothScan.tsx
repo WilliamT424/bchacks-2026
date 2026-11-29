@@ -34,6 +34,7 @@ export function BluetoothScan({ extraServices }: { extraServices: Array<number |
   const resultRef = useRef<ScanResult | null>(null); // the latest scan, kept for resume and re-save
   const unsavedRef = useRef(false);
   const mounted = useRef(true);
+  const scanningRef = useRef(false); // "scanning" was sent and no result or failure has followed
   // A sleeping phone can drop the Bluetooth link.
   useWakeLock(phase === "connecting" || phase === "scanning");
 
@@ -44,8 +45,9 @@ export function BluetoothScan({ extraServices }: { extraServices: Array<number |
     return () => {
       mounted.current = false;
       void transportRef.current?.disconnect(); // leaving the page cancels the scan
+      if (scanningRef.current) void api(`/appraisals/${id}/scan-status`, "PUT", { status: "cancelled" }).catch(() => undefined);
     };
-  }, []);
+  }, [id]);
 
   useEffect(() => {
     api<{ userOdometerKm: number }>(`/appraisals/${id}`)
@@ -96,13 +98,16 @@ export function BluetoothScan({ extraServices }: { extraServices: Array<number |
     try {
       await transport.connect();
       setPhase("scanning");
+      scanningRef.current = true;
       await api(`/appraisals/${id}/scan-status`, "PUT", { status: "scanning" });
       const result = await runScan({ transport, userOdometerKm: odometerKm, resume, onEvent });
       resultRef.current = result;
+      scanningRef.current = false;
       if (mounted.current) await save(result);
       else if (result.complete) keepScan(id, result); // the page was left just as the scan finished
     } catch (err) {
       if (!mounted.current) return;
+      scanningRef.current = false;
       await showFailure(err);
     } finally {
       await transport.disconnect();

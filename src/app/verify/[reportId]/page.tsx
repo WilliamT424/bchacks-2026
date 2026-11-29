@@ -40,6 +40,12 @@ export default function VerifyPage() {
   const { reportId } = useParams<{ reportId: string }>();
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<ApiFailure | null>(null);
+  // The dealer arrives from an appraisal (?from=id) and needs a way back; a buyer scanning the QR code does not.
+  const [from, setFrom] = useState<string | null>(null);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("from");
+    if (id && /^[A-Za-z0-9_-]+$/.test(id)) setFrom(id);
+  }, []);
 
   const load = useCallback(() => {
     setError(null);
@@ -53,6 +59,7 @@ export default function VerifyPage() {
   return (
     <PageShell
       title="Report check"
+      back={from ? { href: `/appraisal/${from}/findings`, label: "Findings" } : undefined}
       subtitle="A public verification page for this vehicle scan. Check whether the report is unchanged since it was signed."
     >
       {error && <ErrorState error={error} onRetry={load} />}

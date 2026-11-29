@@ -332,6 +332,11 @@ export function ErrorState({ error, onRetry, children }: { error: ApiFailure; on
           <Link href="/" className={primaryButton}>
             Enter PIN
           </Link>
+        ) : error.code === "not_found" ? (
+          // Trying again can't bring it back.
+          <Link href="/" className={primaryButton}>
+            Go home
+          </Link>
         ) : (
           onRetry && (
             <button type="button" onClick={onRetry} className={primaryButton}>
