@@ -5,6 +5,7 @@ import { Check, Copy, ExternalLink, Link2Off, Share2 } from "lucide-react";
 import { useState } from "react";
 import { api, ApiFailure, asFailure } from "./api";
 import { QrCode } from "./QrCode";
+import { ShareLinkButton } from "./ShareLinkButton";
 import { ErrorState, Notice, Panel, primaryButton, secondaryButton, Spinner } from "./ui";
 
 type Share = { url: string; token: string; expiresAt: string };
@@ -91,7 +92,7 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
               Another phone can&apos;t open a localhost link. Open the app by this computer&apos;s network address, then share again.
             </Notice>
           )}
-          <div className="grid w-full gap-3 sm:grid-cols-3">
+          <div className="grid w-full gap-3 sm:grid-cols-2">
             <a href={`/r/${share.token}`} target="_blank" rel="noreferrer" className={primaryButton}>
               <ExternalLink size={18} aria-hidden />
               Open report
@@ -100,6 +101,7 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
               {copied ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}
               {copied ? "Copied" : "Copy link"}
             </button>
+            <ShareLinkButton url={share.url} title="Your car's scan report" text="Here is the report from your car's trade-in scan:" />
             <button type="button" onClick={() => revoke(share.token)} disabled={busy} className={secondaryButton}>
               <Link2Off size={18} aria-hidden />
               Turn off link
