@@ -13,10 +13,8 @@
     "check": "npm run typecheck && npm run lint && npm run test",
     "db:reset": "node scripts/db-reset.mjs",
     "check:full": "npm run check && npm run test:e2e",
-    "screenshots": "node scripts/screenshots.ts",
     "eval:ai": "vite-node --config vitest.config.ts scripts/eval-ai.ts",
-    "record:fixtures": "node scripts/record-ai-fixtures.ts",
-    "demo:prewarm": "node scripts/prewarm-demo.ts"
+    "demo:prewarm": "node scripts/prewarm-demo.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.52.0",

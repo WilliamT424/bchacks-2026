@@ -1341,10 +1341,10 @@ DATABASE_PATH=./data/app.db
 | `npm run test:e2e` | Playwright (builds and starts the app with `AI_MODE=mock NET_MODE=mock`) |
 | `npm run check` | typecheck && lint && test (the loop gate; must stay < 90 s) |
 | `npm run check:full` | check && test:e2e |
-| `npm run screenshots` | Playwright captures every screen × scenario × viewport into `artifacts/screenshots/` |
+| ~~`npm run screenshots`~~ | Removed 29 Nov until there are screens; the hero e2e test (`tasks/frontend/0000-380`) saves screenshots instead |
 | `npm run eval:ai` | LIVE AI eval (human-run only; needs a key) |
-| `npm run record:fixtures` | LIVE: records real AI diagnosis/parts output for demo scenarios into fixtures (human-run only) |
-| `npm run demo:prewarm` | LIVE cache warm for the hero scenario |
+| ~~`npm run record:fixtures`~~ | Removed 29 Nov: the hand-written AI fixtures are enough for demo mode |
+| `npm run demo:prewarm` | LIVE: with the app running and `AI_MODE=live`, warms the AI cache for the hero demo car (`--all`, `--parts` for more) |
 
 ### 20.3 Unit tests (Vitest), minimum list
 
@@ -1499,7 +1499,7 @@ Backup plan: if the car or Bluetooth fails, switch to demo mode with `cleared-je
 3. `npm run check:full`: everything green?
 4. Open `artifacts/screenshots/`: do the screens look right? Note fixes as new tasks.
 5. `npm run dev`, then click through demo mode on your phone (through the tunnel).
-6. Put in an API key, set `AI_MODE=live`, run `npm run eval:ai` and `npm run record:fixtures` (scripts in §13.6–13.7).
+6. Put in an API key, set `AI_MODE=live`, run `npm run eval:ai` (§13.7), then `npm run demo:prewarm` on the demo machine.
 7. Do the manual hardware checklist (§20.7) with a real car.
 8. Rehearse the demo script twice and time it.
 

@@ -23,7 +23,11 @@ npm run dev        # start the app on http://localhost:3000 (API under /api)
 npm run check      # typecheck, lint, test (no network, no API key)
 npm run build      # production build; `npm start` serves it
 npm run db:reset   # delete the local database ./data/app.db (the signing key stays)
+npm run test:e2e   # end-to-end tests in a phone-sized browser (first time: npx playwright install chromium)
 ```
+
+Before a live demo, with `AI_MODE=live` in `.env.local` and the app running, `npm run demo:prewarm` warms the AI
+cache for the hero demo car so its diagnosis appears instantly on stage.
 
 In VS Code, open the folder (`code .`) and install the recommended extensions when asked: ESLint, Tailwind CSS IntelliSense, Vitest and Playwright.
 The workspace settings in `.vscode/` use the project's TypeScript, fix lint on save and keep LF line endings on Windows.
