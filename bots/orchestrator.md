@@ -56,6 +56,11 @@ the log.
 | 2000-080 Drive rule: fuel trim at highway speed | S | queued |
 | 2000-090 Drive rule: codes came back | S | queued |
 | 2000-100 Drive rule: unsteady idle | S | queued |
+| 2100-010 Decode PIDs 06 07 10 11 (replaces 040) | S | queued (audit) |
+| 2100-020 ISO-TP: keep good modules | S | queued (audit) |
+| 2100-030 Map ERRnn to BusError | S | queued (audit) |
+| 2100-040 ELM327 late write failure | S | queued (audit) |
+| 2100-050 Scan steps survive one bad read | M | queued (audit) |
 
 ## Keep the queue full
 Every loop run, leave at least 8 tasks in `tasks/todo/`, at least 6 of them Size S, so no worker waits.
@@ -96,3 +101,10 @@ and serve the demo or the team's direction: don't pad the queue with noise.
   `Out-File`, hit a lock and ran `Stop-Process -Name node -Force`. Every S task in todo now has a "How to work" block
   (file tools only, never kill processes), and bot.py's coder prompt says the same (bot.py change by c6). Requeued
   070 (inline types) and the orphaned 040 claim.
+- 2026-11-28 23:55 MST (audit session, at the user's request): audited origin/main. `main` already has the web
+  Bluetooth transport and the overheat, charging and codes rules, so 060 and 090 moved to `tasks/backlog/`
+  (070 was already claimed). **Merge `main` into `overnight` before writing more drive tasks**: see
+  `tasks/backlog/2100-900_audit_after-main-sync.md` for the expected conflicts and three fixes waiting on it.
+  Queued 2100-010..050; each fixed test was checked to fail before and pass after a reference fix on `main`
+  (full suite green). 040 failed only because `recorder.test.ts` wrongly said the hero car lacks PID 10.
+  UI findings went to `tasks/frontend/1128-2355*`, server findings to the new `tasks/server/` folder.

@@ -65,3 +65,9 @@ describe("driveToCsv", () => {
 ## Done when
 - `npm run check` passes, including the fixed test above (already written for you; don't edit it).
 - The only new file you write is `src/lib/drive/csv.ts`.
+
+## Claimed
+By `DESKTOP-2GPTU6O` at 2026-11-28 22:59.
+
+## Result
+Merged from `task/2000-130_orch_drive-recording-csv_225909` by `DESKTOP-2GPTU6O`.
