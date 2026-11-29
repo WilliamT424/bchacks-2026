@@ -19,3 +19,23 @@ test("a door-label VIN is compared and appears on the verify page", async ({ pag
   await expect(page.getByRole("status").filter({ hasText: "Verified" })).toBeVisible();
   await expect(page.getByText("Different: check the paperwork")).toBeVisible();
 });
+
+test("a demo re-scan lists what changed since the signed report", async ({ page }) => {
+  await openDemoCar(page);
+  await page.getByRole("button", { name: "Create signed report" }).click();
+  await page.getByRole("link", { name: "Open verify page" }).click();
+  await page.getByRole("button", { name: "Try a demo re-scan" }).click();
+  await expect(page.getByText(/New since the report: P0456/)).toBeVisible();
+});
+
+test("scanning again after signing offers a handover check", async ({ page }) => {
+  await openDemoCar(page);
+  const appraisalId = page.url().split("/").at(-2)!;
+  await page.getByRole("button", { name: "Create signed report" }).click();
+  await expect(page.getByRole("img", { name: /QR code/ })).toBeVisible();
+  const { scan } = await (await page.request.get("/api/demo/scenarios/cleared-jetta/scan")).json();
+  expect((await page.request.put(`/api/appraisals/${appraisalId}/scan`, { data: scan })).ok()).toBe(true);
+  await page.reload();
+  await page.getByRole("button", { name: /Compare with the report of/ }).click();
+  await expect(page.getByText("Same car, and no change in fault codes since the report.")).toBeVisible();
+});
