@@ -108,3 +108,6 @@ describe("checkWarmup", () => {
 
 ## Claimed
 By `laptop-b` at 2026-11-28 17:37.
+
+## Result
+Merged from `task/2000-050_orch_drive-rule-warmup_173757` by `laptop-b`.
