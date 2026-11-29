@@ -21,6 +21,23 @@ export function saveSignedReport(
     .run();
 }
 
+// The stored row without validation, for verification: a row whose payload no longer validates is an
+// answer ("modified"), not a server error. `payload` is null if the stored JSON doesn't even parse.
+export function getSignedReportRaw(
+  reportId: string,
+  db: Db = getDb(),
+): { reportId: string; payload: unknown; signature: string; kid: string; createdAt: string } | null {
+  const row = db.select().from(signedReports).where(eq(signedReports.id, reportId)).get();
+  if (!row) return null;
+  let payload: unknown = null;
+  try {
+    payload = JSON.parse(row.payloadJson);
+  } catch {
+    payload = null;
+  }
+  return { reportId: row.id, payload, signature: row.signatureB64url, kid: row.kid, createdAt: row.createdAt };
+}
+
 export function getSignedReport(reportId: string, db: Db = getDb()): StoredSignedReport | null {
   const row = db.select().from(signedReports).where(eq(signedReports.id, reportId)).get();
   if (!row) return null;

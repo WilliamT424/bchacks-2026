@@ -1,5 +1,6 @@
-// POST /api/reports/verify { payload, signature, kid } → { valid, reason, message? } (public).
+// POST /api/reports/verify { payload, signature, kid } → { valid, status, reason, message } (public).
 // Server-side check, e.g. for a report file a buyer uploads. Always 200: a bad report is an answer.
+// status is verified | modified | unable_to_verify (src/lib/report/status.ts), as for verify by id.
 import { z } from "zod/v4";
 import { verifySignedReport } from "@/lib/report/sign";
 import { handler, json, readJson } from "../../_lib/http";

@@ -48,12 +48,12 @@ describe("signed report routes", () => {
     expect(key.alg).toBe("ES256");
 
     const ok = await verifyRoute(request("POST", "/api/reports/verify", fetched), noParams);
-    expect(await readBody(ok)).toEqual({ valid: true, reason: null });
+    expect(await readBody(ok)).toEqual({ valid: true, status: "verified", reason: null, message: expect.any(String) });
     expect(await verifyReportInBrowser(fetched.payload, fetched.signature, key.jwk)).toBe(true);
 
     const edited = { ...fetched, payload: { ...fetched.payload, odometer: { ...fetched.payload.odometer, userKm: 80890 } } };
     const bad = await readBody<{ valid: boolean; reason: string }>(await verifyRoute(request("POST", "/api/reports/verify", edited), noParams));
-    expect(bad).toMatchObject({ valid: false, reason: "signature_mismatch" });
+    expect(bad).toMatchObject({ valid: false, status: "modified", reason: "signature_mismatch" });
     expect(await verifyReportInBrowser(edited.payload, edited.signature, key.jwk)).toBe(false);
   });
 
