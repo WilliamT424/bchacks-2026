@@ -71,3 +71,6 @@ Create `tests/unit/obd/webbluetooth.test.ts` with a fake `BluetoothLike` built f
 ## Done when
 - `npm run check` passes, including the 9 tests above.
 - Only `src/lib/obd/transports/webbluetooth.ts` and `tests/unit/obd/webbluetooth.test.ts` are added. No other file changes.
+
+## Claimed
+By `desktop` at 2026-11-28 23:39.
