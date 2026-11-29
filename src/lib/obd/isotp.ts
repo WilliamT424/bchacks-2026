@@ -62,9 +62,9 @@ interface Pending {
  * The map keeps the order in which ECUs first answered. A module whose frames are broken — a consecutive
  * frame out of order, or one without a first frame, a message that ends early — is dropped from the result,
  * so the other modules' good answers survive. The function only throws `MalformedResponseError` when no
- * module gave a complete answer.
+ * module gave a complete answer. `onDropped` is told each dropped module's header, so the loss can be recorded.
  */
-export function reassemble(frames: readonly CanFrame[]): Map<string, Uint8Array> {
+export function reassemble(frames: readonly CanFrame[], onDropped?: (header: string) => void): Map<string, Uint8Array> {
   const order: string[] = [];
   const done = new Map<string, Uint8Array>();
   const pending = new Map<string, Pending>();
@@ -128,5 +128,6 @@ export function reassemble(frames: readonly CanFrame[]): Map<string, Uint8Array>
     if (payload) result.set(header, payload);
   }
   if (result.size === 0 && broken.size > 0) throw broken.values().next().value;
+  for (const header of broken.keys()) onDropped?.(header);
   return result;
 }

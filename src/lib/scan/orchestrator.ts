@@ -13,6 +13,7 @@ import { Elm327Session } from "../obd/elm327";
 import {
   CarNotRespondingError,
   DisconnectedError,
+  MalformedResponseError,
   NegativeResponseError,
   NoDataError,
   ObdError,
@@ -181,10 +182,21 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
     }
   };
 
+  /** The step now running, for errors recorded from inside it. */
+  let current: ScanStep = "handshake";
+
+  /** A module left out of an answer is still a failed read: record it once per step, so it isn't read as "nothing there". */
+  const moduleDropped = (ecu: string) => {
+    const code: ErrorCode = codeForError(new MalformedResponseError(ecu));
+    const message = `${ERROR_CATALOG[code].message} (module ${ecu})`;
+    if (result.errors.some((e) => e.step === current && e.message === message)) return;
+    result.errors.push({ step: current, code, message });
+  };
+
   /** Send an OBD request and parse it. NO DATA and refusals give null (not supported). */
   const query = async (command: string): Promise<Map<string, Uint8Array> | null> => {
     try {
-      return parseResponse(await send(command), command);
+      return parseResponse(await send(command), command, moduleDropped);
     } catch (error) {
       if (error instanceof NoDataError || error instanceof NegativeResponseError) return null;
       throw error;
@@ -253,7 +265,7 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
     result.adapter.protocol = protocol?.id ?? null;
     result.adapter.protocolLabel = protocol?.label ?? null;
     if (protocol && !protocol.supported) throw new UnsupportedProtocolError();
-    const payloads = parseResponse(answer, "0100");
+    const payloads = parseResponse(answer, "0100", moduleDropped);
     result.ecus = [...new Set([...result.ecus, ...payloads.keys()])];
     addSupported(payloads, 0x00);
     result.adapter.voltage = parseVoltage(await sendOrEmpty(session, "ATRV"));
@@ -391,6 +403,7 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
   const startIndex = resumeFrom ? Math.max(0, steps.findIndex(([id]) => id === resumeFrom)) : 0;
   for (const [index, [step, run]] of steps.entries()) {
     if (index < startIndex) continue;
+    current = step;
     emit(step, "running");
     try {
       emit(step, "done", await run());
