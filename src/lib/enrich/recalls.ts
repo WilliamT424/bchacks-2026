@@ -48,7 +48,9 @@ export async function getRecalls(q: RecallQuery, opts: EnrichOptions & { now?: D
   const mode = opts.mode ?? config.NET_MODE;
   if (mode === "mock") {
     const fixture = recallFixtureFor(q.make, q.model, q.year);
-    return fixture ? mapRecalls(fixture, "fixture") : [];
+    // Mock mode only knows the demo cars. An empty list here would claim a real car has no recalls.
+    if (!fixture) throw new LookupUnavailableError("No recall data for this vehicle in mock mode");
+    return mapRecalls(fixture, "fixture");
   }
 
   const db = opts.db ?? getDb();
