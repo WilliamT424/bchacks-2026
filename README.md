@@ -22,6 +22,7 @@ cd bchacks-2026
 npm install
 npm run dev        # start the app on http://localhost:3000 (API under /api)
 npm run check      # typecheck, lint, test (no network, no API key)
+npm run test:e2e   # browser test of the demo path; first time only: npx playwright install chromium
 npm run build      # production build; `npm start` serves it
 npm run db:reset   # delete the local database ./data/app.db (the signing key stays)
 ```

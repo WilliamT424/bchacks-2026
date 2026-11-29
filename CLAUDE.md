@@ -14,7 +14,8 @@ Trade-in Truth: a read-only OBD-II car scanner web app for trade-in appraisals, 
 ## Commands
 
 `npm install`, `npm run dev`, `npm run check` (typecheck, lint, test), `npm run build`, `npm run db:reset` (deletes
-`./data/app.db` only). `npm run test:e2e` is planned (PLAN.md §20.2) but has no Playwright config or tests yet.
+`./data/app.db` only). `npm run test:e2e` builds the app, starts it on port 3123 in mock modes and walks the demo
+path in `tests/e2e` (needs `npx playwright install chromium` once; not part of `check`).
 `npm run eval:ai` is the LIVE AI eval (PLAN.md §13.7): human-run only, needs Anthropic credentials, never run it in tests.
 
 Backend layout: route handlers in `src/app/api/**` (shared helpers in `src/app/api/_lib`, public demo routes in
