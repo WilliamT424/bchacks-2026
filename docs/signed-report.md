@@ -78,6 +78,14 @@ was no recent reset (`src/lib/report/repairProof.ts`). A link without `?before` 
 
 Demo: sign the cleared Jetta, then run the "Jetta after the repair" demo car, sign it and tap **Compare with …**.
 
+## Inspection packet
+
+`/appraisal/<id>/handoff` (dealer screen, linked from findings) puts one scan on a page a mechanic can be handed as a
+printout or PDF (`src/lib/report/handoff.ts`): vehicle, codes, reset history, self-tests, sensor readings and failed
+checks; then, kept apart, the app's warnings, recalls with their source, and fixed questions for the mechanic. It has
+no customer name and no AI text. When the scan has a signed report, the saved copy carries its verify QR code; the
+sensor readings and recall details are not part of what is signed. Nothing new is stored.
+
 ## Link preview card
 
 A shared verify link shows a preview card (`src/app/verify/[reportId]/opengraph-image.tsx`, words from
