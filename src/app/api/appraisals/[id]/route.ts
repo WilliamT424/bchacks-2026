@@ -6,6 +6,7 @@
 import { config } from "@/lib/config";
 import { AppraisalEditSchema, deleteAppraisal, getAppraisal, updateAppraisal, type AppraisalPatch } from "@/lib/db/appraisals";
 import { MONITOR_HINT_NOTE, MONITOR_HINT_SOURCES, monitorHintsForScan } from "@/lib/rules/monitorHints";
+import { checkBodyVin } from "@/lib/report/bodyVin";
 import { handler, json, notFound, readJson, requirePin } from "../../_lib/http";
 import { currentSelection, recompute } from "../../_lib/recompute";
 import { evaluateRedFlags, scanVerdict } from "../../_lib/redflags";
@@ -20,7 +21,10 @@ export const GET = handler<{ id: string }>(async (req, { id }) => {
   // How to finish the unfinished self-tests (issue #49); null before a scan or when all are finished.
   const hints = appraisal.scan ? monitorHintsForScan(appraisal.scan) : [];
   const monitorHints = hints.length ? { hints, note: MONITOR_HINT_NOTE, sources: MONITOR_HINT_SOURCES } : null;
-  return json({ ...appraisal, confidence: verdict?.confidence ?? null, headline: verdict?.headline ?? null, units: config.UNITS, monitorHints });
+  // Door-jamb VIN compared with the VIN from the car's computer (issue #42); null until one is entered.
+  const ecuVin = appraisal.scan?.vin.source === "obd" ? appraisal.scan.vin.value : null;
+  const bodyVinCheck = appraisal.bodyVin ? checkBodyVin(appraisal.bodyVin.value, ecuVin) : null;
+  return json({ ...appraisal, confidence: verdict?.confidence ?? null, headline: verdict?.headline ?? null, units: config.UNITS, monitorHints, bodyVinCheck });
 });
 
 export const PATCH = handler<{ id: string }>(async (req, { id }) => {

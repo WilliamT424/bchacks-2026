@@ -37,6 +37,10 @@ export type ScanError = z.infer<typeof ScanErrorSchema>;
 
 const RecallListSchema = z.array(RecallSchema);
 
+// The door-jamb VIN (issue #42): normalized, with how it was entered and when.
+export const BodyVinSchema = z.object({ value: z.string().length(17), source: z.enum(["barcode", "typed"]), at: z.string() });
+export type BodyVin = z.infer<typeof BodyVinSchema>;
+
 export type Appraisal = {
   id: string;
   createdAt: string;
@@ -58,6 +62,7 @@ export type Appraisal = {
   order: Order | null;
   // Set with status scan_failed; null otherwise.
   scanError: ScanError | null;
+  bodyVin: BodyVin | null;
 };
 
 export type AppraisalSummary = {
@@ -88,7 +93,7 @@ export type AppraisalEdit = z.infer<typeof AppraisalEditSchema>;
 export type AppraisalPatch = Partial<
   Pick<
     Appraisal,
-    "userOdometerKm" | "customerFirstName" | "baseValueCents" | "status" | "scenarioId" | "vehicle" | "scan" | "redFlags" | "recalls" | "diagnosis" | "parts" | "selection" | "estimate" | "order" | "scanError"
+    "userOdometerKm" | "customerFirstName" | "baseValueCents" | "status" | "scenarioId" | "vehicle" | "scan" | "redFlags" | "recalls" | "diagnosis" | "parts" | "selection" | "estimate" | "order" | "scanError" | "bodyVin"
   >
 >;
 
@@ -116,6 +121,7 @@ function rowToAppraisal(row: Row): Appraisal {
     estimate: decodeJsonLenient(EstimateSchema, row.estimateJson, label("estimate_json")),
     order: decodeJsonLenient(OrderSchema, row.orderJson, label("order_json")),
     scanError: decodeJsonLenient(ScanErrorSchema, row.scanErrorJson, label("scan_error_json")),
+    bodyVin: decodeJsonLenient(BodyVinSchema, row.bodyVinJson, label("body_vin_json")),
   };
 }
 
@@ -145,6 +151,7 @@ export function createAppraisal(input: NewAppraisal, defaultRegion: string, db: 
     orderJson: null,
     scenarioId: null,
     scanErrorJson: null,
+    bodyVinJson: null,
   };
   db.insert(appraisals).values(row).run();
   return rowToAppraisal(row);
@@ -196,6 +203,7 @@ export function updateAppraisal(id: string, patch: AppraisalPatch, db: Db = getD
   if (patch.estimate !== undefined) set.estimateJson = encodeOrNull(EstimateSchema, patch.estimate);
   if (patch.order !== undefined) set.orderJson = encodeOrNull(OrderSchema, patch.order);
   if (patch.scanError !== undefined) set.scanErrorJson = encodeOrNull(ScanErrorSchema, patch.scanError);
+  if (patch.bodyVin !== undefined) set.bodyVinJson = encodeOrNull(BodyVinSchema, patch.bodyVin);
   const result = db.update(appraisals).set(set).where(eq(appraisals.id, id)).run();
   return result.changes > 0 ? getAppraisal(id, db) : null;
 }
