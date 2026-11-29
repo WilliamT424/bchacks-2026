@@ -44,13 +44,15 @@ export type EstimateInput = {
   baseValue?: number | null;
   // Used only when baseValue is missing (the owner didn't enter one). Marks the trade-in as estimated.
   valueEstimate?: ValueEstimate | null;
+  // Dealer-added repairs the scan can't see (tires, glass, paint), all-in amounts.
+  manualLines?: Array<{ label: string; amount: number }>;
   settings: EstimateSettings;
 };
 
 export const EstimateLineSchema = z.object({
   findingCode: z.string(),
   label: z.string(),
-  kind: z.enum(["parts", "labor", "diag", "supplies", "reserve"]),
+  kind: z.enum(["parts", "labor", "diag", "supplies", "reserve", "manual"]),
   low: z.number(),
   expected: z.number(),
   high: z.number(),
@@ -203,6 +205,14 @@ export function computeEstimate(input: EstimateInput): Estimate {
     }
     perFinding.push({ label: `${f.code} repair (${expectedCauses.map((c) => c.title.toLowerCase()).join(" + ")})`, expected: findingExpected });
   }
+
+  // Manual lines are all-in amounts the dealer typed, so they don't add shop supplies. Each gets its own
+  // findingCode so screens can key them; it never matches a real code.
+  (input.manualLines ?? []).forEach((m, i) => {
+    const amount = cents(m.amount);
+    lines.push({ findingCode: `manual-${i + 1}`, label: m.label, kind: "manual", low: amount, expected: amount, high: amount, note: "Added by the appraiser" });
+    perFinding.push({ label: m.label, expected: amount });
+  });
 
   const pct = settings.shopSuppliesPct / 100;
   const supplies: Triple = { low: Math.round(labor.low * pct), expected: Math.round(labor.expected * pct), high: Math.round(labor.high * pct) };

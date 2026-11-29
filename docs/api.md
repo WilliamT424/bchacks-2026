@@ -179,7 +179,11 @@ Errors: `404 not_found`, `409 diagnosis_required`.
 
 ### PUT /api/appraisals/:id/selection
 
-Body: `{ selectedCauses: ["P0420:worn-cat", ...], orderOverrides?: { [needKey]: { qty?, offerIndex? } }, laborRate?, includeReserve? }`.
+Body: `{ selectedCauses: ["P0420:worn-cat", ...], orderOverrides?: { [needKey]: { qty?, offerIndex? } }, laborRate?, includeReserve? , manualLines? }`.
+`manualLines: [{ label: string (1–80), amount: number (> 0, configured currency) }]` (≤ 20) are repairs the scan can't
+see (tires, glass, paint). Each becomes an estimate line with `kind: "manual"` and `findingCode: "manual-N"`, counts in
+the totals and the suggested offer (no shop supplies on top), and shows on the customer report like the other cost
+lines. They also work for a car with no fault codes, and a new diagnosis keeps them. Send `[]` to remove them.
 `includeReserve` omitted → the $300 uncertainty reserve applies when `RF-CLEARED-RECENT` or
 `RF-MONITORS-INCOMPLETE` fired (the hero: expected 1,135). Status becomes `estimated`.
 `200 { selection, estimate: Estimate, order: Order }` (`estimate.tradeIn` appears when `baseValueCents` was given, or when the vehicle is known: with no value entered the

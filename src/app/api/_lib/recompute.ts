@@ -29,6 +29,7 @@ export function recompute(appraisal: Appraisal, selection: Selection): { estimat
     parts,
     selectedCauses: selection.selectedCauses,
     overrides: selection.orderOverrides,
+    manualLines: selection.manualLines,
     baseValue: appraisal.baseValueCents === null ? null : appraisal.baseValueCents / 100,
     // No value entered: fall back to a rough estimate from the decoded vehicle and the odometer (issue #17).
     valueEstimate: appraisal.vehicle
