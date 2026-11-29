@@ -4,7 +4,16 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { type DistanceUnit, odometerToKm } from "@/components/format";
 
-export function NewAppraisalForm({ defaultUnit }: { defaultUnit: DistanceUnit }) {
+function currencySymbol(currency: string): string {
+  const part = new Intl.NumberFormat("en-CA", { style: "currency", currency, currencyDisplay: "narrowSymbol" })
+    .formatToParts(0)
+    .find((p) => p.type === "currency");
+  return part?.value ?? currency;
+}
+
+type Props = { defaultUnit: DistanceUnit; currency: string; defaultRegion: string };
+
+export function NewAppraisalForm({ defaultUnit, currency, defaultRegion }: Props) {
   const router = useRouter();
 
   const [odometer, setOdometer] = useState("");
@@ -163,7 +172,7 @@ export function NewAppraisalForm({ defaultUnit }: { defaultUnit: DistanceUnit })
 
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]">
-                $
+                {currencySymbol(currency)}
               </span>
 
               <input
@@ -198,7 +207,7 @@ export function NewAppraisalForm({ defaultUnit }: { defaultUnit: DistanceUnit })
               maxLength={10}
               value={region}
               onChange={(event) => setRegion(event.target.value)}
-              placeholder="Optional"
+              placeholder={defaultRegion ? `Optional (default ${defaultRegion})` : "Optional"}
               className="min-h-12 w-full border border-[var(--border)] bg-[var(--bg)] px-4 text-[var(--text)] outline-none transition-colors focus:border-[var(--peach)]"
             />
           </div>

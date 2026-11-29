@@ -50,7 +50,7 @@ const SCENARIOS: DemoScenario[] = [
     id: "cleared-jetta",
     title: "Cleared codes (hero)",
     description:
-      "2014 Volkswagen Jetta 1.8T. Looks perfect: warning light off, no stored codes. But the codes were cleared 9 miles (15 km) ago and P0420 is still in permanent memory.",
+      "2014 Volkswagen Jetta 1.8T. Looks perfect: warning light off, no stored codes. But the codes were cleared 15 km ago and P0420 is still in permanent memory.",
     hero: true,
     vehicleLabel: "2014 Volkswagen Jetta 1.8T",
     userOdometerKm: 180890,
@@ -61,7 +61,7 @@ const SCENARIOS: DemoScenario[] = [
   {
     id: "misfire-f150",
     title: "Misfire",
-    description: "2012 Ford F-150 5.0 V8. An obvious misfire with the check-engine light on: P0301 and P0300, driven 87 miles (140 km) with the light on.",
+    description: "2012 Ford F-150 5.0 V8. An obvious misfire with the check-engine light on: P0301 and P0300, driven 140 km with the light on.",
     hero: false,
     vehicleLabel: "2012 Ford F-150 5.0 V8",
     userOdometerKm: 226917,
