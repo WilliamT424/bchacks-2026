@@ -180,11 +180,11 @@ export default function FindingsPage() {
         </dl>
       </Panel>
 
-      <Panel title="Recalls">
+            <Panel title="Recalls">
         {recalls === null ? (
           <p className="text-[var(--text-muted)]">Recalls were not checked.</p>
         ) : recalls.length === 0 ? (
-          <p className="text-[var(--text-muted)]">No recalls listed for this model.</p>
+          <p className="text-[var(--text-muted)]">No recalls listed for this model in the available data.</p>
         ) : (
           <>
             <ul className="space-y-3">
@@ -195,18 +195,37 @@ export default function FindingsPage() {
                     {recall.source === "fixture" && " · DEMO DATA"}
                   </p>
                   <p className="mt-1 text-sm text-[var(--text-muted)]">{recall.summary}</p>
+                  {recall.consequence && (
+                    <p className="mt-1 text-sm">
+                      <span className="font-semibold">Risk: </span>
+                      {recall.consequence}
+                    </p>
+                  )}
+                  {recall.remedy && (
+                    <p className="mt-1 text-sm">
+                      <span className="font-semibold">Remedy: </span>
+                      {recall.remedy}
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-sm">
-              These may already be fixed.{" "}
-              <a className="underline" href="https://www.nhtsa.gov/recalls" target="_blank" rel="noreferrer">
-                Check the VIN with NHTSA
-              </a>
-              .
+            <p className="mt-3 text-sm text-[var(--text-muted)]">
+              These are recalls listed for this vehicle's model and year. They may already have been repaired and are not confirmed for this specific VIN.
             </p>
           </>
         )}
+        <p className="mt-3 text-sm">
+          Verify recalls through the official Canadian database:{" "}
+          <a
+            className="underline"
+            href="https://recalls-rappels.canada.ca/en"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Transport Canada recalls
+          </a>
+        </p>
       </Panel>
 
       <div id="signed-report">

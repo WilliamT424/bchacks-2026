@@ -82,8 +82,7 @@ function Scan() {
         throw new ApiFailure(failure.error.message, failure.error.code, failure.error.action ?? null);
       }
 
-      // The odometer is what this dealer typed in, not the demo car's.
-      const scan = { ...result.scan, odometer: { ...result.scan.odometer, userKm: appraisal.userOdometerKm } };
+      const scan = result.scan;
       await api(`/appraisals/${id}/scan`, "PUT", scan);
       if (cancelled) return;
       setDone(STEPS.length);
