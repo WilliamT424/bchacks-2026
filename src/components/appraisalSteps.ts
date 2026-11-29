@@ -39,8 +39,6 @@ export function factsFor(a: { scan: { dtcs: unknown[] } | null; diagnosis: unkno
 
 export function appraisalSteps(id: string, facts: StepFacts): Step[] {
   const base = `/appraisal/${id}`;
-  // The customer report panel is on findings for a clean car, and on the estimate otherwise.
-  const shareHref = facts.hasCodes ? `${base}/estimate#share` : `${base}/findings#share`;
   const available: Record<StepId, boolean> = {
     scan: true,
     findings: facts.scanned,
@@ -55,7 +53,7 @@ export function appraisalSteps(id: string, facts: StepFacts): Step[] {
     repairs: `${base}/diagnosis`,
     estimate: `${base}/estimate`,
     order: `${base}/order`,
-    share: shareHref,
+    share: `${base}/share`,
   };
   return STEP_LABELS.map(([stepId, label]) => ({ id: stepId, label, href: href[stepId], available: available[stepId] }));
 }
