@@ -35,3 +35,6 @@ Use the existing fixture shapes from `src/lib/ai/fixtures/diagnosis/cleared-jett
 
 ## Done when
 `npm run check` passes (typecheck + lint + all tests). The new test fails on the old code (off-by-one null in the offers array) and passes after the one-line filter fix.
+
+## Claimed
+By `desktop` at 2026-11-28 23:44.
