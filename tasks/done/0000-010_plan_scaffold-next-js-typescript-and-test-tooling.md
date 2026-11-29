@@ -8,3 +8,6 @@ Write package.json and config files by hand (create-next-app refuses a non-empty
 
 ## Done when
 npm run check and npm run build pass. Scripts typecheck, lint, test and check exist.
+
+## Result
+The first attempt failed lint. Fixed by hand on `task/0000-010_plan_scaffold-next-js-typescript-and-test-tooling_104611` and merged into `overnight`.

@@ -8,3 +8,6 @@ Add styles/tokens.css and globals.css, self-hosted fonts, and a placeholder page
 
 ## Done when
 Every route renders with the dark theme.
+
+## Result
+Merged from `task/0000-020_plan_add-design-tokens-and-empty-routed-screens_114446`.

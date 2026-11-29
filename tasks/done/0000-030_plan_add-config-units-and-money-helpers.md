@@ -8,3 +8,6 @@ Add src/lib/config.ts (zod, fails fast), units.ts and money.ts (integer cents).
 
 ## Done when
 Unit tests pass, including 15 km shown as 9 miles.
+
+## Result
+Merged by hand after fixing tests/unit/config.test.ts.

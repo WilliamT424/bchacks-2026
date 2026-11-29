@@ -8,3 +8,10 @@ Add pids.ts including supported-PID discovery.
 
 ## Done when
 Tests cover each formula at boundary values and the supported-PID lists in B.4.
+
+## Result
+No branch.
+
+```
+the agent changed no files
+```

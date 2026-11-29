@@ -8,3 +8,6 @@ Add dtc.ts and monitors.ts.
 
 ## Done when
 Tests cover the examples in §8.7 and the hero 0101 bytes in §20.3.
+
+## Result
+Merged from `task/0000-080_plan_add-trouble-code-and-monitor-decoders_162818`.
