@@ -6,9 +6,54 @@ The team's idea 2: the old phone rides along on a test drive and turns the recor
 finds one of them: Engine ran hot (coolant at or above 110 °C). Each rule is a small pure function; the orchestrator combines them.
 
 ## Read first
-- `src/lib/drive/types.ts`: `DriveRecording`, `DriveSample`, `DriveFinding`. Read it; don't change it.
-- The fixed test file below. It checks every title, detail and label character for character, including `°`, `–` and `−`.
-  You don't need PLAN.md.
+Everything you need is in this file. **Do not list, search or explore directories**: Cline stops a run that repeats the
+same command. The types below are already in `src/lib/drive/types.ts` (don't change that file):
+
+```ts
+export interface DriveSample {
+  /** Milliseconds since the recording started. */
+  t: number;
+  speedKph?: number;
+  rpm?: number;
+  coolantC?: number;
+  /** Control module voltage (PID 42), close to the battery and charging voltage. */
+  moduleV?: number;
+  loadPct?: number;
+  throttlePct?: number;
+  /** Short- and long-term fuel trim, bank 1 (PIDs 06 and 07). Positive means the computer is adding fuel. */
+  stftPct?: number;
+  ltftPct?: number;
+  /** Mass air flow (PID 10), grams per second. */
+  mafGs?: number;
+}
+
+export interface DriveDtcCheck {
+  t: number;
+  pending: string[];
+  stored: string[];
+}
+
+export interface DriveRecording {
+  schemaVersion: 1;
+  startedAt: string;
+  durationMs: number;
+  samples: DriveSample[];
+  dtcChecks: DriveDtcCheck[];
+  /** Why recording stopped: the user stopped it, the link dropped, or it hit the time limit. */
+  endedBy?: "stopped" | "disconnected" | "time-limit";
+}
+
+export interface DriveFinding {
+  id: string;
+  severity: DriveSeverity;
+  title: string;
+  detail: string;
+  likelyCause?: string;
+  evidence: Array<{ label: string; value: string }>;
+}
+
+export type DriveSeverity = "high" | "medium" | "info";
+```
 
 ## What to change
 Create `src/lib/drive/rules/overheat.ts` exporting:
@@ -22,6 +67,17 @@ export function checkOverheat(recording: DriveRecording): DriveFinding | null
 3. `at` = the **first** temp sample whose `coolantC === max`.
    `minutes` = `Math.round((at.t − recording.samples[0].t) / 60000)` (from the first sample of the whole recording).
 4. Return the **high** finding `DRIVE-OVERHEAT` "Engine ran hot" exactly as in the test.
+
+Start from this skeleton, write the file first, then run `npm run check` and fix what it reports:
+
+```ts
+import type { DriveFinding, DriveRecording } from "../types";
+
+export function checkOverheat(recording: DriveRecording): DriveFinding | null {
+  // steps below
+  return null;
+}
+```
 
 Rules for the code:
 - Start with `import type { DriveFinding, DriveRecording } from "../types";`. No other imports.
@@ -87,40 +143,3 @@ describe("checkOverheat", () => {
 ## Done when
 - `npm run check` passes, including the fixed test above (already written for you; don't edit it).
 - The only new file you write is `src/lib/drive/rules/overheat.ts`.
-
-## Claimed
-By `laptop-a` at 2026-11-28 18:38.
-
-## Result
-Code is on `task/2000-060_orch_drive-rule-overheat_183840`. Worker: `laptop-a`.
-
-```
-
-up to date in 2s
-
-> trade-in-truth@0.1.0 check
-> npm run typecheck && npm run lint && npm run test
-
-
-> trade-in-truth@0.1.0 typecheck
-> tsc --noEmit
-
-src/lib/drive/rules/overheat.ts(8,24): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
-  Type 'undefined' is not assignable to type 'number'.
-check failed: npm run check
-
-```
-
-End of the Cline output:
-
-```
-[2m.[0m
-[36m[run_commands][0m Get-ChildItem -Path 'C:\Users\William\Desktop\BCHacks 26\bchacks-2026\src' -Filter '*.ts' | Select-String -Pattern '^...
-   [90m⎿ [0m[32mok[0m
-[2m[thinking] [0m[2mLet[0m[2m me[0m[2m try[0m[2m a[0m[2m different[0m[2m approach[0m[2m and[0m[2m search[0m[2m for[0m[2m files[0m[2m that[0m[2m import[0m[2m from[0m[2m the[0m[2m lib[0m[2m directory[0m[2m to[0m[2m understand[0m[2m how[0m[2m modules[0m[2m are[0m[2m imported[0m[2m.[0m
-[36m[run_commands][0m Get-ChildItem -Path 'C:\Users\William\Desktop\BCHacks 26\bchacks-2026\src' -Filter '*.ts' | Select-String -Pattern '^...
-   [90m⎿ [0m[32mok[0m
-[2m[thinking] [0m[2mLet[0m[2m me[0m[2m try[0m[2m a[0m[2m different[0m[2m approach[0m[2m and[0m[2m search[0m[2m for[0m[2m files[0m[2m that[0m[2m import[0m[2m from[0m[2m the[0m[2m lib[0m[2m directory[0m[2m to[0m[2m understand[0m[2m how[0m[2m modules[0m[2m are[0m[2m imported[0m[2m.[0m
-[36m[run_commands][0m Get-ChildItem -Path 'C:\Users\William\Desktop\BCHacks 26\bchacks-2026\src' -Filter '*.ts' | Select-String -Pattern '^...
-[2m[abort] aborted by another client[0m
-```

@@ -21,6 +21,12 @@ The cleared-codes reveal still opens the demo. AI diagnosis and parts are suppor
 
 The orchestrator merges the frontend branch into `overnight` whenever it moves. It never pushes to that branch or to `main`.
 
+## Two orchestrator sessions
+Two Claude Code sessions orchestrate (`bchacks-2026-c6` and a second one). Before building an item yourself, mark it
+`(building: <session>)` here and push, so the other session skips it. Before writing tasks, check `tasks/todo/` for
+files the other session's tasks create. Small edits to `bots/bot.py` go through one session at a time: mention them in
+the log.
+
 ## Orchestrator builds (critical path; the bots failed these on short specs)
 - [x] `obd/isotp.ts`, `obd/parse.ts`: ISO-TP reassembly and response parsing, 11- and 29-bit headers, spaces on/off (§8.5, B.4)
 - [x] `obd/pids.ts`: decoders and supported-PID discovery (§8.6)
@@ -32,8 +38,8 @@ The orchestrator merges the frontend branch into `overnight` whenever it moves. 
 - [x] Every scenario round-trips; `no-connect`, `drop-mid-scan` + resume tested
 - [x] `drive/types.ts` (idea 2)
 - [x] `drive/recorder.ts`: poll PIDs and codes during a drive over the same connection as the scan
-- [ ] `drive/analyze.ts`: run the rules (after the workers land them), sort findings
-- [ ] `sim/drives.ts`: a synthetic demo drive (stuck-open thermostat + a code that comes back) until the team records a real one
+- [ ] `drive/analyze.ts`: run the rules (after the workers land them), sort findings (building: c6)
+- [ ] `sim/drives.ts`: a synthetic demo drive (stuck-open thermostat + a code that comes back) until the team records a real one (building: c6)
 - [ ] Scan comparison (idea 3): `compare/compareScans.ts`
 - [x] Red-flag seam: wired by the backend; `tests/integration/live-scan-path.test.ts` checks the live mock path gives the backend's expected flags
 
@@ -81,3 +87,6 @@ and serve the demo or the team's direction: don't pad the queue with noise.
 - 2026-11-28 18:55 MST (second session): `aborted by another client` is Cline's loop detector (cline/cline issue
   15138), not the machines. `bot.py` now warns the coder, retries once and labels the failure. Workers must
   restart to get it; then requeue 060 and 090.
+- 2026-11-28 19:05 MST (c6): reviewed merges 050 warmup, 080 fuel trim, 020 BLE UUIDs: clean, fixed tests intact.
+  060 and 090 failed in Cline's loop detector while the model searched directories. Requeued them (and reworked 100)
+  with the types inline, a skeleton and "don't search directories". Building sim/drives.ts, then drive/analyze.ts.

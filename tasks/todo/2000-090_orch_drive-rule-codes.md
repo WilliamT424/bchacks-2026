@@ -6,9 +6,54 @@ The team's idea 2: the old phone rides along on a test drive and turns the recor
 finds one of them: A warning code came back during the drive. Each rule is a small pure function; the orchestrator combines them.
 
 ## Read first
-- `src/lib/drive/types.ts`: `DriveRecording`, `DriveSample`, `DriveFinding`. Read it; don't change it.
-- The fixed test file below. It checks every title, detail and label character for character, including `°`, `–` and `−`.
-  You don't need PLAN.md.
+Everything you need is in this file. **Do not list, search or explore directories**: Cline stops a run that repeats the
+same command. The types below are already in `src/lib/drive/types.ts` (don't change that file):
+
+```ts
+export interface DriveSample {
+  /** Milliseconds since the recording started. */
+  t: number;
+  speedKph?: number;
+  rpm?: number;
+  coolantC?: number;
+  /** Control module voltage (PID 42), close to the battery and charging voltage. */
+  moduleV?: number;
+  loadPct?: number;
+  throttlePct?: number;
+  /** Short- and long-term fuel trim, bank 1 (PIDs 06 and 07). Positive means the computer is adding fuel. */
+  stftPct?: number;
+  ltftPct?: number;
+  /** Mass air flow (PID 10), grams per second. */
+  mafGs?: number;
+}
+
+export interface DriveDtcCheck {
+  t: number;
+  pending: string[];
+  stored: string[];
+}
+
+export interface DriveRecording {
+  schemaVersion: 1;
+  startedAt: string;
+  durationMs: number;
+  samples: DriveSample[];
+  dtcChecks: DriveDtcCheck[];
+  /** Why recording stopped: the user stopped it, the link dropped, or it hit the time limit. */
+  endedBy?: "stopped" | "disconnected" | "time-limit";
+}
+
+export interface DriveFinding {
+  id: string;
+  severity: DriveSeverity;
+  title: string;
+  detail: string;
+  likelyCause?: string;
+  evidence: Array<{ label: string; value: string }>;
+}
+
+export type DriveSeverity = "high" | "medium" | "info";
+```
 
 ## What to change
 Create `src/lib/drive/rules/codes.ts` exporting:
@@ -25,6 +70,17 @@ export function checkCodesDuringDrive(recording: DriveRecording): DriveFinding |
 5. Return the **high** finding `DRIVE-CODES` (no `likelyCause`: a code is a symptom, not a diagnosis). One code uses
    "A warning code came back during the drive" and "it"; several use "Warning codes came back during the drive" and
    "them". Codes are joined with `", "`. One evidence row per code: label = the code, value `first seen at {m} min`.
+
+Start from this skeleton, write the file first, then run `npm run check` and fix what it reports:
+
+```ts
+import type { DriveFinding, DriveRecording } from "../types";
+
+export function checkCodesDuringDrive(recording: DriveRecording): DriveFinding | null {
+  // steps below
+  return null;
+}
+```
 
 Rules for the code:
 - Start with `import type { DriveFinding, DriveRecording } from "../types";`. No other imports.
@@ -106,40 +162,3 @@ describe("checkCodesDuringDrive", () => {
 ## Done when
 - `npm run check` passes, including the fixed test above (already written for you; don't edit it).
 - The only new file you write is `src/lib/drive/rules/codes.ts`.
-
-## Claimed
-By `laptop-a` at 2026-11-28 18:47.
-
-## Result
-Code is on `task/2000-090_orch_drive-rule-codes_184722`. Worker: `laptop-a`.
-
-```
-
-up to date in 2s
-
-> trade-in-truth@0.1.0 check
-> npm run typecheck && npm run lint && npm run test
-
-
-> trade-in-truth@0.1.0 typecheck
-> tsc --noEmit
-
-tests/unit/drive/codes.test.ts(3,39): error TS2307: Cannot find module '@/lib/drive/rules/codes' or its corresponding type declarations.
-check failed: npm run check
-
-```
-
-End of the Cline output:
-
-```
-Recurse -Include *.ts,*.tsx | Select-Object FullName
-   [90m⎿ [0m[2mFullName                                                             
- ------...[0m
-[2m[thinking] [0m[2mI[0m[2m need[0m[2m to[0m[2m explore[0m[2m the[0m[2m entire[0m[2m workspace[0m[2m directory[0m[2m structure[0m[2m including[0m[2m hidden[0m[2m files[0m[2m and[0m[2m directories[0m[2m to[0m[2m find[0m[2m where[0m[2m tests[0m[2m are[0m[2m located[0m[2m.[0m
-[36m[run_commands][0m Get-ChildItem "C:\Users\William\Desktop\bchacks-2026" -Recurse -Include *.ts,*.tsx | Select-Object FullName
-   [90m⎿ [0m[2mFullName                                                             
- ------...[0m
-[2m[thinking] [0m[2mI[0m[2m need[0m[2m to[0m[2m explore[0m[2m the[0m[2m entire[0m[2m workspace[0m[2m directory[0m[2m structure[0m[2m including[0m[2m hidden[0m[2m files[0m[2m and[0m[2m directories[0m[2m to[0m[2m find[0m[2m where[0m[2m tests[0m[2m are[0m[2m located[0m[2m.[0m
-[36m[run_commands][0m Get-ChildItem "C:\Users\William\Desktop\bchacks-2026" -Recurse -Include *.ts,*.tsx | Select-Object FullName
-[2m[abort] aborted by another client[0m
-```
