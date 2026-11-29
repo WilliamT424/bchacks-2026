@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
 import { ErrorState, PageShell, secondaryButton } from "@/components/ui";
+import { alertScanDone } from "@/components/scanAlert";
 import { useWakeLock } from "@/components/useWakeLock";
 import type { ScanResult } from "@/lib/scan/types";
 import { StepList, STEPS, type StepState } from "./StepList";
@@ -76,11 +77,16 @@ export function DemoScan({ scenarioId }: { scenarioId: string }) {
       await api(`/appraisals/${id}/scan`, "PUT", scan);
       if (cancelled) return;
       setDone(STEPS.length);
+      alertScanDone("success"); // issue #34
       await wait(600);
       if (!cancelled) router.replace(`/appraisal/${id}/findings`);
     }
 
-    run().catch((err) => !cancelled && setError(asFailure(err)));
+    run().catch((err) => {
+      if (cancelled) return;
+      alertScanDone("failure");
+      setError(asFailure(err));
+    });
     return () => {
       cancelled = true;
     };
