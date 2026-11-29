@@ -6,7 +6,7 @@ import type { VerifyStatus } from "@/lib/report/status";
 
 export type Verdict = { status: VerifyStatus; message: string; action: string | null };
 
-const LOOK = {
+export const VERDICT_LOOK = {
   verified: { Icon: BadgeCheck, tone: "ok", title: "Verified: unchanged since the scan" },
   modified: { Icon: BadgeX, tone: "bad", title: "Changed: this report was edited after signing" },
   not_found: { Icon: BadgeHelp, tone: "warn", title: "Report not found" },
@@ -14,7 +14,7 @@ const LOOK = {
 } as const;
 
 export function VerifyBanner({ verdict, scannedAt }: { verdict: Verdict; scannedAt?: string }) {
-  const { Icon, tone, title } = LOOK[verdict.status];
+  const { Icon, tone, title } = VERDICT_LOOK[verdict.status];
   const on =
     verdict.status === "verified" && scannedAt
       ? ` on ${new Date(scannedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`
