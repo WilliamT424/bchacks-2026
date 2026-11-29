@@ -8,7 +8,7 @@ import { api, ApiFailure, asFailure } from "@/components/api";
 import { CodeStatusKey } from "@/components/CodeStatusKey";
 import { ReadOnlyNote } from "@/components/ReadOnlyNote";
 import { SaveAsPdf } from "@/components/SaveAsPdf";
-import { ErrorState, Field, Loading, Notice, PageShell, Panel, primaryButton } from "@/components/ui";
+import { ErrorState, Field, Loading, Notice, PageShell, Panel, primaryButton, VinDisplay } from "@/components/ui";
 import type { Appraisal } from "@/lib/db/appraisals";
 import { buildHandoff } from "@/lib/report/handoff";
 import type { Units } from "@/lib/rules/types";
@@ -77,7 +77,7 @@ export default function HandoffPage() {
       {data.reportId ? (
         <section aria-label="Signed report" className="space-y-2">
           <SaveAsPdf reportId={data.reportId} />
-          <p className="px-4 text-[13px] leading-[18px] text-muted">
+          <p className="px-4 text-[13px] leading-[18px] text-muted print:hidden">
             A signed report of this scan exists. It covers the codes, self-tests, reset history and warnings.{" "}
             <a className="text-accent underline underline-offset-2" href={`/verify/${data.reportId}`}>
               Check it
@@ -98,7 +98,11 @@ export default function HandoffPage() {
         <Panel key={section.title} title={section.title} note={section.note} flush>
           <dl className="ios-rows">
             {section.rows.map((row, i) => (
-              <Field key={`${row.label}-${i}`} label={row.label} value={row.value} />
+              <Field
+                key={`${row.label}-${i}`}
+                label={row.label}
+                value={row.label.startsWith("VIN") && row.value.length === 17 ? <VinDisplay vin={row.value} /> : row.value}
+              />
             ))}
           </dl>
         </Panel>
