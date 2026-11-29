@@ -4,6 +4,10 @@ After a scan, the dealer can issue a signed report (`POST /api/appraisals/:id/re
 to `/verify/<reportId>`, where a buyer's browser fetches the report (`GET /api/reports/:reportId`) and the
 public key (`GET /api/report-key`), and checks the signature itself. An edited copy fails.
 
+A verified report can also be printed as a one-page window sticker (`/verify/<reportId>/sticker`, issue #48):
+vehicle, VIN read from the car, scan date, the verify QR code and one neutral line. Demo scans are labelled.
+The QR code only opens on another phone once the app is served at a public HTTPS address (issue #5).
+
 ## How it works
 
 - **Payload** (`src/lib/report/payload.ts`): report id, scan time, app version, the VIN read from the car's

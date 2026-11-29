@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, FileText, FileJson, PenLine } from "lucide-react";
+import { Check, Copy, FileText, FileJson, PenLine, Sticker } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
@@ -92,6 +92,10 @@ export function SignedReport({ appraisalId }: { appraisalId: string }) {
               <FileJson size={18} aria-hidden />
               Data file (.json)
             </button>
+            <Link href={`/verify/${report.reportId}/sticker`} className={`${secondaryButton} sm:col-span-2`}>
+              <Sticker size={18} aria-hidden />
+              Window sticker
+            </Link>
           </div>
           <p className="text-center text-[13px] text-muted">The PDF is for reading. The data file is for the &ldquo;Check a copy&rdquo; page.</p>
           <p className="sr-only" aria-live="polite">

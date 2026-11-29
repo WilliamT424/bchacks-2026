@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
 import { ReportFacts } from "@/components/ReportFacts";
 import { SaveAsPdf } from "@/components/SaveAsPdf";
-import { ErrorState, Loading, Notice, PageShell, Panel } from "@/components/ui";
+import { ErrorState, Loading, Notice, PageShell, Panel, secondaryButton } from "@/components/ui";
 import { VerifyBanner, type Verdict } from "@/components/VerifyBanner";
 import { SignedReportPayloadSchema, type SignedReportPayload } from "@/lib/report/payload";
 import { checkReportInBrowser, type PublicJwk } from "@/lib/report/verifyBrowser";
@@ -70,6 +71,11 @@ export default function VerifyPage() {
             <Notice tone="bad">Do not rely on the details below: they did not pass the check.</Notice>
           )}
           {result.report && result.verdict.status === "verified" && <SaveAsPdf reportId={reportId} />}
+          {result.report && result.verdict.status === "verified" && (
+            <Link href={`/verify/${encodeURIComponent(reportId)}/sticker`} className={`${secondaryButton} w-full print:hidden`}>
+              Print a window sticker
+            </Link>
+          )}
           {result.report && result.verdict.status === "verified" && (
             <Panel title="What to ask the seller">
               <ul className="list-disc space-y-2 pl-5 text-[15px] leading-6 marker:text-faint">
