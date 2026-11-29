@@ -39,3 +39,21 @@ test("scanning again after signing offers a handover check", async ({ page }) =>
   await page.getByRole("button", { name: /Compare with the report of/ }).click();
   await expect(page.getByText("Same car, and no change in fault codes since the report.")).toBeVisible();
 });
+
+test("a condition photo is saved, signed and checked on the verify page", async ({ page }) => {
+  await openDemoCar(page);
+  // A drawn square stands in for a camera photo.
+  const png = await page.evaluate(() => {
+    const canvas = Object.assign(document.createElement("canvas"), { width: 64, height: 48 });
+    canvas.getContext("2d")!.fillRect(0, 0, 32, 24);
+    return canvas.toDataURL("image/png").split(",")[1];
+  });
+  await page.getByLabel("What it shows").fill("Front bumper");
+  await page.getByLabel("Add a photo").setInputFiles({ name: "car.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+  await expect(page.getByRole("img", { name: "Front bumper" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Create signed report" }).click();
+  await page.getByRole("link", { name: "Open verify page" }).click();
+  await expect(page.getByRole("img", { name: "Front bumper" })).toBeVisible();
+  await expect(page.getByText("Unchanged", { exact: true })).toBeVisible();
+});
