@@ -197,6 +197,9 @@ Customer report data for `/r/[token]` (server components can call `buildReportDa
 `@/lib/db/report` instead). `200 ReportData`: no customer name, VIN, base value or dealer text. Nullable:
 `scannedAt`, `vehicle`, `summary`, `headline` (customer line), `confidence` (`{ level, label }`, no dealer "why"),
 `costs`, `notice`; `offer` only when the link was shared with `showOffer`.
+`offer.repairChoice` (`{ low, high, deduction, note }`) puts the shop repair range next to the offer deduction, so the
+seller can choose between repairing first and taking the deduction. `note` is a neutral sentence that promises no
+particular value. Show it next to the offer.
 Errors: `404 not_found`, `410 expired`, `410 revoked`.
 
 ### GET /api/reports/:reportId · GET /api/report-key

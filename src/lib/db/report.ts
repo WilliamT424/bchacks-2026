@@ -4,6 +4,7 @@
 import "server-only";
 import type { Urgency } from "../ai/schemas";
 import { config } from "../config";
+import { formatMoney } from "../money";
 import { RECALL_LOOKUP_URL } from "../enrich/recalls";
 import { confidenceForScan } from "../rules/confidence";
 import { MONITOR_PLAIN } from "../rules/plain";
@@ -51,7 +52,15 @@ export type ReportData = {
   costs: { totals: Range; lines: Array<{ label: string; low: number; expected: number; high: number; note?: string }> } | null;
   parts: Array<{ partType: string; position?: string; qty: number; brand?: string; partNumber?: string; unitPrice: number | null; supplier: string }>;
   // Only when the dealer chose "Share offer math with customer".
-  offer?: { base: number; suggested: number; deduction: number; explanation: string[] };
+  offer?: {
+    base: number;
+    suggested: number;
+    deduction: number;
+    explanation: string[];
+    // "Fix it yourself or take the deduction" (issue #51): the shop repair range shown next to the deduction,
+    // with a neutral note that promises no particular value.
+    repairChoice: { low: number; high: number; deduction: number; note: string };
+  };
   demoData: boolean;
   notice: string | null;
   disclaimer: string[];
@@ -143,7 +152,19 @@ export function buildReportData(token: string, now: Date = new Date(), db: Db = 
   };
   if (check.share.showOffer && estimate?.tradeIn) {
     const t = estimate.tradeIn;
-    report.offer = { base: t.base, suggested: t.suggested, deduction: t.deduction, explanation: t.explanation };
+    const whole = (n: number) => formatMoney(Math.round(n), estimate.currency).replace(/\.00$/, "");
+    report.offer = {
+      base: t.base,
+      suggested: t.suggested,
+      deduction: t.deduction,
+      explanation: t.explanation,
+      repairChoice: {
+        low: estimate.totals.low,
+        high: estimate.totals.high,
+        deduction: t.deduction,
+        note: `A shop would likely charge between ${whole(estimate.totals.low)} and ${whole(estimate.totals.high)} for these repairs. The offer is reduced by ${whole(t.deduction)} for them. You can have them done first or leave them in the offer. A repair doesn't guarantee a different offer, so ask the dealer before deciding.`,
+      },
+    };
   }
   return { ok: true, report };
 }

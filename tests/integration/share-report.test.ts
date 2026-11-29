@@ -94,6 +94,12 @@ describe("hero flow → customer report", () => {
     if (!result.ok) throw new Error("expected a report");
     expect(result.report.offer).toMatchObject({ base: 9000, suggested: 7865, deduction: 1135 });
     expect(result.report.offer?.explanation).toHaveLength(3);
+    // Fix it yourself or take the deduction (issue #51): both numbers together, no promised value.
+    const choice = result.report.offer!.repairChoice;
+    expect(choice).toMatchObject({ low: result.report.costs!.totals.low, high: result.report.costs!.totals.high, deduction: 1135 });
+    expect(choice.note).toContain("$1,135");
+    expect(choice.note).toMatch(/doesn't guarantee/);
+    expect(choice.note).not.toMatch(/\.\d\d/);
   });
 
   it("is public even with APP_PIN set, and revoking turns it off", async () => {
