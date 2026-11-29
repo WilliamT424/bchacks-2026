@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
 import { QrCode } from "@/components/QrCode";
+import { ShareLinkButton } from "@/components/ShareLinkButton";
 import { ErrorState, Notice, Panel, primaryButton, secondaryButton, Spinner } from "@/components/ui";
 
 type Issued = { reportId: string; url: string; payload: unknown; signature: string; kid: string };
@@ -84,6 +85,11 @@ export function SignedReport({ appraisalId }: { appraisalId: string }) {
               {copied ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}
               {copied ? "Copied" : "Copy link"}
             </button>
+            <ShareLinkButton
+              url={report.url}
+              title="Signed scan report"
+              text="Check whether this car's scan report changed since it was signed:"
+            />
             <Link href={`/verify/${report.reportId}?print=1`} className={secondaryButton}>
               <FileText size={18} aria-hidden />
               Save as PDF
