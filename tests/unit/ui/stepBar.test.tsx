@@ -34,7 +34,7 @@ describe("appraisalSteps", () => {
   it("opens findings, repairs and share for a clean car right after the scan", () => {
     const steps = appraisalSteps("A1", { ...NO_FACTS, scanned: true });
     expect(steps.filter((s) => s.available).map((s) => s.id)).toEqual(["scan", "findings", "repairs", "share"]);
-    expect(steps.find((s) => s.id === "share")!.href).toBe("/appraisal/A1/findings#share");
+    expect(steps.find((s) => s.id === "share")!.href).toBe("/appraisal/A1/share");
   });
 
   it("waits for the estimate before Estimate and Share, and the order before Order, when there are codes", () => {
@@ -49,7 +49,7 @@ describe("appraisalSteps", () => {
       "/appraisal/A1/diagnosis",
       "/appraisal/A1/estimate",
       "/appraisal/A1/order",
-      "/appraisal/A1/estimate#share",
+      "/appraisal/A1/share",
     ]);
   });
 
@@ -73,7 +73,7 @@ describe("StepBar", () => {
     await waitFor(() => expect(screen.getByRole("link", { name: /Estimate/ })).toBeTruthy());
     expect(screen.getByText("Repairs").closest("[aria-current]")?.getAttribute("aria-current")).toBe("step");
     expect(screen.getByRole("link", { name: /Findings/ }).getAttribute("href")).toBe("/appraisal/A1/findings");
-    expect(screen.getByRole("link", { name: /Share/ }).getAttribute("href")).toBe("/appraisal/A1/estimate#share");
+    expect(screen.getByRole("link", { name: /Share/ }).getAttribute("href")).toBe("/appraisal/A1/share");
     expect(screen.queryByRole("link", { name: /Order/ })).toBeNull();
     expect(screen.getByText("Order").closest("[aria-disabled]")?.getAttribute("aria-disabled")).toBe("true");
     expect(api).toHaveBeenCalledWith("/appraisals/A1");

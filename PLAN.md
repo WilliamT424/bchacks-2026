@@ -259,6 +259,7 @@ trade-in-truth/
 │  │  ├─ appraisal/[id]/diagnosis/page.tsx
 │  │  ├─ appraisal/[id]/estimate/page.tsx
 │  │  ├─ appraisal/[id]/order/page.tsx
+│  │  ├─ appraisal/[id]/share/page.tsx      # step 6: customer link and QR code
 │  │  ├─ r/[token]/page.tsx                # customer report (public, light theme)
 │  │  ├─ settings/page.tsx
 │  │  └─ api/ (vin, recalls, diagnose, parts, appraisals, share, order.csv)
@@ -1141,6 +1142,8 @@ Every interactive element: ≥44×44 px, visible focus ring (`2px solid var(--fo
 - Grouped by supplier (or "Unpriced"). Rows: part type, part # (mono), brand, kind, qty stepper, unit price, extended price, fitment badge, link icon.
 - Totals per supplier and overall. Banner: "Verify fitment with VIN {VIN} before ordering."
 - Actions: **Export CSV**, **Print parts-counter sheet** (print stylesheet: white, VIN big at the top, table, signature line "Checked by ____"), **Copy as text**.
+
+**Share** (`/appraisal/[id]/share`, step 6 of the step bar): the customer link and QR code on their own screen. The same panel stays on Estimate, and on Findings for a clean car.
 
 **S8 – Customer report** (`/r/[token]`, `.report-light`)
 - Header: small wordmark plus "Your vehicle check · {date}". Car: year/make/model, odometer.

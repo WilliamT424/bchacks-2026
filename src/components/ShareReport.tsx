@@ -37,13 +37,6 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
     load().catch(() => setShare(null));
   }, [load]);
 
-  // The step bar links to #share, but this panel only appears once the page has loaded, after the browser looked.
-  // It scrolls once the panel knows its height.
-  const loaded = share !== undefined;
-  useEffect(() => {
-    if (loaded && window.location.hash === "#share") document.getElementById("share")?.scrollIntoView();
-  }, [loaded]);
-
   async function run(action: () => Promise<void>) {
     setBusy(true);
     setError(null);
@@ -90,7 +83,6 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
   return (
     <Panel
       title="Customer report"
-      id="share"
       flush={!!share}
       note="A plain-language report for the customer. It leaves out their name, the VIN and your notes."
     >
