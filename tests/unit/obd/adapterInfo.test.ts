@@ -1,48 +1,3 @@
-# Parse the adapter's version, protocol and voltage
-Size: S
-
-## Why
-PLAN.md §8.4. During setup the app sends `ATZ`, `ATDPN` and `ATRV`. Their answers give the adapter version, the car's
-protocol and the battery voltage, which the scan report shows.
-
-## Read first
-Only the fixed test file below. You don't need PLAN.md.
-
-## What to change
-Create `src/lib/obd/adapterInfo.ts` exporting three pure functions (no imports, no React, DOM or Node APIs):
-
-```ts
-export type ProtocolInfo = { id: string; auto: boolean; label: string; supported: boolean; headerBits: 11 | 29 | null };
-export function parseElmVersion(raw: string): string | null;
-export function parseProtocol(raw: string): ProtocolInfo | null;
-export function parseVoltage(raw: string): number | null;
-```
-
-- `parseElmVersion`: return the first match of `/ELM327(?:\s+v\d+(?:\.\d+)*)?/i`, or `null`.
-- `parseProtocol`: trim and uppercase. If the text is 2 characters and starts with `A`, it is automatic
-  (`auto: true`) and the protocol id is the second character; otherwise the whole text is the id. The id must be one
-  character with a label in this table, else return `null`:
-
-  | id | label |
-  |---|---|
-  | 1 | SAE J1850 PWM (41.6 kbaud) |
-  | 2 | SAE J1850 VPW (10.4 kbaud) |
-  | 3 | ISO 9141-2 (5 baud init) |
-  | 4 | ISO 14230-4 KWP (5 baud init) |
-  | 5 | ISO 14230-4 KWP (fast init) |
-  | 6 | ISO 15765-4 CAN (11 bit ID, 500 kbaud) |
-  | 7 | ISO 15765-4 CAN (29 bit ID, 500 kbaud) |
-  | 8 | ISO 15765-4 CAN (11 bit ID, 250 kbaud) |
-  | 9 | ISO 15765-4 CAN (29 bit ID, 250 kbaud) |
-  | A | SAE J1939 CAN (29 bit ID, 250 kbaud) |
-  | B | USER1 CAN (11 bit ID, 125 kbaud) |
-  | C | USER2 CAN (11 bit ID, 50 kbaud) |
-
-  `supported` is true only for ids 6, 7, 8 and 9. `headerBits` is 11 for 6 and 8, 29 for 7 and 9, otherwise `null`.
-- `parseVoltage`: trim; match `/^(\d{1,2}(?:\.\d+)?)\s*V$/i` and return the number, else `null`.
-
-## Fixed file `tests/unit/obd/adapterInfo.test.ts`
-```ts
 // Parsing the adapter's answers to ATZ, ATDPN and ATRV (PLAN.md §8.4).
 import { describe, it, expect } from "vitest";
 import { parseElmVersion, parseProtocol, parseVoltage } from "../../../src/lib/obd/adapterInfo";
@@ -134,8 +89,3 @@ describe("parseVoltage", () => {
     expect(parseVoltage("123.4V")).toBeNull();
   });
 });
-```
-
-## Done when
-- `npm run check` passes, including the fixed test file above (already written for you; don't edit it).
-- The only new file you write is `src/lib/obd/adapterInfo.ts`.
