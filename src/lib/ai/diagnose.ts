@@ -173,7 +173,9 @@ export async function diagnose(request: DiagnosisRequest, opts: DiagnoseOptions 
     return result;
   } catch (err) {
     const reason = describeError(err);
-    console.warn(`[ai] diagnosis request failed (${reason}); using the KB fallback`);
+    // The API's own explanation goes to the server log only (it never reaches the client), so a 400 can be fixed.
+    const detail = err instanceof Error && err.message ? `: ${err.message}` : "";
+    console.warn(`[ai] diagnosis request failed (${reason}${detail}); using the KB fallback`);
     return kbFallbackResult(request, NOTICES.aiUnavailable, [`AI request failed: ${reason}`]);
   }
 }
