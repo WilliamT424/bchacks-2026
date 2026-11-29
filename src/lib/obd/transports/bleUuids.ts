@@ -1,0 +1,35 @@
+export function parseServiceUuids(csv: string | undefined): Array<number | string> {
+  if (!csv || csv.trim() === "") {
+    return [];
+  }
+
+  const result = new Set<number | string>();
+  const entries = csv.split(",");
+
+  for (const entry of entries) {
+    const trimmed = entry.trim().toLowerCase();
+    
+    // Skip empty entries
+    if (!trimmed) continue;
+
+    // Check for 128-bit UUID format: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    
+    if (uuidRegex.test(trimmed)) {
+      // Already lowercase, add to result
+      result.add(trimmed);
+      continue;
+    }
+
+    // Check for 16-bit UUID: remove leading 0x/0X and check for exactly 4 hex digits
+    const uuid = trimmed.replace(/^0[xX]/i, "");
+    
+    if (/^[0-9a-f]{4}$/i.test(uuid)) {
+      const num = parseInt(uuid, 16);
+      result.add(num);
+    }
+    // Invalid entries are ignored
+  }
+
+  return Array.from(result);
+}
