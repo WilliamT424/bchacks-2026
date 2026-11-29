@@ -2,6 +2,10 @@ import { tempText } from "../../rules/format";
 import type { Units } from "../../rules/types";
 import type { DriveFinding, DriveRecording } from "../types";
 
+/** An engine still below WARM_C after WARMUP_MS of driving hasn't reached normal temperature. */
+export const WARM_C = 75;
+export const WARMUP_MS = 10 * 60_000;
+
 export function checkWarmup(recording: DriveRecording, units: Units = "metric"): DriveFinding | null {
   const temps = recording.samples.filter((s) => s.coolantC !== undefined);
 
@@ -14,7 +18,7 @@ export function checkWarmup(recording: DriveRecording, units: Units = "metric"):
   const max = Math.max(...temps.map((s) => s.coolantC!));
   const minutes = Math.round(lengthMs / 60000);
 
-  if (lengthMs >= 600000 && max < 75) {
+  if (lengthMs >= WARMUP_MS && max < WARM_C) {
     return {
       id: "DRIVE-WARMUP",
       severity: "medium",

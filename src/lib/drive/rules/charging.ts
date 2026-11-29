@@ -1,11 +1,16 @@
 import type { DriveFinding, DriveRecording } from "../types";
 
+/** Normal charging stays inside these limits while the engine runs. Shared with the live alerts. */
+export const CHARGING_MIN_V = 12.8;
+export const CHARGING_MAX_V = 15.0;
+export const ENGINE_RUNNING_RPM = 500;
+
 const volts = (v: number) => `${v.toFixed(1)} V`;
 
 export function checkCharging(recording: DriveRecording): DriveFinding | null {
   // Only while the engine runs: with it off, the voltage is just the battery's.
   const running = recording.samples.flatMap((s) =>
-    s.rpm !== undefined && s.rpm > 500 && s.moduleV !== undefined ? [{ t: s.t, v: s.moduleV }] : [],
+    s.rpm !== undefined && s.rpm > ENGINE_RUNNING_RPM && s.moduleV !== undefined ? [{ t: s.t, v: s.moduleV }] : [],
   );
   if (running.length < 10) return null;
 
@@ -14,7 +19,7 @@ export function checkCharging(recording: DriveRecording): DriveFinding | null {
   const avg = running.reduce((sum, s) => sum + s.v, 0) / running.length;
   const base = { id: "DRIVE-CHARGING", severity: "medium" } as const;
 
-  if (max > 15.0) {
+  if (max > CHARGING_MAX_V) {
     return {
       ...base,
       title: "Charging voltage too high",
@@ -23,7 +28,7 @@ export function checkCharging(recording: DriveRecording): DriveFinding | null {
       evidence: [{ label: "Highest voltage", value: volts(max) }],
     };
   }
-  if (lowest.v < 12.8) {
+  if (lowest.v < CHARGING_MIN_V) {
     const minutes = Math.round((lowest.t - recording.samples[0].t) / 60000);
     return {
       ...base,

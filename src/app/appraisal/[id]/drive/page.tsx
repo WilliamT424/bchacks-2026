@@ -9,11 +9,13 @@ import { api, ApiFailure, asFailure } from "@/components/api";
 import { speedText, tempText } from "@/components/format";
 import { CodeChip, ErrorState, IconTile, Loading, Notice, PageShell, Panel, Pill, primaryButton, StatTile } from "@/components/ui";
 import type { Appraisal } from "@/lib/db/appraisals";
+import { ALERT_SAMPLES, liveCheck, STALE_AFTER_MS } from "@/lib/drive/alerts";
 import { demoDriveForVin, recordDemoDrive } from "@/lib/drive/demoRun";
 import type { DriveRecording, DriveSample } from "@/lib/drive/types";
 import type { Units } from "@/lib/rules/types";
 import type { DemoDrive } from "@/lib/sim/drives";
 import { DriveResults, reading } from "./DriveResults";
+import { LiveAlerts } from "./LiveAlerts";
 
 const SPEED = 30;
 
@@ -27,16 +29,33 @@ function Recorder({ drive, units, shell }: { drive: DemoDrive; units: Units; she
   const [codes, setCodes] = useState<string[]>([]);
   const [result, setResult] = useState<DriveRecording | null>(null);
   const [failed, setFailed] = useState(false);
+  const [recent, setRecent] = useState<DriveSample[]>([]);
   const controller = useRef<AbortController | null>(null);
+  const staleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // Leaving the page stops the recording.
-  useEffect(() => () => controller.current?.abort(), []);
+  useEffect(
+    () => () => {
+      controller.current?.abort();
+      clearTimeout(staleTimer.current);
+    },
+    [],
+  );
+
+  function take(next: DriveSample) {
+    setSample(next);
+    setRecent((before) => [...before, next].slice(-ALERT_SAMPLES));
+    // Readings that stop arriving no longer describe the car, so their alerts go.
+    clearTimeout(staleTimer.current);
+    staleTimer.current = setTimeout(() => setRecent([]), STALE_AFTER_MS);
+  }
 
   async function start() {
     const abort = new AbortController();
     controller.current = abort;
     setRecording(true);
     setSample(null);
+    setRecent([]);
     setCodes([]);
     setResult(null);
     setFailed(false);
@@ -44,13 +63,14 @@ function Recorder({ drive, units, shell }: { drive: DemoDrive; units: Units; she
       const done = await recordDemoDrive(drive, {
         speed: SPEED,
         signal: abort.signal,
-        onSample: setSample,
+        onSample: take,
         onDtcCheck: (check) => setCodes([...new Set([...check.pending, ...check.stored])]),
       });
       setResult(done);
     } catch {
       setFailed(true);
     }
+    clearTimeout(staleTimer.current);
     setRecording(false);
   }
 
@@ -76,35 +96,38 @@ function Recorder({ drive, units, shell }: { drive: DemoDrive; units: Units; she
       <Notice tone="warn">Demo data, not a real drive. It plays {SPEED}× faster than real time.</Notice>
 
       {recording ? (
-        <Panel>
-          <div className="flex items-center justify-between gap-3">
-            <p role="status" className="font-rounded tnum text-display text-[56px] font-semibold leading-[60px] tracking-tight">
-              {clockText(sample?.t ?? 0)}
-              <span className="sr-only"> of drive time</span>
-            </p>
-            <Pill tone="bad" icon={<span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-bad" />}>
-              Recording
-            </Pill>
-          </div>
-          <dl className="mt-4 grid grid-cols-2 gap-3">
-            <StatTile label="Speed" {...(sample?.speedKph === undefined ? { value: "—" } : reading(speedText(sample.speedKph, units)))} />
-            <StatTile label="Engine speed" {...value(sample?.rpm, "rpm")} />
-            <StatTile label="Coolant" {...(sample?.coolantC === undefined ? { value: "—" } : reading(tempText(sample.coolantC, units)))} />
-            <StatTile label="Voltage" {...value(sample?.moduleV, "V")} />
-          </dl>
-          <div className="mt-4 flex min-h-11 flex-wrap items-center justify-between gap-2">
-            <span className="text-[17px]">Codes now</span>
-            {codes.length ? (
-              <span className="flex flex-wrap justify-end gap-1.5">
-                {codes.map((code) => (
-                  <CodeChip key={code} code={code} />
-                ))}
-              </span>
-            ) : (
-              <span className="text-[17px] text-muted">None</span>
-            )}
-          </div>
-        </Panel>
+        <>
+          <Panel>
+            <div className="flex items-center justify-between gap-3">
+              <p role="status" className="font-rounded tnum text-display text-[56px] font-semibold leading-[60px] tracking-tight">
+                {clockText(sample?.t ?? 0)}
+                <span className="sr-only"> of drive time</span>
+              </p>
+              <Pill tone="bad" icon={<span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-bad" />}>
+                Recording
+              </Pill>
+            </div>
+            <dl className="mt-4 grid grid-cols-2 gap-3">
+              <StatTile label="Speed" {...(sample?.speedKph === undefined ? { value: "—" } : reading(speedText(sample.speedKph, units)))} />
+              <StatTile label="Engine speed" {...value(sample?.rpm, "rpm")} />
+              <StatTile label="Coolant" {...(sample?.coolantC === undefined ? { value: "—" } : reading(tempText(sample.coolantC, units)))} />
+              <StatTile label="Voltage" {...value(sample?.moduleV, "V")} />
+            </dl>
+            <div className="mt-4 flex min-h-11 flex-wrap items-center justify-between gap-2">
+              <span className="text-[17px]">Codes now</span>
+              {codes.length ? (
+                <span className="flex flex-wrap justify-end gap-1.5">
+                  {codes.map((code) => (
+                    <CodeChip key={code} code={code} />
+                  ))}
+                </span>
+              ) : (
+                <span className="text-[17px] text-muted">None</span>
+              )}
+            </div>
+          </Panel>
+          <LiveAlerts check={liveCheck(recent, units)} waiting={recent.length === 0} />
+        </>
       ) : (
         !result && (
           <Panel>

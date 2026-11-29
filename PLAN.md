@@ -1216,6 +1216,7 @@ Every interactive element: ≥44×44 px, visible focus ring (`2px solid var(--fo
 
 **S12 – Test drive** (P1)
 - A start/stop recording screen with elapsed time and a few live values.
+- Live alerts while recording (`src/lib/drive/alerts.ts`): low or high voltage with the engine running, a hot engine, and an engine still below 75 °C after 10 minutes. Each says the reading and the limit, which is labelled general guidance. A condition must hold for three readings; missing or stale readings (none for 5 s) raise nothing. No tap is needed.
 - Afterwards, findings in plain words, sorted by severity, each with its evidence.
 - Demo mode plays the scripted drives.
 
