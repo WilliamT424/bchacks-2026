@@ -18,6 +18,9 @@ const MONITOR_STATE = {
   incomplete: { label: "Not finished", Icon: CircleDashed, className: "text-warn" },
 } as const;
 
+// A mismatch has innocent causes too (a replaced engine computer, a mis-read label), so the words stay neutral.
+const DOOR_MATCH = { true: "Match", false: "Different: check the paperwork", null: "Not compared" } as const;
+
 export function ReportFacts({ report }: { report: SignedReportPayload }) {
   const { units, vehicle, resetEvidence: reset } = report;
   const distance = (km: number | null) => (km === null ? "Not reported" : odometerText(km, units));
@@ -41,6 +44,12 @@ export function ReportFacts({ report }: { report: SignedReportPayload }) {
         <dl className="ios-rows">
           <Field label="VIN read from the car" value={report.vinFromEcu ? <VinDisplay vin={report.vinFromEcu} /> : "Not reported"} />
           {report.vinEnteredByUser && <Field label="VIN typed in (not from the car)" value={<VinDisplay vin={report.vinEnteredByUser} />} />}
+          {report.bodyVin && (
+            <>
+              <Field label={`VIN on the door label (${report.bodyVin.source === "barcode" ? "barcode" : "typed in"})`} value={<VinDisplay vin={report.bodyVin.value} />} />
+              <Field label="Door label and car's computer" value={DOOR_MATCH[String(report.bodyVin.matchesEcu) as keyof typeof DOOR_MATCH]} />
+            </>
+          )}
           <Field label="Scanned" value={new Date(report.scannedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} />
           <Field label="Odometer (typed in)" value={distance(report.odometer.userKm)} />
           <Field label="Odometer (from the car)" value={distance(report.odometer.pidKm)} />
