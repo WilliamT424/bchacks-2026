@@ -74,3 +74,6 @@ describe("plainTitles", () => {
 
 ## Done when
 `npm run check` passes (typecheck + lint + all Vitest tests green), including the new `tests/unit/rules/plain.test.ts`. The four `it` blocks above all pass, and no existing test is modified or removed.
+
+## Claimed
+By `desktop` at 2026-11-29 01:06.
