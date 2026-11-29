@@ -183,7 +183,9 @@ nothing. Run it from your main repo, not the bot clone (the bot deletes untracke
 
 `bots/local_orchestrator.py` does the routine orchestrator jobs with a local model, so workers don't sit idle:
 
-1. Returns tasks left in `tasks/doing/` for over `--stale-minutes` (default 120) to `tasks/todo/`. No model needed.
+1. Returns tasks that any worker claimed and abandoned to `tasks/todo/`: no activity for `--stale-minutes`
+   (default 120), counting commits that touched the task on `overnight` and pushes to its `task/<name>_*` branch.
+   No model needed.
 2. When fewer than `--min-todo` (default 3) tasks are available, it takes a turn and refills the queue to 3.
    It first reviews proposals in `tasks/proposed/` (accept into `todo/` with a Size line, or move to
    `tasks/rejected/` with a reason). Then it writes new tasks, each from a different angle in turn:

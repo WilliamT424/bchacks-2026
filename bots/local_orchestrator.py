@@ -174,24 +174,43 @@ def ask_model(prompt):
 
 # ---------- 1. stale claims ----------
 
+def last_activity(path):
+    """Unix time of the last sign of life for a claimed task, from any machine:
+    the newest commit that touched its file on `overnight` (the claim, or a re-claim), and the newest commit on
+    any `task/<name>_*` branch a worker pushed for it."""
+    rel = path.relative_to(ROOT).as_posix()
+    times = [int(git("log", "-1", "--format=%ct", "--", rel).stdout.strip() or 0)]
+    branches = git("for-each-ref", "--format=%(committerdate:unix)",
+                   f"refs/remotes/origin/task/{path.stem}_*").stdout.split()
+    times += [int(t) for t in branches if t.isdigit()]
+    return max(times) or time.time()
+
+
+def claimed_by(text):
+    match = re.search(r"By `([^`]+)`", text.split(CLAIM_NOTE, 1)[1]) if CLAIM_NOTE in text else None
+    return match.group(1) if match else "an unknown worker"
+
+
 def requeue_stale():
+    """Return tasks that any worker claimed and then abandoned: no activity for --stale-minutes."""
     now = time.time()
     for path in tasks("doing"):
-        rel = path.relative_to(ROOT).as_posix()
-        claimed_at = int(git("log", "-1", "--format=%ct", "--", rel).stdout.strip() or now)
-        minutes = (now - claimed_at) / 60
+        minutes = (now - last_activity(path)) / 60
         if minutes < args.stale_minutes:
             continue
-        text = path.read_text(encoding="utf-8", errors="replace").split(CLAIM_NOTE, 1)[0].rstrip() + "\n"
-        log(f"stale for {minutes:.0f} min, returning to the queue: {slug_of(path)}")
+        full = path.read_text(encoding="utf-8", errors="replace")
+        worker = claimed_by(full)
+        text = full.split(CLAIM_NOTE, 1)[0].rstrip() + "\n"
+        log(f"no activity for {minutes:.0f} min from {worker}, returning to the queue: {slug_of(path)}")
         if args.dry_run:
             continue
         (ROOT / "tasks" / "todo" / path.name).write_text(text, encoding="utf-8")
         path.unlink()
         git("add", "-A", "--", "tasks")
         commit_and_push(f"chore: return stale task {slug_of(path)}\n\nWhat: {args.name} moved it from tasks/doing "
-                        f"back to tasks/todo\nWhy: claimed {minutes:.0f} minutes ago with no result; its worker "
-                        f"probably stopped\nTest: not applicable")
+                        f"back to tasks/todo\nWhy: claimed by {worker}, no activity for {minutes:.0f} minutes "
+                        f"(no commit on overnight or on its task branch); the worker probably stopped\n"
+                        f"Test: not applicable")
 
 
 # ---------- shared context for the model ----------
