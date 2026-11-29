@@ -59,6 +59,15 @@ public key (`GET /api/report-key`), and checks the signature itself. An edited c
 (`src/lib/report/listing.ts`): date, fault codes, self-tests, whether codes or the battery were reset recently, any
 other warnings, and the verify link. Facts cannot be left out, and demo reports start with "DEMO DATA".
 
+## Before and after a repair
+
+When a signed scan has an earlier signed report of the same car, the findings screen offers to compare them. The page
+is the newer report's verify page with `?before=<earlier reportId>`; nothing new is stored or signed. It says "Repair
+proof" only when codes went away, none are left or new, every self-test has finished, the scan is complete and there
+was no recent reset (`src/lib/report/repairProof.ts`). A link without `?before` is an ordinary report check.
+
+Demo: sign the cleared Jetta, then run the "Jetta after the repair" demo car, sign it and tap **Compare with …**.
+
 ## Link preview card
 
 A shared verify link shows a preview card (`src/app/verify/[reportId]/opengraph-image.tsx`, words from

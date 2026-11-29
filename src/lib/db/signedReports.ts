@@ -54,6 +54,11 @@ export function getSignedReport(reportId: string, db: Db = getDb()): StoredSigne
   };
 }
 
+/** Every stored report id, newest first. A dealership's phone holds few enough to check them all. */
+export function signedReportIds(db: Db = getDb()): string[] {
+  return db.select({ id: signedReports.id }).from(signedReports).orderBy(desc(signedReports.createdAt)).all().map((r) => r.id);
+}
+
 /** The id of the newest report signed for an appraisal, or null if none was. */
 export function latestSignedReportId(appraisalId: string, db: Db = getDb()): string | null {
   const row = db

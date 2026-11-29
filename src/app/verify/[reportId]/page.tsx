@@ -4,6 +4,7 @@ import { ShieldCheck } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
+import { RepairProofPanel } from "@/components/RepairProofPanel";
 import { ReportFacts } from "@/components/ReportFacts";
 import { SaveAsPdf } from "@/components/SaveAsPdf";
 import { ErrorState, Loading, Notice, PageShell, Panel } from "@/components/ui";
@@ -42,9 +43,13 @@ export default function VerifyPage() {
   const [error, setError] = useState<ApiFailure | null>(null);
   // The dealer arrives from an appraisal (?from=id) and needs a way back; a buyer scanning the QR code does not.
   const [from, setFrom] = useState<string | null>(null);
+  // ?before=<reportId> asks for a before/after comparison with that earlier report (issue #115).
+  const [before, setBefore] = useState<string | null>(null);
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get("from");
-    if (id && /^[A-Za-z0-9_-]+$/.test(id)) setFrom(id);
+    const query = new URLSearchParams(window.location.search);
+    const safe = (value: string | null) => (value && /^[A-Za-z0-9_-]+$/.test(value) ? value : null);
+    setFrom(safe(query.get("from")));
+    setBefore(safe(query.get("before")));
   }, []);
 
   const load = useCallback(() => {
@@ -82,6 +87,7 @@ export default function VerifyPage() {
             <Notice tone="bad">Do not rely on the details below: they did not pass the check.</Notice>
           )}
           {result.report && result.verdict.status === "verified" && <SaveAsPdf reportId={reportId} />}
+          {result.report && result.verdict.status === "verified" && before && <RepairProofPanel reportId={reportId} beforeId={before} />}
           {result.report && result.verdict.status === "verified" && (
             <Panel title="What to ask the seller" flush>
               <ul className="ios-rows">
