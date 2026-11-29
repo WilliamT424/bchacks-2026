@@ -117,7 +117,7 @@ export const FLAG_COPY = {
   scanIncomplete: {
     title: () => "Scan incomplete",
     dealer: (problems: string[]) =>
-      `The scan didn't finish${problems.length ? ` (${problems.join(" ")})` : ""}. Some checks may be missing; reconnect and resume to fill the gaps.`,
+      ["The scan didn't finish, so some checks may be missing.", ...problems, "Reconnect and resume to fill the gaps."].join(" "),
     customer: () => "We couldn't finish every check.",
   },
 } as const;

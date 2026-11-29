@@ -18,7 +18,7 @@ const root = process.cwd();
 
 // Copy files, and every fixture folder: anything a dealer or customer could end up reading.
 const COPY_FILES = ["src/lib/rules", "src/lib/db/report.ts", "src/lib/report/sign.ts", "src/lib/enrich/enrich.ts"];
-const FIXTURE_DIRS = ["kb", "tests/fixtures", "src/lib/ai/fixtures", "src/lib/enrich/fixtures", "src/lib/parts/fixtures"];
+const FIXTURE_DIRS = ["kb", "tests/fixtures", "src/lib/demo", "src/lib/ai/fixtures", "src/lib/enrich/fixtures", "src/lib/parts/fixtures"];
 
 function filesUnder(rel: string): string[] {
   const abs = path.join(root, rel);

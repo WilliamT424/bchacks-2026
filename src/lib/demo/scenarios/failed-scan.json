@@ -1,0 +1,10 @@
+{
+  "_fixture": "DEMO DATA (PLAN.md §9.2 no-connect). No scan result: this is the error the browser reports when the car doesn't answer 0100 (UNABLE TO CONNECT, ignition off).",
+  "scenarioId": "failed-scan",
+  "step": "handshake",
+  "error": {
+    "code": "car_not_responding",
+    "message": "The car isn't answering.",
+    "action": "Turn the ignition ON (engine running is best) and try again."
+  }
+}

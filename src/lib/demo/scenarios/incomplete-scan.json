@@ -1,0 +1,40 @@
+{
+  "_fixture": "DEMO DATA (partial scan for the error UI, after PLAN.md §9.2 drop-mid-scan). Synthetic: an older car that doesn't report its VIN or reset counters, and Bluetooth drops before live data.",
+  "schemaVersion": 1,
+  "startedAt": "2026-11-28T02:50:00.000Z",
+  "finishedAt": "2026-11-28T02:50:03.800Z",
+  "durationMs": 3800,
+  "transport": "mock",
+  "scenarioId": "incomplete-scan",
+  "adapter": { "version": "ELM327 v1.5", "protocol": "6", "protocolLabel": "ISO 15765-4 (CAN 11/500)", "voltage": 12.6 },
+  "vin": { "value": null, "source": null, "checkDigitValid": null },
+  "ecus": ["7E8"],
+  "supportedPids": { "7E8": ["01", "03", "04", "05", "06", "07", "0C", "0D", "0E", "0F", "10", "11", "13", "1C", "20"] },
+  "mil": { "on": false, "dtcCount": 0 },
+  "monitors": {
+    "misfire": { "state": "complete", "continuous": true },
+    "fuelSystem": { "state": "complete", "continuous": true },
+    "components": { "state": "complete", "continuous": true },
+    "catalyst": { "state": "complete", "continuous": false },
+    "heatedCatalyst": { "state": "unsupported", "continuous": false },
+    "evap": { "state": "incomplete", "continuous": false },
+    "secondaryAir": { "state": "unsupported", "continuous": false },
+    "acRefrigerant": { "state": "unsupported", "continuous": false },
+    "o2Sensor": { "state": "complete", "continuous": false },
+    "o2Heater": { "state": "complete", "continuous": false },
+    "egrVvt": { "state": "unsupported", "continuous": false }
+  },
+  "ignition": "spark",
+  "dtcs": [],
+  "sinceCleared": { "distanceKm": null, "warmups": null, "minutes": null, "saturated": { "distance": false, "warmups": false } },
+  "withMil": { "distanceKm": null, "minutes": null },
+  "freezeFrame": null,
+  "live": {},
+  "odometer": { "pidKm": null, "userKm": 150000 },
+  "engineRunning": null,
+  "errors": [
+    { "step": "vin", "code": "vin_unreadable", "message": "The car didn't report its VIN." },
+    { "step": "live", "code": "disconnected", "message": "Bluetooth connection lost." }
+  ],
+  "complete": false
+}
