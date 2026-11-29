@@ -11,7 +11,7 @@ import { linkCard } from "@/lib/report/card";
 import { loadLinkCard } from "@/lib/report/loadCard";
 import { ctx, noParams, readBody, request } from "../helpers/api";
 
-vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "vouch.example", "x-forwarded-proto": "https" }) }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "trust-the-trade-in.example", "x-forwarded-proto": "https" }) }));
 
 beforeEach(() => closeDb());
 
@@ -28,7 +28,7 @@ describe("verify link preview", () => {
   it("describes a signed demo report, marked as demo data and without the customer's name", async () => {
     const reportId = await demoReport();
     const meta = await metadata(reportId);
-    expect(meta.metadataBase?.origin).toBe("https://vouch.example");
+    expect(meta.metadataBase?.origin).toBe("https://trust-the-trade-in.example");
     expect(meta.openGraph?.title).toMatch(/^Demo data · 2014 Volkswagen Jetta · 1 fault code · Codes or battery reset recently · \w{3} \d{1,2}, \d{4}$/);
     expect(loadLinkCard(reportId)).toMatchObject({ badge: "Signed scan", demo: true, title: "2014 Volkswagen Jetta" });
     expect(JSON.stringify([meta, loadLinkCard(reportId)])).not.toContain("Priya");
@@ -46,6 +46,6 @@ describe("verify link preview", () => {
 
   it("gives the generic card for a report that doesn't exist", async () => {
     expect(loadLinkCard("nope")).toEqual(linkCard(null));
-    expect((await metadata("nope")).openGraph?.title).toBe("Vouch vehicle scan report");
+    expect((await metadata("nope")).openGraph?.title).toBe("Trust The Trade-in vehicle scan report");
   });
 });

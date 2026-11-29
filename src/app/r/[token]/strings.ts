@@ -1,5 +1,6 @@
 // Fixed text on the customer report, in English and French (issue #53). The tone matches the English:
 // plain, neutral, a code is a symptom. Text from the AI or the dealer is not here; the page labels it.
+import { APP_NAME } from "@/lib/brand";
 import type { ReportLang } from "@/lib/db/report";
 
 export const STRINGS = {
@@ -38,7 +39,7 @@ export const STRINGS = {
     estimatedRange: "Estimated range",
     noPrice: "No price",
     each: "each",
-    reportName: "Vouch report",
+    reportName: `${APP_NAME} report`,
     readOnlyScan: undefined as string | undefined,
     codeStatus: "Code status",
     howSoon: "How soon",
@@ -51,7 +52,7 @@ export const STRINGS = {
     scanHint: "Scan with a phone camera to open this report.",
     print: "Print or save as PDF",
     qrLabel: "QR code that opens this report",
-    footer: "Scanned with Vouch: an old phone, given a second life.",
+    footer: `Scanned with ${APP_NAME}: an old phone, given a second life.`,
   },
   fr: {
     locale: "fr-CA",
@@ -89,7 +90,7 @@ export const STRINGS = {
     estimatedRange: "Fourchette estimée",
     noPrice: "Aucun prix",
     each: "chacun",
-    reportName: "Rapport Vouch",
+    reportName: `Rapport ${APP_NAME}`,
     readOnlyScan: "Lecture seulement : cette application ne peut pas effacer de codes ni changer quoi que ce soit dans la voiture." as string | undefined,
     codeStatus: "État du code",
     howSoon: "Urgence",
@@ -102,7 +103,7 @@ export const STRINGS = {
     scanHint: "Balayez avec l'appareil photo d'un téléphone pour ouvrir ce rapport.",
     print: "Imprimer ou enregistrer en PDF",
     qrLabel: "Code QR qui ouvre ce rapport",
-    footer: "Analysé avec Vouch : un vieux téléphone qui a une deuxième vie.",
+    footer: `Analysé avec ${APP_NAME} : un vieux téléphone qui a une deuxième vie.`,
   },
 } as const;
 

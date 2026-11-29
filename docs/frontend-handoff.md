@@ -6,11 +6,11 @@ Read in this order: `CLAUDE.md`, `AGENTS.md` (rules that must never be broken), 
 
 ## 1. What we're building now
 
-Vouch (formerly Trade-in Truth) turns an old Android phone and a cheap Bluetooth OBD-II adapter into a read-only car scanner for used-car deals.
+Trust The Trade-in (formerly Vouch and Trade-in Truth) turns an old Android phone and a cheap Bluetooth OBD-II adapter into a read-only car scanner for used-car deals.
 
 **Direction changed on 28 Nov.** Free apps (RepairSolutions2, FIXD, BlueDriver) already explain codes and link parts, and BlueDriver MAX and AppraisalPRO already sell dealer trade-in scans. So we no longer lead with diagnosis. The pitch is:
 
-> "RepairSolutions2 helps you fix your own car. Vouch helps two strangers trust the same car."
+> "RepairSolutions2 helps you fix your own car. Trust The Trade-in helps two strangers trust the same car."
 
 Build order for the product:
 

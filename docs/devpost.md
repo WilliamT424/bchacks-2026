@@ -15,7 +15,7 @@ Draft text to paste into Devpost. Items marked **[TEAM]** need a person. Delete 
 
 ## Name and tagline
 
-**Vouch**: Car scans anyone can verify.
+**Trust The Trade-in**: Car scans anyone can verify.
 
 ## Inspiration
 
@@ -26,7 +26,7 @@ Meanwhile, drawers are full of old phones that still have Bluetooth, a camera an
 
 ## What it does
 
-Vouch turns a retired Android phone into a read-only car scanner, using a Bluetooth OBD-II adapter.
+Trust The Trade-in turns a retired Android phone into a read-only car scanner, using a Bluetooth OBD-II adapter.
 
 - Reads fault codes (including permanent ones), self-test status and how long ago the codes were cleared.
 - Flags what matters, such as codes cleared recently while a permanent fault is still in memory.

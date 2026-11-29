@@ -4,8 +4,9 @@ Guidance for Claude Code in this repository.
 
 ## Project
 
-Vouch (formerly Trade-in Truth): a read-only OBD-II car scanner web app for used-car deals and trade-ins, run on an old
-Android phone. Its signed scan report lets a buyer check it wasn't changed. The name is `APP_NAME` in `src/lib/brand.ts`.
+Trust The Trade-in (formerly Vouch and Trade-in Truth): a read-only OBD-II car scanner web app for used-car deals and
+trade-ins, run on an old Android phone. Its signed scan report lets a buyer check it wasn't changed. The name is
+`APP_NAME` in `src/lib/brand.ts`.
 
 - [PLAN.md](PLAN.md) is the source of truth for scope, behaviour and design. It is large; read only the sections you need.
 - [AGENTS.md](AGENTS.md) has the rules that must never be broken and the code boundaries. They apply to you too.
