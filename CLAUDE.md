@@ -19,7 +19,8 @@ Trade-in Truth: a read-only OBD-II car scanner web app for trade-in appraisals, 
 `npm run eval:ai` is the LIVE AI eval (PLAN.md §13.7): human-run only, needs Anthropic credentials, never run it in tests.
 
 Backend layout: route handlers in `src/app/api/**` (shared helpers in `src/app/api/_lib`, public demo routes in
-`src/app/api/demo`), server code in `src/lib/{db,ai,enrich,parts,report}`, pure logic in
+`src/app/api/demo`), server code in `src/lib/{db,ai,enrich,parts,report}` (the AI's domain skill, Markdown plus
+its loader, in `src/lib/ai/skills`; see [docs/ai-skill.md](docs/ai-skill.md)), pure logic in
 `src/lib/{estimate,order,rules,errors}` (red-flag rules and copy, the error catalog), demo scans in `src/lib/demo`,
 data in `kb/`. Every API error comes from `src/lib/errors/catalog.ts` via `apiError()`. Tests that touch SQLite or
 Node crypto start with `// @vitest-environment node`. The API is documented in [docs/api.md](docs/api.md) and
