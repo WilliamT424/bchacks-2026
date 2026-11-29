@@ -171,3 +171,10 @@ default L), seconds between queue checks while idle (`--poll`, default 60), plan
 time per task (`--minutes`, default 30), and LM Studio address (`--url`). The planner settings (`--focus`,
 `--max-todo`, `--wait`, `--max-tokens`) apply to `bot.py plan` and `--self-plan`.
 The worker stops after 5 failures in a row.
+
+## Watching the model
+
+`python bots/watch.py` follows what the model is doing inside Cline: its thinking (dim), replies (green), tool
+calls (cyan) and tool output (yellow). It reads Cline's session files in `~/.cline/data/sessions` and changes
+nothing. Run it from your main repo, not the bot clone (the bot deletes untracked files there).
+`--all` starts from the beginning of the current task, `--list` lists recent sessions, and `<id>` prints one.
