@@ -204,6 +204,8 @@ No body. Mock fixture in `AI_MODE=mock`, a live answer (cached) in `AI_MODE=live
 the knowledge base, never an error. `200 DiagnosisResult`:
 `{ source: "ai"|"fixture"|"kb-fallback", model: string|null, promptVersion, createdAt, cached, notice: string|null, unverifiedCodes: string[], warnings: string[], diagnosis: Diagnosis }`.
 Show `notice` when it isn't null (demo or offline). Clears parts, selection, estimate and order.
+`promptVersion` is `diagnose-v3+trade-in-appraisal@…` when the appraisal skill is on (`AI_SKILL`, see
+[ai-skill.md](ai-skill.md)), `diagnose-v2` when it is off.
 Errors: `404 not_found`, `409 scan_required`.
 
 ### POST /api/appraisals/:id/parts

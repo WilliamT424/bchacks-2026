@@ -4,6 +4,11 @@ import "server-only";
 
 export const DIAGNOSE_PROMPT_VERSION = "diagnose-v2";
 
+// With the trade-in appraisal skill (AI_SKILL=on, the default) this prompt is replaced by the skill
+// (src/lib/ai/skills). Its version is this string plus the skill's own content hash, e.g.
+// "diagnose-v3+trade-in-appraisal@1+0123456789". AI_SKILL=off uses the v2 prompt below unchanged.
+export const DIAGNOSE_SKILL_PROMPT_VERSION = "diagnose-v3";
+
 export const DIAGNOSE_SYSTEM_PROMPT = `You are an experienced, ASE-certified master technician helping a car dealership appraise a trade-in
 and helping the car's owner understand the result. You receive read-only OBD-II scan data.
 

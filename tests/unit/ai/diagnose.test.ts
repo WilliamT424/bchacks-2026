@@ -5,7 +5,8 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CreateMessage } from "@/lib/ai/client";
-import { diagnose, DIAGNOSIS_TOOL_NAME, NOTICES } from "@/lib/ai/diagnose";
+import { diagnose, diagnosisPrompt, DIAGNOSIS_TOOL_NAME, NOTICES } from "@/lib/ai/diagnose";
+import { DIAGNOSE_PROMPT_VERSION, DIAGNOSE_SYSTEM_PROMPT } from "@/lib/ai/prompts/diagnose.system";
 import { kbFallbackDiagnosis } from "@/lib/ai/fallback";
 import heroFixture from "@/lib/ai/fixtures/diagnosis/cleared-jetta.json";
 import { buildDiagnosisRequest } from "@/lib/ai/request";
@@ -183,5 +184,55 @@ describe("live mode with a stubbed client", () => {
     const create = vi.fn<CreateMessage>(async () => toolCall(answer));
     const result = await diagnose(request, { mode: "live", createMessage: create, db });
     expect(result.unverifiedCodes).toEqual(["P1234"]);
+  });
+});
+
+describe("the trade-in appraisal skill in the live call", () => {
+  it("sends the skill core (cached) and the selected sections as the system prompt", async () => {
+    const create = vi.fn<CreateMessage>(async () => toolCall(heroFixture));
+    const result = await diagnose(heroRequest, { mode: "live", createMessage: create, db, skill: true });
+    const system = create.mock.calls[0][0].system as Anthropic.TextBlockParam[];
+    expect(system).toHaveLength(2);
+    expect(system[0].cache_control).toEqual({ type: "ephemeral" });
+    expect(system[0].text).toContain("House rules");
+    expect(system[0].text).toContain("submit_diagnosis");
+    expect(system[1].text).toContain("Recent reset plus a permanent code");
+    expect(system[1].text).toContain("Catalytic converter and oxygen sensors");
+    expect(system[1].text).not.toContain("Misfires");
+    expect(result.promptVersion).toBe(diagnosisPrompt(heroRequest, true).version);
+    expect(result.promptVersion).toMatch(/^diagnose-v3\+trade-in-appraisal@1\+[0-9a-f]{10}$/);
+    // The user message is unchanged and still carries no customer data.
+    expect(JSON.stringify(create.mock.calls[0][0])).not.toContain("Priya");
+  });
+
+  it("uses the short v2 prompt with the skill off", async () => {
+    const create = vi.fn<CreateMessage>(async () => toolCall(heroFixture));
+    const result = await diagnose(heroRequest, { mode: "live", createMessage: create, db, skill: false });
+    expect(create.mock.calls[0][0].system).toBe(DIAGNOSE_SYSTEM_PROMPT);
+    expect(result.promptVersion).toBe(DIAGNOSE_PROMPT_VERSION);
+  });
+
+  it("keeps separate cache entries for skill on and off", async () => {
+    const create = vi.fn<CreateMessage>(async () => toolCall(heroFixture));
+    await diagnose(heroRequest, { mode: "live", createMessage: create, db, skill: true });
+    await diagnose(heroRequest, { mode: "live", createMessage: create, db, skill: false });
+    expect(create).toHaveBeenCalledTimes(2);
+    const again = await diagnose(heroRequest, { mode: "live", createMessage: create, db, skill: true });
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(again.cached).toBe(true);
+  });
+
+  it("still post-validates and falls back with the skill on", async () => {
+    const create = vi.fn<CreateMessage>(async () => toolCall({ ...heroFixture, findings: [] }));
+    const result = await diagnose(heroRequest, { mode: "live", createMessage: create, db, skill: true });
+    expect(result.source).toBe("kb-fallback");
+    expect(create).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports the usage of every response", async () => {
+    const usages: Anthropic.Usage[] = [];
+    const create = vi.fn<CreateMessage>(async () => toolCall(heroFixture));
+    await diagnose(heroRequest, { mode: "live", createMessage: create, db, onUsage: (u) => usages.push(u) });
+    expect(usages).toEqual([{ input_tokens: 1, output_tokens: 1 }]);
   });
 });

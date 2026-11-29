@@ -14,7 +14,7 @@ import { diagnosisFixtureFor } from "./fixtures";
 import { kbLookup } from "./kb";
 import { fitDiagnosisInput } from "./fit";
 import { postValidate } from "./postValidate";
-import { DIAGNOSE_PROMPT_VERSION, DIAGNOSE_SYSTEM_PROMPT } from "./prompts/diagnose.system";
+import { DIAGNOSE_PROMPT_VERSION, DIAGNOSE_SKILL_PROMPT_VERSION, DIAGNOSE_SYSTEM_PROMPT } from "./prompts/diagnose.system";
 import { diagnosisUserMessage } from "./request";
 import {
   DiagnosisResultSchema,
@@ -23,6 +23,7 @@ import {
   type DiagnosisRequest,
   type DiagnosisResult,
 } from "./schemas";
+import { diagnosisSkill } from "./skills/load";
 
 export const NOTICES = {
   aiUnavailable: "Smart diagnosis is offline right now. Showing standard code descriptions instead.",
@@ -42,17 +43,38 @@ export type DiagnoseOptions = {
   db?: Db;
   now?: Date;
   timeoutMs?: number;
+  // Use the trade-in appraisal skill (docs/ai-skill.md) instead of the short v2 prompt. Default: AI_SKILL.
+  skill?: boolean;
+  // Called with the usage of every live response (the eval reports cost and cache hits with it).
+  onUsage?: (usage: Anthropic.Usage) => void;
 };
+
+type Prompt = { version: string; system: string | Anthropic.TextBlockParam[] };
+
+// The system prompt and its version. The version is part of the ai_cache key, and the skill's version is a
+// hash of its files, so editing the skill (or switching it off) stops old cached answers being served.
+export function diagnosisPrompt(request: DiagnosisRequest, useSkill: boolean): Prompt {
+  const v2: Prompt = { version: DIAGNOSE_PROMPT_VERSION, system: DIAGNOSE_SYSTEM_PROMPT };
+  if (!useSkill) return v2;
+  try {
+    const skill = diagnosisSkill(request);
+    return { version: `${DIAGNOSE_SKILL_PROMPT_VERSION}+${skill.version}`, system: skill.system };
+  } catch (err) {
+    // The skill files are read from disk; if a deploy left them out, keep diagnosing with the v2 prompt.
+    console.warn(`[ai] appraisal skill unavailable (${err instanceof Error ? err.message : "unknown error"}); using ${DIAGNOSE_PROMPT_VERSION}`);
+    return v2;
+  }
+}
 
 function build(
   source: DiagnosisResult["source"],
   diagnosis: Diagnosis,
-  extra: { notice: string | null; warnings: string[]; model?: string | null; now?: Date },
+  extra: { notice: string | null; warnings: string[]; model?: string | null; now?: Date; promptVersion?: string },
 ): DiagnosisResult {
   return {
     source,
     model: extra.model ?? null,
-    promptVersion: DIAGNOSE_PROMPT_VERSION,
+    promptVersion: extra.promptVersion ?? DIAGNOSE_PROMPT_VERSION,
     createdAt: (extra.now ?? new Date()).toISOString(),
     cached: false,
     notice: extra.notice,
@@ -78,8 +100,10 @@ type ModelOutcome = { ok: true; diagnosis: Diagnosis; warnings: string[] } | { o
 async function callModel(
   request: DiagnosisRequest,
   model: string,
+  prompt: Prompt,
   create: CreateMessage,
   timeoutMs: number,
+  onUsage?: (usage: Anthropic.Usage) => void,
 ): Promise<ModelOutcome> {
   // One deadline for the whole exchange, repair attempt included.
   const signal = AbortSignal.timeout(timeoutMs);
@@ -95,9 +119,10 @@ async function callModel(
     // tool_choice "auto": current models reject forced tool choice, so the prompt asks for the call
     // and the code checks that it happened.
     const response = await create(
-      { model, max_tokens: MAX_TOKENS, system: DIAGNOSE_SYSTEM_PROMPT, tools: [tool], tool_choice: { type: "auto" }, messages },
+      { model, max_tokens: MAX_TOKENS, system: prompt.system, tools: [tool], tool_choice: { type: "auto" }, messages },
       { signal, timeoutMs },
     );
+    if (response.usage) onUsage?.(response.usage);
     if (response.stop_reason === "refusal") {
       warnings.push(`Attempt ${attempt}: the model declined the request`);
       return { ok: false, warnings };
@@ -161,17 +186,25 @@ export async function diagnose(request: DiagnosisRequest, opts: DiagnoseOptions 
 
   const db = opts.db ?? getDb();
   const model = config.AI_MODEL_DIAGNOSE;
-  const key = cacheKey({ kind: "diagnosis", promptVersion: DIAGNOSE_PROMPT_VERSION, model, request });
+  const prompt = diagnosisPrompt(request, opts.skill ?? config.AI_SKILL === "on");
+  const key = cacheKey({ kind: "diagnosis", promptVersion: prompt.version, model, request });
   const hit = readAiCache(db, key, DiagnosisResultSchema, now);
   if (hit) return { ...hit, cached: true };
 
   try {
-    const outcome = await callModel(request, model, opts.createMessage ?? sdkCreateMessage, opts.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+    const outcome = await callModel(
+      request,
+      model,
+      prompt,
+      opts.createMessage ?? sdkCreateMessage,
+      opts.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+      opts.onUsage,
+    );
     if (!outcome.ok) {
       console.warn(`[ai] diagnosis fell back to the KB: ${outcome.warnings.join("; ")}`);
       return kbFallbackResult(request, NOTICES.aiUnavailable, outcome.warnings);
     }
-    const result = build("ai", outcome.diagnosis, { notice: null, warnings: outcome.warnings, model, now });
+    const result = build("ai", outcome.diagnosis, { notice: null, warnings: outcome.warnings, model, now, promptVersion: prompt.version });
     writeAiCache(db, key, "diagnosis", DiagnosisResultSchema, result, now, CACHE_TTL_MS);
     return result;
   } catch (err) {
