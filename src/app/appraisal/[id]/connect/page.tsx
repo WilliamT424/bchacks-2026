@@ -1,10 +1,10 @@
 "use client";
 
-import { Bluetooth } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
+import { AdapterHelp, ObdPortGuide } from "@/components/ObdPortGuide";
 import { ErrorState, Loading, PageShell, Panel, primaryButton, Row, Rows } from "@/components/ui";
 import { UnsavedScanOffer } from "@/components/UnsavedScanOffer";
 
@@ -29,18 +29,11 @@ export default function ConnectPage() {
     <PageShell steps={{ appraisalId: id, current: "scan" }} title="Connect the car" back={{ href: "/", label: "Home" }}>
       <UnsavedScanOffer appraisalId={id} onUploaded={() => router.push(`/appraisal/${id}/findings`)} />
       <Panel title="Bluetooth adapter">
-        <div className="flex gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-surface-2 text-info">
-            <Bluetooth size={22} aria-hidden />
-          </span>
-          <div className="space-y-2 text-[15px] leading-6 text-muted">
-            <p>The OBD port is under the dashboard, left of the steering column. Turn the ignition on; engine running is best.</p>
-            <p>No need to pair it in the phone&apos;s settings. Some adapters are listed as &ldquo;Dongle&rdquo; and a number.</p>
-          </div>
-        </div>
+        <ObdPortGuide />
         <Link href={`/appraisal/${id}/scan?adapter=bluetooth`} className={`${primaryButton} mt-4 w-full`}>
           Connect adapter
         </Link>
+        <AdapterHelp />
       </Panel>
 
       {error ? (
