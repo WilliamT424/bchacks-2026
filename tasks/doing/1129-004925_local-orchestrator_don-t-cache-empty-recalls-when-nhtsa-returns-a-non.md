@@ -30,3 +30,6 @@ This makes the stale-cache fallback (`catch` → `LookupUnavailableError` → re
 
 ## Done when
 `npm run check` passes (typecheck + lint + all tests green), including the new `tests/unit/enrich/recalls-unexpected-body.test.ts` which would have failed before the guard was added.
+
+## Claimed
+By `desktop` at 2026-11-29 00:58.
