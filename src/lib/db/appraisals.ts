@@ -1,6 +1,6 @@
 // Appraisal repository: typed reads and writes over the appraisals table (PLAN.md §17).
 import "server-only";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod/v4";
 import { DiagnosisResultSchema, type DiagnosisResult } from "../ai/schemas";
 import { RecallSchema, VehicleInfoSchema, type Recall, type VehicleInfo } from "../enrich/types";
@@ -37,6 +37,10 @@ export type ScanError = z.infer<typeof ScanErrorSchema>;
 
 const RecallListSchema = z.array(RecallSchema);
 
+// The door-jamb VIN (issue #42): normalized, with how it was entered and when.
+export const BodyVinSchema = z.object({ value: z.string().length(17), source: z.enum(["barcode", "typed"]), at: z.string() });
+export type BodyVin = z.infer<typeof BodyVinSchema>;
+
 export type Appraisal = {
   id: string;
   createdAt: string;
@@ -58,6 +62,7 @@ export type Appraisal = {
   order: Order | null;
   // Set with status scan_failed; null otherwise.
   scanError: ScanError | null;
+  bodyVin: BodyVin | null;
 };
 
 export type AppraisalSummary = {
@@ -74,10 +79,22 @@ export type AppraisalSummary = {
   confidence: TradeInConfidence | null;
 };
 
+// What PATCH /api/appraisals/:id may change (issue #25). null clears the optional ones.
+export const AppraisalEditSchema = z
+  .object({
+    userOdometerKm: NewAppraisalSchema.shape.userOdometerKm,
+    customerFirstName: z.string().trim().max(60).nullable(),
+    baseValueCents: z.number().int().nonnegative().max(10_000_000_000).nullable(),
+  })
+  .partial()
+  .refine((v) => Object.values(v).some((x) => x !== undefined), { message: "Send at least one field to change." });
+export type AppraisalEdit = z.infer<typeof AppraisalEditSchema>;
+
 export type AppraisalPatch = Partial<
   Pick<
     Appraisal,
     "status" | "scenarioId" | "userOdometerKm" | "vehicle" | "scan" | "redFlags" | "recalls" | "diagnosis" | "parts" | "selection" | "estimate" | "order" | "scanError"
+    "userOdometerKm" | "customerFirstName" | "baseValueCents" | "status" | "scenarioId" | "vehicle" | "scan" | "redFlags" | "recalls" | "diagnosis" | "parts" | "selection" | "estimate" | "order" | "scanError" | "bodyVin"
   >
 >;
 
@@ -105,6 +122,7 @@ function rowToAppraisal(row: Row): Appraisal {
     estimate: decodeJsonLenient(EstimateSchema, row.estimateJson, label("estimate_json")),
     order: decodeJsonLenient(OrderSchema, row.orderJson, label("order_json")),
     scanError: decodeJsonLenient(ScanErrorSchema, row.scanErrorJson, label("scan_error_json")),
+    bodyVin: decodeJsonLenient(BodyVinSchema, row.bodyVinJson, label("body_vin_json")),
   };
 }
 
@@ -134,6 +152,7 @@ export function createAppraisal(input: NewAppraisal, defaultRegion: string, db: 
     orderJson: null,
     scenarioId: null,
     scanErrorJson: null,
+    bodyVinJson: null,
   };
   db.insert(appraisals).values(row).run();
   return rowToAppraisal(row);
@@ -170,6 +189,9 @@ export function listAppraisals(limit = 50, db: Db = getDb()): AppraisalSummary[]
 // Applies a partial update. JSON fields are validated before anything is written.
 export function updateAppraisal(id: string, patch: AppraisalPatch, db: Db = getDb()): Appraisal | null {
   const set: Partial<Row> = { updatedAt: new Date().toISOString() };
+  if (patch.userOdometerKm !== undefined) set.userOdometerKm = patch.userOdometerKm;
+  if (patch.customerFirstName !== undefined) set.customerFirstName = patch.customerFirstName ? patch.customerFirstName : null;
+  if (patch.baseValueCents !== undefined) set.baseValueCents = patch.baseValueCents;
   if (patch.status !== undefined) set.status = patch.status;
   if (patch.userOdometerKm !== undefined) set.userOdometerKm = patch.userOdometerKm;
   if (patch.scenarioId !== undefined) set.scenarioId = patch.scenarioId;
@@ -183,6 +205,19 @@ export function updateAppraisal(id: string, patch: AppraisalPatch, db: Db = getD
   if (patch.estimate !== undefined) set.estimateJson = encodeOrNull(EstimateSchema, patch.estimate);
   if (patch.order !== undefined) set.orderJson = encodeOrNull(OrderSchema, patch.order);
   if (patch.scanError !== undefined) set.scanErrorJson = encodeOrNull(ScanErrorSchema, patch.scanError);
+  if (patch.bodyVin !== undefined) set.bodyVinJson = encodeOrNull(BodyVinSchema, patch.bodyVin);
   const result = db.update(appraisals).set(set).where(eq(appraisals.id, id)).run();
   return result.changes > 0 ? getAppraisal(id, db) : null;
+}
+
+// Deletes the appraisal. Its share links and signed reports go with it (their foreign keys cascade), so
+// the links stop opening and the report ids stop verifying. Returns false if there was no such appraisal.
+export function deleteAppraisal(id: string, db: Db = getDb()): boolean {
+  return db.delete(appraisals).where(eq(appraisals.id, id)).run().changes > 0;
+}
+
+// Deletes every demo appraisal (scenarioId set) and, through the cascading foreign keys, their share links
+// and signed reports. Real cars never have a scenarioId, so they are kept. Returns how many were removed.
+export function deleteDemoAppraisals(db: Db = getDb()): number {
+  return db.delete(appraisals).where(isNotNull(appraisals.scenarioId)).run().changes;
 }

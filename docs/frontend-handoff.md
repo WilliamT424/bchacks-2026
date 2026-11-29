@@ -44,10 +44,11 @@ What stays: plug in, scan, red flags (the "codes cleared 9 miles ago" reveal ope
 
 - **App:** Next.js 15 App Router, TypeScript strict, Tailwind, zod, Vitest. `npm run check` runs typecheck, lint and tests; `npm run build` must pass.
 - **Design tokens:** `src/styles/tokens.css` (PLAN §16.2) and `src/styles/globals.css`. Fonts are self-hosted: Inter (UI), JetBrains Mono (codes, VIN, part numbers), Silkscreen (logo and hero numbers only).
-- **Pages that work (demo mode):** `/`, `/appraisal/new`, `/appraisal/[id]/{connect,scan,findings}` (the signed report and QR code are on findings), `/verify/[reportId]`, `/verify` (check a copy), `/settings` (device card only).
-- **Pages still empty placeholders:** `/appraisal/[id]/{diagnosis,estimate,order}` and `/r/[token]`.
-- **Shared components:** `src/components` (`api.ts` for calls and errors, `ui.tsx`, `QrCode`, `ReportFacts`, `VerifyBanner`). Reuse them for new screens.
-- **Not built yet:** Bluetooth connection; Playwright tests.
+- **Pages that work (demo mode):** `/`, `/appraisal/new`, `/r/[token]`, `/appraisal/[id]/{connect,scan,findings,diagnosis,estimate,order,drive}` (the signed report and QR code are on findings, and so is the form for typing in a vehicle the VIN can't identify), `/verify/[reportId]`, `/verify` (check a copy), `/settings` (device card only).
+- **Test drive:** `/appraisal/[id]/drive` (linked from findings) records the scripted demo drives of the Jetta and Civic and shows the findings. Results aren't saved, and real cars aren't supported yet.
+- **Shared components:** `src/components` (`api.ts` for calls and errors, `ui.tsx`, `format.ts`, `ShareReport`, `QrCode`, `ReportFacts`, `VerifyBanner`). Reuse them for new screens.
+- **Bluetooth:** `src/lib/obd/transports/webbluetooth.ts` and the scan screen. A full scan has run on one real car; drop and reconnect are tested against a fake adapter only (README, "Scanning a real car").
+- **Not built yet:** Playwright tests.
 - **Helpers you can import:**
   - `src/lib/units.ts` and `src/lib/money.ts`: formatting
   - `src/lib/config.ts`: server config only
@@ -161,6 +162,13 @@ Diagnosis (S5) as plain English plus price impact, Estimate (S6), customer repor
 - **Phone:** any Android with Chrome. iPhones can't use Web Bluetooth, so they get demo mode.
 - **Car:** model year 2008 or newer, ideally with the check-engine light on.
 - **Serving the app:** on stage the laptop serves it to the phone over HTTPS.
+- **Live data tab (issue #69):** the scan reads RPM, coolant and so on once, so the findings stats are a snapshot.
+  For gauges that move when someone revs the engine, keep the scan's transport connected and call
+  `streamLiveData({ transport, supportedPids: scan.supportedPids, signal, onSample })` from `src/lib/scan/live.ts`.
+  Each `sample.values` holds only the fields read that round (RPM, speed, throttle and load every round; coolant
+  and voltage every 5th), so keep the last value of each field on screen. Abort the signal when the tab closes. It
+  ends with `endedBy: "disconnected"` if Bluetooth drops, and `"unsupported"` if the car reports no live PIDs.
+  Don't run it at the same time as a scan or the test-drive recorder: they share one adapter.
 
 ## 9. Open questions and risks
 

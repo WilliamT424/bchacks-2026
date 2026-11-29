@@ -6,10 +6,11 @@
 
 - **Problem:** dealers appraise paint, tires and glass but can't see mechanical faults, and customers can't see why an offer is low.
 - **Solution:** scan the car with a BLE OBD-II adapter, flag hidden problems, rank likely repairs with AI, find parts, estimate the cost, and share a plain-English report.
-- **Tech stack:** Next.js, TypeScript, Tailwind, SQLite, Claude API, Web Bluetooth (planned, see [PLAN.md](PLAN.md))
+- **Tech stack:** Next.js, TypeScript, Tailwind, SQLite, Claude API, Web Bluetooth (see [PLAN.md](PLAN.md))
 - **Event:** AFTERLIFE hackathon, "Give old tech a second life"
 - **Demo:** _link to video or deployed app_
-- **Status:** backend API working in demo mode (appraisals, scan storage, red flags and trade-in confidence, VIN and recalls, AI diagnosis, parts, estimate, parts order CSV, share links, signed scan reports); demo flow works from new appraisal through scan, findings, signed report QR code and verify page; diagnosis, estimate, order and customer report screens not built; no Bluetooth connection yet
+- **Status:** backend API working in demo mode (appraisals, scan storage, red flags and trade-in confidence, VIN and recalls, AI diagnosis, parts, estimate, parts order CSV, share links, signed scan reports); demo flow works from the home demo button or new appraisal through scan, findings, diagnosis, estimate, parts order, customer report link, signed report QR code and verify page; Bluetooth scanning works on one real car (dropping and reconnecting tested against a fake adapter only); a Bluetooth scan that fails to upload is kept on the phone and offered again
+- **Test drive:** from the findings screen, the Jetta and Civic demo cars play a scripted drive and show what it found; real cars are not supported yet
 
 ## Getting started
 
@@ -47,7 +48,7 @@ likely to set:
 | `AI_MODE` | `mock` | `live` calls the Anthropic API for diagnosis and parts search (needs `ANTHROPIC_API_KEY`) |
 | `NET_MODE` | `mock` | `live` uses the real NHTSA VIN and recall services (demo cars always use fixtures) |
 | `ANTHROPIC_API_KEY` | (empty) | Your key, for `AI_MODE=live` and `npm run eval:ai` |
-| `UNITS`, `CURRENCY`, `REGION` | `imperial`, `USD`, `US` | e.g. `metric`, `CAD`, `CA-BC` for a Canadian demo |
+| `UNITS`, `CURRENCY`, `REGION` | `imperial`, `USD`, `US` | e.g. `metric`, `CAD`, `CA-BC` for a Canadian demo; `REGION` preselects the new-appraisal list |
 | `APP_PIN` | (empty) | If set, dealer screens and routes need this PIN |
 | `REPORT_SIGNING_KEY` | (generated) | ECDSA P-256 PKCS8 PEM for signed reports; keep it stable and secret |
 | `DATABASE_PATH` | `./data/app.db` | SQLite file (`db:reset` only deletes the default path) |
@@ -63,6 +64,17 @@ ANTHROPIC_API_KEY=your-key-here
 
 Web Bluetooth needs HTTPS on the phone, so reach the laptop through an HTTPS tunnel; share and report links
 follow the address the phone used (the `x-forwarded-host` header).
+
+### Scanning a real car
+
+1. Put `NET_MODE=live` in `.env.local`. In mock mode only the demo cars' VINs can be looked up.
+2. Run `npm run build && npm start`.
+3. Open the app in Chrome on the Android phone over HTTPS. To test without HTTPS, connect the phone by USB and run
+   `adb reverse tcp:3000 tcp:3000`, then open `http://localhost:3000` on the phone.
+4. Plug in the adapter, turn the ignition on, then New appraisal → Connect adapter → Choose adapter. Don't pair it in
+   the phone's settings. The Innova 3210RS is reported to appear as "Dongle" and a number.
+
+If the adapter connects but isn't recognised, add its Bluetooth service UUID to `OBD_BLE_EXTRA_SERVICES`.
 
 ### Backend docs for the frontend
 
@@ -90,7 +102,7 @@ follow the address the phone used (the `x-forwarded-host` header).
 | `src/lib/errors/` | The error catalog: codes, HTTP statuses, messages and actions (pure) |
 | `src/lib/report/` | Signed scan reports: payload, signing, verify states, browser check |
 | `src/lib/{db,ai,enrich,parts}` | Server only: SQLite, AI diagnosis, VIN and recalls, parts finder |
-| `src/lib/{estimate,order}` | Estimate and parts-order math (pure) |
+| `src/lib/{estimate,order}` | Estimate, vehicle value estimate and parts-order math (pure) |
 | `src/lib/{obd,sim,scan}` | OBD layer, mock car and scan orchestrator (bots); `scan/types.ts` is the ScanResult schema |
 | `tests/` | Vitest unit and integration tests, fixtures and helpers |
 | `.claude/skills/` | Claude Code skills shared by the team (see Credits) |

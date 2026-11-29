@@ -20,7 +20,10 @@ export const SignedReportPayloadSchema = z.strictObject({
   // Read from the engine computer (Mode 09). A typed VIN is kept apart and is not evidence.
   vinFromEcu: z.string().nullable(),
   vinEnteredByUser: z.string().nullable(),
-  vehicle: z.strictObject({ year: z.number(), make: z.string(), model: z.string(), trim: z.string().optional() }).nullable(),
+  // typedByHand: the appraiser entered it; it was not decoded from the car's VIN.
+  vehicle: z
+    .strictObject({ year: z.number(), make: z.string(), model: z.string(), trim: z.string().optional(), typedByHand: z.boolean().optional() })
+    .nullable(),
   units: z.enum(["imperial", "metric"]),
   odometer: z.strictObject({ userKm: z.number(), pidKm: nullableNumber }),
   mil: z.strictObject({ on: z.boolean(), dtcCount: z.number() }),
@@ -41,6 +44,12 @@ export const SignedReportPayloadSchema = z.strictObject({
     }),
   ),
   scanComplete: z.boolean(),
+  // The door-jamb VIN and whether it matches vinFromEcu (null when the car reported no VIN). Optional, so
+  // reports signed before it existed still validate and verify (issue #42).
+  bodyVin: z.strictObject({ value: z.string(), source: z.enum(["barcode", "typed"]), matchesEcu: z.boolean().nullable() }).optional(),
+  // The adapter log the scan carried (issue #47): its SHA-256 (hex, over the canonical JSON of the lines), how
+  // many lines, and whether the decoded values matched it. Optional, so older reports still verify.
+  rawLog: z.strictObject({ sha256: z.string(), lines: z.number(), check: z.enum(["consistent", "mismatch"]) }).optional(),
   offer: z
     .strictObject({ currency: z.string(), base: z.number(), suggested: z.number(), deduction: z.number(), explanation: z.array(z.string()) })
     .optional(),
@@ -53,6 +62,8 @@ export type PayloadOptions = {
   appVersion: string;
   units: "imperial" | "metric";
   showOffer: boolean;
+  // From issueSignedReport, which hashes the log on the server. Left out when the scan has no log.
+  rawLog?: { sha256: string; lines: number; check: "consistent" | "mismatch" };
 };
 
 const sortedUnique = (codes: string[]) => [...new Set(codes)].sort();
@@ -76,7 +87,7 @@ export function buildSignedPayload(appraisal: Appraisal, opts: PayloadOptions): 
     demo: scan.transport === "mock",
     vinFromEcu: scan.vin.source === "obd" ? scan.vin.value : null,
     vinEnteredByUser: scan.vin.source === "manual" ? scan.vin.value : null,
-    vehicle: v ? { year: v.year, make: v.make, model: v.model, ...(v.trim ? { trim: v.trim } : {}) } : null,
+    vehicle: v ? { year: v.year, make: v.make, model: v.model, ...(v.trim ? { trim: v.trim } : {}), ...(v.source === "manual" ? { typedByHand: true } : {}) } : null,
     units: opts.units,
     odometer: { userKm: appraisal.userOdometerKm, pidKm: scan.odometer.pidKm },
     mil: { on: scan.mil.on, dtcCount: scan.mil.dtcCount },
@@ -96,7 +107,13 @@ export function buildSignedPayload(appraisal: Appraisal, opts: PayloadOptions): 
     })),
     scanComplete: scan.complete,
   };
-  if (opts.showOffer && tradeIn && appraisal.estimate) {
+  if (appraisal.bodyVin) {
+    const ecu = payload.vinFromEcu;
+    payload.bodyVin = { value: appraisal.bodyVin.value, source: appraisal.bodyVin.source, matchesEcu: ecu ? ecu === appraisal.bodyVin.value : null };
+  }
+  if (opts.rawLog) payload.rawLog = opts.rawLog;
+  // A guessed base value is never put on a signed or shared report: only a value the dealer entered.
+  if (opts.showOffer && tradeIn && tradeIn.baseSource !== "estimated" && appraisal.estimate) {
     payload.offer = {
       currency: appraisal.estimate.currency,
       base: tradeIn.base,

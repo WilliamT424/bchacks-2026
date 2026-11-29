@@ -2,7 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { api, asFailure } from "@/components/api";
+import { filterAppraisals, isFiltering, NO_FILTER, statusesIn, type AppraisalFilter } from "@/components/appraisalFilter";
+import { secondaryButton } from "@/components/ui";
+import { odometerText } from "@/lib/rules/format";
+import type { Units } from "@/lib/rules/types";
 
 type AppraisalSummary = {
   id: string;
@@ -60,13 +66,20 @@ function PixelLogo() {
 }
 
 export default function Home() {
+  const router = useRouter();
+  const [startingDemo, setStartingDemo] = useState(false);
+  const [demoError, setDemoError] = useState("");
   const [appraisals, setAppraisals] = useState<AppraisalSummary[]>([]);
+  const [units, setUnits] = useState<Units>("metric");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [pinRequired, setPinRequired] = useState(false);
   const [pin, setPin] = useState("");
   const [pinError, setPinError] = useState("");
   const [unlocking, setUnlocking] = useState(false);
+  const [filter, setFilter] = useState<AppraisalFilter>(NO_FILTER);
+  const shown = filterAppraisals(appraisals, filter);
+  const statuses = statusesIn(appraisals);
 
   async function loadAppraisals() {
     setLoading(true);
@@ -86,6 +99,9 @@ export default function Home() {
       }
 
       const data = await response.json();
+      // The odometer is stored in km; show it the way the other screens do.
+      const settings = await api<{ units: Units }>("/config").catch(() => null);
+      if (settings) setUnits(settings.units);
       setAppraisals(data.appraisals);
     } catch {
       setError("Couldn't load your appraisals. Please try again.");
@@ -95,25 +111,7 @@ export default function Home() {
   }
 
   useEffect(() => {
-    async function initialize() {
-      try {
-        const response = await fetch("/api/pin");
-        const data = await response.json();
-
-        if (data.required) {
-          setPinRequired(true);
-          setLoading(false);
-          return;
-        }
-
-        await loadAppraisals();
-      } catch {
-        setError("Couldn't connect to Trade-In Truth.");
-        setLoading(false);
-      }
-    }
-
-    initialize();
+    loadAppraisals();
   }, []);
 
   async function unlock() {
@@ -141,6 +139,19 @@ export default function Home() {
       setPinError("Couldn't unlock the app. Try again.");
     } finally {
       setUnlocking(false);
+    }
+  }
+
+  async function startDemo() {
+    setStartingDemo(true);
+    setDemoError("");
+
+    try {
+      const demo = await api<{ id: string }>("/demo/appraisals", "POST", { scenarioId: "cleared-jetta" });
+      router.push(`/appraisal/${demo.id}/findings`);
+    } catch (err) {
+      setDemoError(asFailure(err).message);
+      setStartingDemo(false);
     }
   }
 
@@ -263,6 +274,15 @@ export default function Home() {
                   </span>
                 </Link>
 
+                <button type="button" onClick={startDemo} disabled={startingDemo} className={`${secondaryButton} mt-3`}>
+                  {startingDemo ? "STARTING DEMO..." : "TRY DEMO CAR"}
+                </button>
+                {demoError && (
+                  <p role="alert" className="mt-2 text-sm text-[var(--bad)]">
+                    {demoError}
+                  </p>
+                )}
+
                 <p className="mt-3 font-mono-code text-[10px] tracking-wider text-[var(--text-faint)]">
                   CONNECT / SCAN / VERIFY
                 </p>
@@ -314,9 +334,49 @@ export default function Home() {
                 </div>
 
                 <p className="font-mono-code text-xs text-[var(--peach)]">
+                  {isFiltering(filter) && `${shown.length.toString().padStart(2, "0")} OF `}
                   {appraisals.length.toString().padStart(2, "0")} RECORDS
                 </p>
               </div>
+
+              {!loading && !error && appraisals.length > 0 && (
+                <div role="search" className="flex flex-wrap items-end gap-3 border-b border-[var(--border)] py-4">
+                  <label className="flex min-w-[200px] flex-1 flex-col gap-1">
+                    <span className="font-mono-code text-[10px] tracking-wider text-[var(--text-muted)]">SEARCH</span>
+                    <input
+                      type="search"
+                      value={filter.query}
+                      onChange={(event) => setFilter({ ...filter, query: event.target.value })}
+                      placeholder="Year, make or model"
+                      className="min-h-11 border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--text)] outline-none focus:border-[var(--peach)]"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1">
+                    <span className="font-mono-code text-[10px] tracking-wider text-[var(--text-muted)]">STATUS</span>
+                    <select
+                      value={filter.status}
+                      onChange={(event) => setFilter({ ...filter, status: event.target.value })}
+                      className="min-h-11 border border-[var(--border)] bg-[var(--bg)] px-3 font-mono-code text-xs text-[var(--text)] outline-none focus:border-[var(--peach)]"
+                    >
+                      <option value="all">ALL</option>
+                      {statuses.map((status) => (
+                        <option key={status} value={status}>
+                          {getStatusLabel(status)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="flex min-h-11 items-center gap-2 font-mono-code text-xs">
+                    <input
+                      type="checkbox"
+                      checked={filter.highOnly}
+                      onChange={(event) => setFilter({ ...filter, highOnly: event.target.checked })}
+                      className="h-5 w-5 accent-[var(--peach)]"
+                    />
+                    HIGH-SEVERITY FLAGS ONLY
+                  </label>
+                </div>
+              )}
 
               {loading ? (
                 <div className="py-10 font-mono-code text-xs text-[var(--text-muted)]">
@@ -361,9 +421,21 @@ export default function Home() {
                     </Link>
                   </div>
                 </div>
+              ) : shown.length === 0 ? (
+                <div className="py-10">
+                  <p className="font-mono-code text-xs tracking-widest text-[var(--peach)]">NO MATCHES / 000</p>
+                  <p className="mt-2 text-sm text-[var(--text-muted)]">No appraisals match this search and filter.</p>
+                  <button
+                    type="button"
+                    onClick={() => setFilter(NO_FILTER)}
+                    className="mt-4 min-h-11 border border-[var(--border)] px-4 font-mono-code text-xs hover:border-[var(--peach)] hover:text-[var(--peach)]"
+                  >
+                    CLEAR SEARCH →
+                  </button>
+                </div>
               ) : (
                 <div className="divide-y divide-[var(--border)]">
-                  {appraisals.map((appraisal, index) => (
+                  {shown.map((appraisal, index) => (
                     <Link
                       key={appraisal.id}
                       href={`/appraisal/${appraisal.id}/findings`}
@@ -381,8 +453,7 @@ export default function Home() {
                         </h3>
 
                         <p className="mt-1 font-mono-code text-xs text-[var(--text-muted)]">
-                          {Math.round(appraisal.userOdometerKm).toLocaleString()}{" "}
-                          KM / {formatDate(appraisal.createdAt)}
+                          {odometerText(appraisal.userOdometerKm, units)} / {formatDate(appraisal.createdAt)}
                         </p>
                       </div>
 

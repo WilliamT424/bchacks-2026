@@ -7,6 +7,7 @@ import type { ConfidenceLevel } from "../rules/confidence";
 import type { RedFlagId } from "../rules/types";
 import { ScanResultSchema, type ScanResult } from "../scan/types";
 import cleanCivic from "./scenarios/clean-civic.json";
+import clearedJettaHandover from "./scenarios/cleared-jetta-handover.json";
 import clearedJetta from "./scenarios/cleared-jetta.json";
 import failedScan from "./scenarios/failed-scan.json";
 import incompleteScan from "./scenarios/incomplete-scan.json";
@@ -50,7 +51,7 @@ const SCENARIOS: DemoScenario[] = [
     id: "cleared-jetta",
     title: "Cleared codes (hero)",
     description:
-      "2014 Volkswagen Jetta 1.8T. Looks perfect: warning light off, no stored codes. But the codes were cleared 9 miles (15 km) ago and P0420 is still in permanent memory.",
+      "2014 Volkswagen Jetta 1.8T. Looks perfect: warning light off, no stored codes. But the codes were cleared 15 km ago and P0420 is still in permanent memory.",
     hero: true,
     vehicleLabel: "2014 Volkswagen Jetta 1.8T",
     userOdometerKm: 180890,
@@ -61,7 +62,7 @@ const SCENARIOS: DemoScenario[] = [
   {
     id: "misfire-f150",
     title: "Misfire",
-    description: "2012 Ford F-150 5.0 V8. An obvious misfire with the check-engine light on: P0301 and P0300, driven 87 miles (140 km) with the light on.",
+    description: "2012 Ford F-150 5.0 V8. An obvious misfire with the check-engine light on: P0301 and P0300, driven 140 km with the light on.",
     hero: false,
     vehicleLabel: "2012 Ford F-150 5.0 V8",
     userOdometerKm: 226917,
@@ -128,6 +129,18 @@ export function getDemoScenario(id: string): DemoScenario | null {
 export function demoScanAt(scenario: DemoScenario, now: Date = new Date()): ScanResult | null {
   if (!scenario.scan) return null;
   const copy = structuredClone(scenario.scan);
+  copy.finishedAt = now.toISOString();
+  copy.startedAt = new Date(now.getTime() - copy.durationMs).toISOString();
+  return copy;
+}
+
+// The hero car scanned again at handover (issue #43): 240 km later, codes cleared again, P0420 still in
+// permanent memory and a new pending P0456. Not a scenario of its own: it is only for comparing with the
+// hero's signed report, so the comparison can be shown without a car.
+export const HANDOVER_DEMO_SCAN: ScanResult = scan(clearedJettaHandover);
+
+export function handoverDemoScanAt(now: Date = new Date()): ScanResult {
+  const copy = structuredClone(HANDOVER_DEMO_SCAN);
   copy.finishedAt = now.toISOString();
   copy.startedAt = new Date(now.getTime() - copy.durationMs).toISOString();
   return copy;

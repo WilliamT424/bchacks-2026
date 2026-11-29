@@ -59,6 +59,12 @@ describe("payload", () => {
     expect(payload.redFlags[0]).toMatchObject({ id: "RF-PERMANENT-ONLY", evidence: [{ label: "Permanent code", value: "P0420" }] });
   });
 
+  it("marks a vehicle the appraiser typed in", () => {
+    const typed = { year: 2010, make: "Mazda", model: "3", engine: {}, source: "manual" as const };
+    expect(buildSignedPayload(makeAppraisal({ vehicle: typed }), opts).vehicle).toEqual({ year: 2010, make: "Mazda", model: "3", typedByHand: true });
+    expect(payload.vehicle).not.toHaveProperty("typedByHand");
+  });
+
   it("never contains the customer name, and has offer math only when asked", () => {
     expect(JSON.stringify(payload)).not.toContain("Priya");
     expect(payload.offer).toBeUndefined();

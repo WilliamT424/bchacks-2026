@@ -4,6 +4,7 @@ import "server-only";
 import { config } from "@/lib/config";
 import type { Appraisal } from "@/lib/db/appraisals";
 import { computeEstimate, defaultSelectedCauses, type Estimate } from "@/lib/estimate/estimate";
+import { estimateVehicleValue } from "@/lib/estimate/value";
 import { buildOrder, type Order } from "@/lib/order/order";
 import type { Selection } from "@/lib/order/selection";
 
@@ -28,7 +29,12 @@ export function recompute(appraisal: Appraisal, selection: Selection): { estimat
     parts,
     selectedCauses: selection.selectedCauses,
     overrides: selection.orderOverrides,
+    manualLines: selection.manualLines,
     baseValue: appraisal.baseValueCents === null ? null : appraisal.baseValueCents / 100,
+    // No value entered: fall back to a rough estimate from the decoded vehicle and the odometer (issue #17).
+    valueEstimate: appraisal.vehicle
+      ? estimateVehicleValue({ vehicle: appraisal.vehicle, odometerKm: appraisal.userOdometerKm, currency: config.CURRENCY })
+      : null,
     settings: {
       laborRate: selection.laborRate ?? config.LABOR_RATE,
       currency: config.CURRENCY,

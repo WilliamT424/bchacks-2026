@@ -28,6 +28,8 @@ export const appraisals = sqliteTable("appraisals", {
   scenarioId: text("scenario_id"),
   // The error the phone reported with status scan_failed (cleared by the next scan).
   scanErrorJson: text("scan_error_json"),
+  // The VIN from the door-jamb label, scanned or typed (issue #42). Kept across re-scans.
+  bodyVinJson: text("body_vin_json"),
 });
 
 export const shareTokens = sqliteTable("share_tokens", {

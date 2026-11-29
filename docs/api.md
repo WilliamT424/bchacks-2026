@@ -36,7 +36,7 @@ If `APP_PIN` is set in the server's environment, **dealer routes** need the PIN;
 - Or send the header `x-app-pin: <pin>` on each request.
 - Without it a dealer route answers `401 pin_required`: send the user to the PIN screen.
 
-Public (no PIN): `/api/pin`, `/api/report/:token`, `/api/reports/**`, `/api/report-key`, `/api/demo/**`.
+Public (no PIN): `/api/pin`, `/api/report/:token`, `/api/reports/**`, `/api/report-key`, `/api/demo/**` (except `POST /api/demo/reset`, which deletes data).
 
 ## Types to import
 
@@ -99,7 +99,12 @@ Newest 50: `200 { appraisals: AppraisalSummary[] }`, each
 
 ### GET /api/appraisals/:id
 
-`200 Appraisal & { confidence, headline, units }` (`units` is `imperial` or `metric`, from `UNITS`):
+`200 Appraisal & { confidence, headline, units, monitorHints }` (`units` is `imperial` or `metric`, from `UNITS`).
+`monitorHints` is `{ hints: [{ monitor, label, hint }], note, sources: [{ title, url }] } | null`: how to finish each
+unfinished self-test (general guidance, with the public sources it is based on). It is `null` before a scan or when every
+self-test has finished. Show `note` with the hints.
+
+
 
 | Field | Type | Null until |
 |---|---|---|
@@ -108,7 +113,7 @@ Newest 50: `200 { appraisals: AppraisalSummary[] }`, each
 | `scenarioId` | `string \| null` | a demo scan |
 | `scan` | `ScanResult \| null` | PUT scan |
 | `vehicle` | `VehicleInfo \| null` | VIN decoded or typed in (stays null if the VIN can't be read) |
-| `recalls` | `Recall[] \| null` | a vehicle is known |
+| `recalls` | `Recall[] \| null` | recalls were looked up (`null`: not checked; `[]`: none listed) |
 | `redFlags` | `RedFlag[] \| null` | PUT scan (sorted high → info) |
 | `confidence` | `{ level: "low"\|"medium"\|"high", label, why: string[] (≤ 2) } \| null` | PUT scan |
 | `headline` | `{ dealer: string, customer: string } \| null` | PUT scan |
@@ -120,14 +125,34 @@ Newest 50: `200 { appraisals: AppraisalSummary[] }`, each
 
 Errors: `404 not_found`.
 
+### PATCH /api/appraisals/:id
+
+Corrects a mistake after the fact. Body: any of `{ userOdometerKm?: number (> 0, km), customerFirstName?: string | null,
+baseValueCents?: integer | null }`, at least one. `null` clears the name or value. `200` the updated appraisal, same
+shape as GET.
+- A new `userOdometerKm` is also written into the saved scan (`scan.odometer.userKm`) and the red flags are re-run,
+  so a false `RF-ODO-MISMATCH` from a typo goes away (and a real mismatch appears). Diagnosis, parts and estimate are kept.
+- A new `baseValueCents` refreshes a saved estimate and parts order, so the trade-in numbers match.
+- Reports already issued are not changed: a signed report keeps the reading it was signed with.
+
+Errors: `400 invalid_request` (also for an empty body), `404 not_found`.
+
+### DELETE /api/appraisals/:id
+
+`204`. Removes the appraisal for good. Its customer share links stop opening and its signed reports stop verifying
+(`report_not_found`), because they are deleted with it. `404 not_found`.
+
 ### PUT /api/appraisals/:id/scan
 
 Body: a `ScanResult` ([scan-format.md](scan-format.md)). The server validates it, decodes the VIN and looks up
 recalls, runs the red-flag rules (its answer is the stored, authoritative one) and clears anything computed from
 an older scan (diagnosis, parts, selection, estimate, order, scanError). Status becomes `scanned`.
 
-`200 { redFlags: RedFlag[], confidence: TradeInConfidence, headline: { dealer, customer }, vehicle: VehicleInfo | null, recalls: Recall[], notices: string[] }`.
+`200 { redFlags: RedFlag[], confidence: TradeInConfidence, headline: { dealer, customer }, vehicle: VehicleInfo | null, recalls: Recall[] | null, notices: string[], rawLogCheck }`.
 `notices` are user-facing lines such as "We couldn't read the VIN. Type it in, or enter the year, make and model."
+`rawLogCheck` is `{ status: "consistent" | "mismatch" | "no_log", checked: string[], mismatches: [{ field, scan, log }], lines, message }`:
+the scan's values compared with its adapter log ([scan-format.md](scan-format.md)). A mismatch keeps the scan and adds
+`message` to `notices`. GET `/api/appraisals/:id` returns the same `rawLogCheck` (null before a scan).
 Errors: `400 invalid_request` (not a valid ScanResult), `404 not_found`.
 
 ### PUT /api/appraisals/:id/scan-status
@@ -142,8 +167,19 @@ stored error; `scan_failed` without `error` stores the generic `scan_failed` one
 ### PUT /api/appraisals/:id/vehicle
 
 Typed-in vehicle when the VIN can't be read or decoded. Body: `{ year, make, model, trim?, engine: { displacementL?, cylinders?, code? }, fuel?, drive?, body?, electrification? }`.
-Stored with `source: "manual"` (a later scan keeps it), refreshes recalls and red flags.
+Stored with `source: "manual"` (a later scan keeps it), refreshes recalls and red flags, and clears the diagnosis, parts,
+estimate and order computed for the old vehicle.
 `200 { vehicle, recalls, redFlags, notices }`. Errors: `400`, `404 not_found`.
+
+### PUT /api/appraisals/:id/body-vin · DELETE
+
+The VIN from the door-jamb label. Body: `{ vin, source: "barcode" | "typed" }`. Spaces, dashes and the leading `I`
+some door barcodes carry are removed, then it must be 17 VIN characters. A later scan keeps it.
+`200 { bodyVin: { value, source, at }, check: { status: "match" | "mismatch" | "no_ecu_vin", bodyVin, ecuVin, message } }`.
+`message` is neutral: a mismatch says a replaced engine computer or a mis-read label can also cause it.
+GET `/api/appraisals/:id` returns the same `check` as `bodyVinCheck` (null until a door VIN is saved), and a signed
+report issued afterwards carries `bodyVin: { value, source, matchesEcu }`. `DELETE` → `204` removes it.
+Errors: `400 invalid_request`, `404 not_found`.
 
 ### POST /api/appraisals/:id/diagnose
 
@@ -161,10 +197,17 @@ Errors: `404 not_found`, `409 diagnosis_required`.
 
 ### PUT /api/appraisals/:id/selection
 
-Body: `{ selectedCauses: ["P0420:worn-cat", ...], orderOverrides?: { [needKey]: { qty?, offerIndex? } }, laborRate?, includeReserve? }`.
+Body: `{ selectedCauses: ["P0420:worn-cat", ...], orderOverrides?: { [needKey]: { qty?, offerIndex? } }, laborRate?, includeReserve? , manualLines? }`.
+`manualLines: [{ label: string (1–80), amount: number (> 0, configured currency) }]` (≤ 20) are repairs the scan can't
+see (tires, glass, paint). Each becomes an estimate line with `kind: "manual"` and `findingCode: "manual-N"`, counts in
+the totals and the suggested offer (no shop supplies on top), and shows on the customer report like the other cost
+lines. They also work for a car with no fault codes, and a new diagnosis keeps them. Send `[]` to remove them.
 `includeReserve` omitted → the $300 uncertainty reserve applies when `RF-CLEARED-RECENT` or
 `RF-MONITORS-INCOMPLETE` fired (the hero: expected 1,135). Status becomes `estimated`.
-`200 { selection, estimate: Estimate, order: Order }` (`estimate.tradeIn` only when `baseValueCents` was given).
+`200 { selection, estimate: Estimate, order: Order }` (`estimate.tradeIn` appears when `baseValueCents` was given, or when the vehicle is known: with no value entered the
+server estimates a base value from the decoded VIN and odometer, and sets `tradeIn.baseSource: "estimated"`, `baseRange`
+and `baseNotes`; the first `explanation` line says it is a rough estimate. An estimated base value is never put on
+a shared or signed report. A typed value always wins and leaves `baseSource` unset).
 Errors: `400 unknown_cause`, `404 not_found`, `409 diagnosis_required`.
 
 ### GET /api/appraisals/:id/order.csv
@@ -189,6 +232,20 @@ Errors: `404 not_found`, `409 scan_required`, `500 report_generation_failed`.
 `POST /api/recalls { make, model, year }` → `200 { recalls: Recall[], lookupUrl }`; error `503 lookup_unavailable`.
 PUT scan already does both, so the UI rarely needs them.
 
+### POST /api/odometer-photo
+
+Reads the odometer from a dashboard photo. Body: `{ image: base64 (no data: prefix, ≤ about 5 MB), mediaType:
+"image/jpeg" | "image/png" | "image/webp" }`. `200 { source: "ai" | "mock" | "unavailable", suggestion: { km, shown,
+unit: "km" | "mi", confidence, note } | null, notice, privacy }`.
+- It only suggests a number and saves nothing. Show `suggestion.shown` and `unit` and let the user confirm or correct
+  it, then send the confirmed km with `POST /api/appraisals` (or `PATCH`). Never fill the field silently.
+- `AI_MODE=mock` returns the hero demo reading (180,890 km) without sending the photo anywhere. `AI_MODE=live` calls
+  Claude vision with `AI_MODEL_EXTRACT`, which costs money.
+- An unreadable photo or an AI problem is still `200`, with `suggestion: null` and a `notice` to type the reading.
+- Show `privacy` before the photo is taken: in live mode the photo goes to the AI provider, so frame only the dashboard.
+
+Errors: `400 invalid_request`, `401 pin_required`.
+
 ## Public routes
 
 ### GET /api/report/:token
@@ -197,6 +254,9 @@ Customer report data for `/r/[token]` (server components can call `buildReportDa
 `@/lib/db/report` instead). `200 ReportData`: no customer name, VIN, base value or dealer text. Nullable:
 `scannedAt`, `vehicle`, `summary`, `headline` (customer line), `confidence` (`{ level, label }`, no dealer "why"),
 `costs`, `notice`; `offer` only when the link was shared with `showOffer`.
+`offer.repairChoice` (`{ low, high, deduction, note }`) puts the shop repair range next to the offer deduction, so the
+seller can choose between repairing first and taking the deduction. `note` is a neutral sentence that promises no
+particular value. Show it next to the offer.
 Errors: `404 not_found`, `410 expired`, `410 revoked`.
 
 ### GET /api/reports/:reportId · GET /api/report-key
@@ -225,6 +285,15 @@ Every check answers exactly one `status`. Map each to one UI state:
 `{ valid: boolean, status, reason: string|null, message, action: string|null }`. Errors: `400 invalid_request`
 (body isn't `{ payload: object, signature, kid }`), `500 report_verification_failed`.
 
+**`POST /api/reports/:reportId/compare { scan: ScanResult } | { demo: true }`** (handover re-scan, public, nothing
+stored) → `200 { status, reason, message, comparison }`. `comparison` is `null` unless the stored report verifies:
+`{ scannedBefore, scannedAfter, sameVin: boolean|null, vinBefore, vinAfter, newCodes, goneCodes, clearedSince:
+boolean|null, odometerChangeKm: number|null, odometerSource: "engine-computer"|"entered"|null, summary: string[] }`.
+`clearedSince` is true when a reset counter went down after the report. `summary` holds neutral sentences for the
+screen. `{ demo: true }` uses the hero car's handover demo scan (240 km later, codes cleared again, a new pending
+P0456) and only works for a demo report (else `400 invalid_request`). Logic: `compareWithReport()` in
+`src/lib/report/compare.ts`.
+
 **On the device:** `checkReportInBrowser({ payload, signature, kid }, await (await fetch("/api/report-key")).json())`
 gives the same `{ status, reason, message, action }` with WebCrypto (needs HTTPS), so the buyer's own browser
 does the check.
@@ -238,12 +307,17 @@ Demo scans always use the VIN and recall fixtures.
 
 - **`GET /api/demo/scenarios`** → `200 { demo, notice, scenarios: [{ id, title, description, hero, vehicleLabel, userOdometerKm, expected }] }`,
   `expected = { outcome: "scan"|"failed", redFlags: RedFlagId[], confidence: "low"|"medium"|"high"|null, errorCode: string|null }`.
+  Distances in `description` are written in the configured `UNITS`.
 - **`GET /api/demo/scenarios/:id/scan`** → `200 { demo, notice, scenarioId, scan: ScanResult | null, failure: { step, error: { code, message, action } } | null }`.
   `scan` is stamped as finishing now; PUT it to `/api/appraisals/:id/scan` unchanged. For `failed-scan`, `scan`
   is null and `failure` is what the browser would report. Error: `404 scenario_not_found`.
 - **`POST /api/demo/appraisals { scenarioId, customerFirstName?, baseValueCents? }`** → `201 { demo, notice, id, status }`.
   Creates the appraisal and saves the scan in one call (`status: "scanned"`); for `failed-scan` the appraisal is
   `scan_failed` with the scenario's `scanError`. Errors: `400 invalid_request`, `404 scenario_not_found`.
+- **`POST /api/demo/reset { scenarioId? }`** (default `DEMO_DEFAULT_SCENARIO`; needs the PIN) →
+  `200 { demo, notice, removed, id, status }`. Deletes every demo appraisal (`scenarioId` set) with its share links
+  and signed reports, keeps real cars, then creates one fresh demo appraisal. An unknown scenario is `404
+  scenario_not_found` and deletes nothing. The screen must ask for confirmation first.
 - **`POST /api/demo/report-examples { scenarioId? }`** (default `DEMO_DEFAULT_SCENARIO`) →
   `200 { demo, notice, scenarioId, valid: { payload, signature, kid }, tampered: { payload, signature, kid }, change: { field: "odometer.userKm", from, to } }`.
   Both are signed with the server's current key; `tampered` has the odometer rolled back 40,000 km, so it fails.

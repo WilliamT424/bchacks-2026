@@ -9,8 +9,11 @@ public key (`GET /api/report-key`), and checks the signature itself. An edited c
 - **Payload** (`src/lib/report/payload.ts`): report id, scan time, app version, the VIN read from the car's
   own computer (Mode 09; a typed VIN is kept in a separate, clearly labelled field), the user-entered
   odometer plus the odometer PID if the car reports one, codes by kind, MIL status, readiness monitors,
-  reset evidence (distance, warm-ups and time since codes were cleared), red flags with their evidence, and
+  reset evidence (distance, warm-ups and time since codes were cleared), red flags with their evidence,
+  `vehicle.typedByHand` when the appraiser entered the year, make and model, and
   whether the scan came from the demo car. Never the customer's name. Offer math only if the dealer asks.
+  Optional `bodyVin` (`{ value, source, matchesEcu }`): the door-jamb VIN and whether it matches the VIN from
+  the car's computer. It is only there when one was entered, so reports signed before it existed still verify.
 - **Canonical JSON** (`src/lib/report/canonical.ts`): keys sorted at every level, no whitespace. The
   browser and the server produce the same bytes.
 - **Signature**: ECDSA P-256 with SHA-256, raw `r||s` (IEEE P1363) encoding, base64url. That is exactly
@@ -23,6 +26,9 @@ public key (`GET /api/report-key`), and checks the signature itself. An edited c
   `unable_to_verify` (we can't run the check, which is neither proof of an edit nor a pass).
   `GET /api/reports/:reportId/verify` answers for a stored report (the QR page), `POST /api/reports/verify`
   for an uploaded copy, and `checkReportInBrowser()` in `verifyBrowser.ts` gives the same answer on the device.
+- **Handover re-scan** (`src/lib/report/compare.ts`): `POST /api/reports/:reportId/compare` checks a new scan
+  against a verified stored report: same VIN, new and gone codes, a reset since the report, and the odometer change.
+  It proves what changed since the report, not why.
 - **Key**: `REPORT_SIGNING_KEY` (PKCS8 PEM). If it is unset, the server generates a key once into
   `./data/report-signing-key.pem` (gitignored); tests use a throwaway key. `kid` is the first 16 hex
   characters of SHA-256 over the public key (SPKI DER).
@@ -36,7 +42,9 @@ public key (`GET /api/report-key`), and checks the signature itself. An edited c
 - It does **not** prove which car was scanned beyond the VIN the car's computer reported. Anyone with
   the key file can sign anything, so keep `REPORT_SIGNING_KEY` secret and stable. Rotating it makes old
   reports show as signed by an unknown key.
-- Red flags are computed on the server from the decoded scan, never taken from the client. They are not
-  yet re-derived from raw ELM327 responses: the server-side parsers (bot-owned `src/lib/obd`) don't exist
-  yet, and `rawLog` is optional dev data. Re-deriving from raw responses is the next hardening step.
+- Red flags are computed on the server from the decoded scan, never taken from the client. When the scan
+  carries `rawLog` (the adapter transcript), the server re-decodes the VIN, warning light, codes, reset
+  counters and odometer from it with the `src/lib/obd` parsers and compares (`src/lib/report/rawLogCheck.ts`).
+  The signed payload then has an optional `rawLog: { sha256, lines, check: "consistent" | "mismatch" }`. That
+  makes faking harder, not impossible: a modified app could fake the log as well as the values.
 - Demo-car scans are signed too, but carry `demo: true` so the verify page can say so.

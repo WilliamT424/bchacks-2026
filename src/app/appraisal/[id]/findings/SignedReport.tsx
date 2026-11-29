@@ -66,7 +66,7 @@ export function SignedReport({ appraisalId }: { appraisalId: string }) {
           <p className="break-all text-center font-mono-code text-xs">{report.url}</p>
           {/localhost|127\.0\.0\.1/.test(report.url) && (
             <p className="text-center text-sm text-[var(--warn)]">
-              Another phone can&apos;t open a localhost link. Open the app by this computer&apos;s network address, then create the report again.
+              This link only opens on this phone. For another phone to scan it, the app has to be opened at a public HTTPS address.
             </p>
           )}
           <div className="flex flex-wrap justify-center gap-3">
@@ -76,10 +76,16 @@ export function SignedReport({ appraisalId }: { appraisalId: string }) {
             <button type="button" onClick={() => copy(report.url)} className={secondaryButton}>
               {copied ? "COPIED" : "COPY LINK"}
             </button>
+            <Link href={`/verify/${report.reportId}?print=1`} className={secondaryButton}>
+              SAVE AS PDF
+            </Link>
             <button type="button" onClick={() => download(report)} className={secondaryButton}>
-              DOWNLOAD FILE
+              DATA FILE (.JSON)
             </button>
           </div>
+          <p className="text-center text-sm text-[var(--text-muted)]">
+            The PDF is for reading. The data file is for the &quot;Check a copy&quot; page.
+          </p>
         </div>
       )}
     </Panel>

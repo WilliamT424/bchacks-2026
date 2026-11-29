@@ -4,10 +4,12 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
 import { ReportFacts } from "@/components/ReportFacts";
-import { ErrorState, Loading } from "@/components/ui";
+import { SaveAsPdf } from "@/components/SaveAsPdf";
+import { ErrorState, Loading, PageShell, Panel } from "@/components/ui";
 import { VerifyBanner, type Verdict } from "@/components/VerifyBanner";
 import { SignedReportPayloadSchema, type SignedReportPayload } from "@/lib/report/payload";
 import { checkReportInBrowser, type PublicJwk } from "@/lib/report/verifyBrowser";
+import { sellerQuestions } from "@/lib/rules/sellerQuestions";
 
 type ServerCheck = Verdict & { report?: { payload: unknown; signature: string; kid: string } };
 
@@ -85,12 +87,19 @@ export default function VerifyPage() {
               )}
             </>
           )}
-        </section>
-
-        <footer className="mt-5 text-center font-mono-code text-[11px] leading-5 text-white/60">
-          REPORT ID · {reportId}
-        </footer>
-      </div>
-    </main>
+          {result.report && result.verdict.status === "verified" && <SaveAsPdf reportId={reportId} />}
+          {result.report && result.verdict.status === "verified" && (
+            <Panel title="What to ask the seller">
+              <ul className="list-disc space-y-2 pl-5 text-sm">
+                {sellerQuestions(result.report).map((q) => (
+                  <li key={q}>{q}</li>
+                ))}
+              </ul>
+            </Panel>
+          )}
+          {result.report && <ReportFacts report={result.report} />}
+        </>
+      )}
+    </PageShell>
   );
 }
