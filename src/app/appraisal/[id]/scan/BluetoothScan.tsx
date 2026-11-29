@@ -124,16 +124,15 @@ export function BluetoothScan({ extraServices }: { extraServices: Array<number |
 
   const demoCars = (
     <Link href={`/appraisal/${id}/connect`} className={secondaryButton}>
-      USE A DEMO CAR
+      Use a demo car
     </Link>
   );
   const busy = phase === "connecting" || phase === "scanning";
 
   return (
     <PageShell
-      eyebrow="BLUETOOTH SCAN"
-      title={phase === "done" ? "SCAN COMPLETE" : busy ? "SCANNING" : "CONNECT ADAPTER"}
-      back={{ href: `/appraisal/${id}/connect`, label: busy ? "CANCEL" : "BACK" }}
+      title={phase === "done" ? "Scan complete" : busy ? "Scanning…" : "Connect adapter"}
+      back={{ href: `/appraisal/${id}/connect`, label: busy ? "Cancel" : "Back" }}
     >
       {blocked ? (
         <ErrorState error={new ApiFailure(ERROR_CATALOG[blocked].message, blocked, ERROR_CATALOG[blocked].action)}>
@@ -148,14 +147,14 @@ export function BluetoothScan({ extraServices }: { extraServices: Array<number |
           )}
           {phase === "ready" && !error && (
             <Panel>
-              <p className="text-sm leading-6 text-[var(--text-muted)]">
+              <p className="text-[15px] leading-6 text-muted">
                 Plug in the adapter and turn the ignition on (engine running is best). This only reads from the car.
               </p>
               {odometerKm === null ? (
-                <Loading label="LOADING..." />
+                <Loading label="Loading…" />
               ) : (
                 <button type="button" onClick={() => connectAndScan()} className={`${primaryButton} mt-4 w-full`}>
-                  CHOOSE ADAPTER
+                  Choose adapter
                 </button>
               )}
             </Panel>
@@ -167,10 +166,10 @@ export function BluetoothScan({ extraServices }: { extraServices: Array<number |
               </p>
               <div className="mt-4 flex flex-wrap gap-3">
                 <button type="button" onClick={() => connectAndScan(resume())} className={primaryButton}>
-                  RECONNECT AND FINISH
+                  Reconnect and finish
                 </button>
                 <Link href={`/appraisal/${id}/findings`} className={secondaryButton}>
-                  SEE PARTIAL RESULTS
+                  See partial results
                 </Link>
               </div>
             </Panel>

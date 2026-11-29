@@ -1,10 +1,11 @@
 "use client";
 
+import { Check, Copy, FileText, FileJson, PenLine } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
 import { QrCode } from "@/components/QrCode";
-import { ErrorState, Panel, primaryButton, secondaryButton } from "@/components/ui";
+import { ErrorState, Notice, Panel, primaryButton, secondaryButton, Spinner } from "@/components/ui";
 
 type Issued = { reportId: string; url: string; payload: unknown; signature: string; kid: string };
 
@@ -47,44 +48,54 @@ export function SignedReport({ appraisalId }: { appraisalId: string }) {
   }
 
   return (
-    <Panel title="Signed scan report" className="border-[var(--peach)]">
-      <p className="text-sm leading-6 text-[var(--text-muted)]">
-        Give the buyer or seller a QR code. It opens a page that shows whether this report changed since it was signed.
-      </p>
+    <Panel
+      id="signed-report"
+      title="Signed scan report"
+      note="Give the buyer or seller the QR code. It opens a page that shows whether this report changed since it was signed."
+    >
       {error && (
-        <div className="mt-3">
+        <div className="mb-4">
           <ErrorState error={error} onRetry={create} />
         </div>
       )}
       {!report ? (
-        <button type="button" onClick={create} disabled={busy} className={`${primaryButton} mt-4 w-full`}>
-          {busy ? "SIGNING..." : "CREATE SIGNED REPORT"}
+        <button type="button" onClick={create} disabled={busy} className={`${primaryButton} w-full`}>
+          {busy ? <Spinner /> : <PenLine size={20} aria-hidden />}
+          {busy ? "Signing…" : "Create signed report"}
         </button>
       ) : (
-        <div className="mt-4 flex flex-col items-center gap-4">
-          <QrCode text={report.url} label="QR code that opens the verification page for this report" />
-          <p className="break-all text-center font-mono-code text-xs">{report.url}</p>
+        <div className="flex flex-col items-center gap-4">
+          <div className="rounded-md bg-white p-3 shadow-card">
+            <QrCode text={report.url} label="QR code that opens the verification page for this report" />
+          </div>
+          <p translate="no" className="max-w-full break-all text-center font-mono-code text-[13px] text-muted">
+            {report.url}
+          </p>
           {/localhost|127\.0\.0\.1/.test(report.url) && (
-            <p className="text-center text-sm text-[var(--warn)]">
+            <Notice tone="warn">
               This link only opens on this phone. For another phone to scan it, the app has to be opened at a public HTTPS address.
-            </p>
+            </Notice>
           )}
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="grid w-full gap-3 sm:grid-cols-2">
             <Link href={`/verify/${report.reportId}`} className={primaryButton}>
-              OPEN VERIFY PAGE
+              Open verify page
             </Link>
             <button type="button" onClick={() => copy(report.url)} className={secondaryButton}>
-              {copied ? "COPIED" : "COPY LINK"}
+              {copied ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}
+              {copied ? "Copied" : "Copy link"}
             </button>
             <Link href={`/verify/${report.reportId}?print=1`} className={secondaryButton}>
-              SAVE AS PDF
+              <FileText size={18} aria-hidden />
+              Save as PDF
             </Link>
             <button type="button" onClick={() => download(report)} className={secondaryButton}>
-              DATA FILE (.JSON)
+              <FileJson size={18} aria-hidden />
+              Data file (.json)
             </button>
           </div>
-          <p className="text-center text-sm text-[var(--text-muted)]">
-            The PDF is for reading. The data file is for the &quot;Check a copy&quot; page.
+          <p className="text-center text-[13px] text-muted">The PDF is for reading. The data file is for the &ldquo;Check a copy&rdquo; page.</p>
+          <p className="sr-only" aria-live="polite">
+            {copied ? "Link copied" : ""}
           </p>
         </div>
       )}

@@ -11,12 +11,18 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#12143A",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-[var(--bg)] text-[var(--text)] print:bg-white">{children}</body>
+      <body className="min-h-screen bg-bg text-fg print:bg-white">
+        <a href="#main" className="skip-link print:hidden">
+          Skip to content
+        </a>
+        {children}
+      </body>
     </html>
   );
 }

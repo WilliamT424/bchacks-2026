@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
 import { ReportFacts } from "@/components/ReportFacts";
 import { SaveAsPdf } from "@/components/SaveAsPdf";
-import { ErrorState, Loading, PageShell, Panel } from "@/components/ui";
+import { ErrorState, Loading, Notice, PageShell, Panel } from "@/components/ui";
 import { VerifyBanner, type Verdict } from "@/components/VerifyBanner";
 import { SignedReportPayloadSchema, type SignedReportPayload } from "@/lib/report/payload";
 import { checkReportInBrowser, type PublicJwk } from "@/lib/report/verifyBrowser";
@@ -50,25 +50,25 @@ export default function VerifyPage() {
   useEffect(load, [load]);
 
   return (
-    <PageShell eyebrow="TRADE-IN TRUTH" title="Report check" light>
+    <PageShell title="Report check" subtitle="Trade-in Truth signed scan report" light>
       {error && <ErrorState error={error} onRetry={load} />}
-      {!result && !error && <Loading label="CHECKING THE SIGNATURE..." />}
+      {!result && !error && <Loading label="Checking the signature…" />}
       {result && (
         <>
           <VerifyBanner verdict={result.verdict} scannedAt={result.report?.scannedAt} />
           {result.report && (
-            <p className="text-sm text-[var(--text-muted)]">
+            <p className="px-1 text-[15px] leading-6 text-muted">
               {result.checkedOnDevice ? "Checked by your device and by the server." : "Checked by the server."} A pass means the report
               has not changed since it was signed. It is not a mechanical inspection.
             </p>
           )}
           {result.report && result.verdict.status !== "verified" && (
-            <p className="font-semibold">Do not rely on the details below: they did not pass the check.</p>
+            <Notice tone="bad">Do not rely on the details below: they did not pass the check.</Notice>
           )}
           {result.report && result.verdict.status === "verified" && <SaveAsPdf reportId={reportId} />}
           {result.report && result.verdict.status === "verified" && (
             <Panel title="What to ask the seller">
-              <ul className="list-disc space-y-2 pl-5 text-sm">
+              <ul className="list-disc space-y-2 pl-5 text-[15px] leading-6 marker:text-faint">
                 {sellerQuestions(result.report).map((q) => (
                   <li key={q}>{q}</li>
                 ))}
