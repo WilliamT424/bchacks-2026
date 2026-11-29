@@ -23,6 +23,11 @@ export function isValidVinFormat(vin: string): boolean {
 
 /** The North American check digit (position 9) the other 16 characters imply. Assumes a valid format. */
 export function computeCheckDigit(vin: string): string {
+  if (!isValidVinFormat(vin)) {
+    throw new RangeError(
+      `computeCheckDigit: expected 17 chars from the VIN alphabet (no I, O, Q); got "${vin}"`,
+    );
+  }
   let sum = 0;
   for (let i = 0; i < 17; i++) {
     const ch = vin[i];

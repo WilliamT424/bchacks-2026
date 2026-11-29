@@ -63,7 +63,9 @@ export function buildOrder(input: OrderInput): Order {
     const override = input.overrides?.[need.needKey];
     const qty = override?.qty ?? result?.qty ?? need.qty;
     if (qty <= 0) continue;
-    const offers = result ? [result.recommended, ...result.alternatives] : [];
+    const offers = result
+      ? [result.recommended, ...result.alternatives].filter((o): o is NonNullable<typeof o> => o != null)
+      : [];
     const offer = offers[override?.offerIndex ?? 0] ?? offers[0] ?? null;
     const price = offer?.price && offer.price.currency === input.currency ? offer.price.amount : null;
     draft.push({
