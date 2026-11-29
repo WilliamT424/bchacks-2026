@@ -8,6 +8,7 @@ import { api, ApiFailure, asFailure } from "@/components/api";
 import { speedText, tempText } from "@/components/format";
 import { ShareReport } from "@/components/ShareReport";
 import { CodeChip, ErrorState, Loading, PageShell, Panel, primaryButton, secondaryButton, SeverityBadge, severityColor, Stat } from "@/components/ui";
+import { UnsavedScanOffer } from "@/components/UnsavedScanOffer";
 import type { Appraisal } from "@/lib/db/appraisals";
 import type { TradeInConfidence } from "@/lib/rules/confidence";
 import { distanceText, odometerText, voltsText } from "@/lib/rules/format";
@@ -83,6 +84,8 @@ export default function FindingsPage() {
 
   const { scan, vehicle, redFlags, confidence, recalls, units, scanError } = data;
 
+  const unsaved = <UnsavedScanOffer appraisalId={id} onUploaded={load} />;
+
   if (!scan) {
     return (
       <PageShell eyebrow="FINDINGS" title="NO SCAN YET" back={home}>
@@ -91,6 +94,7 @@ export default function FindingsPage() {
             The last scan failed: {scanError.message} {scanError.action}
           </p>
         )}
+        {unsaved}
         {scanLink}
       </PageShell>
     );
@@ -115,6 +119,7 @@ export default function FindingsPage() {
       title={vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : "Vehicle not identified"}
       back={home}
     >
+      {unsaved}
       <div>
         <p className="font-mono-code text-sm text-[var(--text-muted)]">
           {odometerText(data.userOdometerKm, units)}

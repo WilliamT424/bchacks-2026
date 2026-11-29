@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
 import { ErrorState, Loading, PageShell, Panel, primaryButton } from "@/components/ui";
+import { UnsavedScanOffer } from "@/components/UnsavedScanOffer";
 
 type Scenario = { id: string; title: string; description: string; hero: boolean; vehicleLabel: string };
 
 export default function ConnectPage() {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
   const [demo, setDemo] = useState<{ notice: string; scenarios: Scenario[] } | null>(null);
   const [error, setError] = useState<ApiFailure | null>(null);
 
@@ -24,6 +26,7 @@ export default function ConnectPage() {
 
   return (
     <PageShell eyebrow="VEHICLE CONNECTION" title="CONNECT VEHICLE" back={{ href: "/", label: "HOME" }}>
+      <UnsavedScanOffer appraisalId={id} onUploaded={() => router.push(`/appraisal/${id}/findings`)} />
       <Panel title="Bluetooth adapter">
         <p className="text-sm leading-6 text-[var(--text-muted)]">
           The OBD port is under the dashboard, left of the steering column. Turn the ignition on; engine running is best.
