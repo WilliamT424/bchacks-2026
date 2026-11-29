@@ -44,3 +44,6 @@ Do not modify any existing file. Do not add new dependencies.
 
 ## Claimed
 By `desktop` at 2026-11-29 00:54.
+
+## Result
+Merged from `task/1129-004505_local-orchestrator_unit-tests-for-demo-scenario-helpers-listdemoscena_005417` by `desktop`.
