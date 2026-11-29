@@ -13,7 +13,7 @@ import type { Appraisal } from "@/lib/db/appraisals";
 import { defaultSelectedCauses } from "@/lib/estimate/estimate";
 import type { OrderLine } from "@/lib/order/order";
 import type { Selection } from "@/lib/order/selection";
-import { FITMENT, fitmentBanner, hasDemoData, KIND, orderToText, partName, removedParts, restored, withQty } from "./orderView";
+import { brandText, FITMENT, fitmentBanner, hasDemoData, KIND, orderToText, partName, removedParts, restored, withQty } from "./orderView";
 import { PrintSheet } from "./PrintSheet";
 
 // An inset hairline above an element, like the separators between iOS list rows.
@@ -50,7 +50,7 @@ function Line({ line, disabled, onQty }: { line: OrderLine; disabled: boolean; o
             {" · "}
           </>
         )}
-        {[line.brand, line.kind && KIND[line.kind], line.findingCode].filter(Boolean).join(" · ")}
+        {[brandText(line.brand, line.kind), line.kind && KIND[line.kind], line.findingCode].filter(Boolean).join(" · ")}
       </p>
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
         <Pill tone={FITMENT_TONE[fitment]}>{FITMENT[fitment]}</Pill>

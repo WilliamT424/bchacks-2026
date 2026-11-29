@@ -3,6 +3,7 @@
 import { ChevronRight, ExternalLink } from "lucide-react";
 import { formatPrice } from "@/components/format";
 import { Pill, type Tone } from "@/components/ui";
+import { brandText } from "../order/orderView";
 import type { PartOffer, PartsResult } from "@/lib/parts/types";
 
 const FITMENT: Record<PartOffer["fitment"], { label: string; tone: Tone }> = {
@@ -27,7 +28,7 @@ function Offer({ offer, recommended }: { offer: PartOffer; recommended: boolean 
         </span>
       </div>
       <p className="mt-1 break-words text-[13px] leading-[18px] text-muted">
-        {[KIND[offer.kind], offer.brand, offer.supplier].filter(Boolean).join(" · ")}
+        {[KIND[offer.kind], brandText(offer.brand, offer.kind), offer.supplier].filter(Boolean).join(" · ")}
         {offer.partNumber && (
           <>
             {" · "}Part #{" "}
