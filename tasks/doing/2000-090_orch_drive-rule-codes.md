@@ -106,3 +106,6 @@ describe("checkCodesDuringDrive", () => {
 ## Done when
 - `npm run check` passes, including the fixed test above (already written for you; don't edit it).
 - The only new file you write is `src/lib/drive/rules/codes.ts`.
+
+## Claimed
+By `laptop-a` at 2026-11-28 18:47.
