@@ -24,6 +24,7 @@ export async function saveScan(appraisal: Appraisal, scan: ScanResult, opts: Enr
     selection: null,
     estimate: null,
     order: null,
+    scanError: null,
   });
   const verdict = scanVerdict(scan, redFlags)!;
   return { redFlags, confidence: verdict.confidence, headline: verdict.headline, vehicle, recalls, notices };

@@ -49,5 +49,6 @@ export async function demoAppraisal(scenario: DemoScenario, now: Date): Promise<
     selection: null,
     estimate: null,
     order: null,
+    scanError: null,
   };
 }

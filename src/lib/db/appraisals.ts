@@ -24,6 +24,17 @@ export const NewAppraisalSchema = z.object({
 });
 export type NewAppraisal = z.infer<typeof NewAppraisalSchema>;
 
+// What the phone reports when a scan fails (PUT /api/appraisals/:id/scan-status). `code` is normally an
+// error catalog code (src/lib/errors/catalog.ts); `at` is set by the server.
+export const ScanErrorSchema = z.object({
+  code: z.string().trim().min(1).max(64),
+  message: z.string().trim().min(1).max(500),
+  step: z.string().trim().min(1).max(32).optional(),
+  action: z.string().trim().min(1).max(300).optional(),
+  at: z.string(),
+});
+export type ScanError = z.infer<typeof ScanErrorSchema>;
+
 const RecallListSchema = z.array(RecallSchema);
 
 export type Appraisal = {
@@ -45,6 +56,8 @@ export type Appraisal = {
   selection: Selection | null;
   estimate: Estimate | null;
   order: Order | null;
+  // Set with status scan_failed; null otherwise.
+  scanError: ScanError | null;
 };
 
 export type AppraisalSummary = {
@@ -62,7 +75,10 @@ export type AppraisalSummary = {
 };
 
 export type AppraisalPatch = Partial<
-  Pick<Appraisal, "status" | "scenarioId" | "vehicle" | "scan" | "redFlags" | "recalls" | "diagnosis" | "parts" | "selection" | "estimate" | "order">
+  Pick<
+    Appraisal,
+    "status" | "scenarioId" | "vehicle" | "scan" | "redFlags" | "recalls" | "diagnosis" | "parts" | "selection" | "estimate" | "order" | "scanError"
+  >
 >;
 
 type Row = typeof appraisals.$inferSelect;
@@ -88,6 +104,7 @@ function rowToAppraisal(row: Row): Appraisal {
     selection: decodeJsonLenient(SelectionSchema, row.selectedCausesJson, label("selected_causes_json")),
     estimate: decodeJsonLenient(EstimateSchema, row.estimateJson, label("estimate_json")),
     order: decodeJsonLenient(OrderSchema, row.orderJson, label("order_json")),
+    scanError: decodeJsonLenient(ScanErrorSchema, row.scanErrorJson, label("scan_error_json")),
   };
 }
 
@@ -116,6 +133,7 @@ export function createAppraisal(input: NewAppraisal, defaultRegion: string, db: 
     selectedCausesJson: null,
     orderJson: null,
     scenarioId: null,
+    scanErrorJson: null,
   };
   db.insert(appraisals).values(row).run();
   return rowToAppraisal(row);
@@ -163,6 +181,7 @@ export function updateAppraisal(id: string, patch: AppraisalPatch, db: Db = getD
   if (patch.selection !== undefined) set.selectedCausesJson = encodeOrNull(SelectionSchema, patch.selection);
   if (patch.estimate !== undefined) set.estimateJson = encodeOrNull(EstimateSchema, patch.estimate);
   if (patch.order !== undefined) set.orderJson = encodeOrNull(OrderSchema, patch.order);
+  if (patch.scanError !== undefined) set.scanErrorJson = encodeOrNull(ScanErrorSchema, patch.scanError);
   const result = db.update(appraisals).set(set).where(eq(appraisals.id, id)).run();
   return result.changes > 0 ? getAppraisal(id, db) : null;
 }
