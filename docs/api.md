@@ -228,16 +228,19 @@ Errors: `400 unknown_cause`, `404 not_found`, `409 diagnosis_required`.
 The parts order as a CSV download (UTF-8 BOM, CRLF, `Content-Disposition: attachment`). A plain `<a href>`
 works behind the PIN because the gate accepts the `app_pin` cookie. Errors: `404 not_found`, `409 diagnosis_required`.
 
-### POST /api/appraisals/:id/share · DELETE /api/share/:token
+### GET · POST /api/appraisals/:id/share · DELETE /api/share/:token
 
 `POST` body `{ showOffer?: boolean }` (default false) → `201 { url, token, expiresAt }`; `url` is the customer
 report page `/r/<token>`. Status becomes `shared`. `DELETE /api/share/:token` → `204` (revoke); `404 not_found`.
+`GET` → `200 { share: { url, token, expiresAt, showOffer } | null }`: the newest link that is not revoked or expired.
 
-### POST /api/appraisals/:id/report
+### GET · POST /api/appraisals/:id/report
 
 Issues a signed scan report. Body (optional): `{ showOffer?: boolean }`.
 `201 { reportId, url, payload: SignedReportPayload, signature, kid }`; `url` is the QR target `/verify/<reportId>`.
 Errors: `404 not_found`, `409 scan_required`, `500 report_generation_failed`.
+`GET` → `200 { report: { reportId, url, payload, signature, kid } | null }`: the newest report, only while its scan,
+odometer and vehicle still match the appraisal.
 
 ### POST /api/vin · POST /api/recalls
 
