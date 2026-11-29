@@ -30,4 +30,27 @@ describe("parseServiceUuids", () => {
       0xffe0,
     ]);
   });
+
+  it("accepts 8-digit zero-padded 16-bit UUIDs with or without 0x", () => {
+    expect(parseServiceUuids("1800")).toEqual([0x1800]);
+    expect(parseServiceUuids("0x1800")).toEqual([0x1800]);
+    expect(parseServiceUuids("00001800")).toEqual([0x1800]);
+    expect(parseServiceUuids("0x00001800")).toEqual([0x1800]);
+    expect(parseServiceUuids("00001800,00001801")).toEqual([0x1800, 0x1801]);
+    expect(parseServiceUuids("00000000")).toEqual([0]);
+  });
+
+  it("dedupes 4-digit and 8-digit forms of the same id", () => {
+    expect(parseServiceUuids("1800,00001800")).toEqual([0x1800]);
+  });
+
+  it("ignores 8-digit hex that is not a zero-padded 16-bit id", () => {
+    expect(parseServiceUuids("12345678")).toEqual([]);
+  });
+
+  it("still parses 128-bit UUIDs that begin with zero-padded octets", () => {
+    expect(parseServiceUuids("00001800-0000-1000-8000-00805f9b34fb")).toEqual([
+      "00001800-0000-1000-8000-00805f9b34fb",
+    ]);
+  });
 });
