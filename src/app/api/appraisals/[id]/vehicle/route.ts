@@ -18,6 +18,7 @@ export const PUT = handler<{ id: string }>(async (req, { id }) => {
   const { notices } = found;
   const redFlags = appraisal.scan ? evaluateRedFlags(appraisal.scan, vehicle, found.recalls) : appraisal.redFlags;
   const recalls = checkedRecalls(vehicle, found.recalls, notices);
-  updateAppraisal(id, { vehicle, recalls, redFlags });
+  // Likely causes, parts and prices depend on the vehicle, so anything computed for the old one is stale.
+  updateAppraisal(id, { vehicle, recalls, redFlags, diagnosis: null, parts: null, selection: null, estimate: null, order: null });
   return json({ vehicle, recalls, redFlags: redFlags ?? [], notices });
 });

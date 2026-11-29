@@ -9,7 +9,8 @@ public key (`GET /api/report-key`), and checks the signature itself. An edited c
 - **Payload** (`src/lib/report/payload.ts`): report id, scan time, app version, the VIN read from the car's
   own computer (Mode 09; a typed VIN is kept in a separate, clearly labelled field), the user-entered
   odometer plus the odometer PID if the car reports one, codes by kind, MIL status, readiness monitors,
-  reset evidence (distance, warm-ups and time since codes were cleared), red flags with their evidence, and
+  reset evidence (distance, warm-ups and time since codes were cleared), red flags with their evidence,
+  `vehicle.typedByHand` when the appraiser entered the year, make and model, and
   whether the scan came from the demo car. Never the customer's name. Offer math only if the dealer asks.
 - **Canonical JSON** (`src/lib/report/canonical.ts`): keys sorted at every level, no whitespace. The
   browser and the server produce the same bytes.
