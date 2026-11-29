@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
+import { AskAboutCar } from "@/components/AskAboutCar";
 import { CodeChip, ErrorState, ghostButton, LikelihoodMeter, Loading, Notice, PageShell, Panel, Pill, primaryButton, type Tone } from "@/components/ui";
 import type { Finding } from "@/lib/ai/schemas";
 import type { Appraisal } from "@/lib/db/appraisals";
@@ -221,6 +222,8 @@ export default function DiagnosisPage() {
       <Panel title="Summary">
         <p className="text-[17px] leading-[24px]">{diagnosis.summaryForDealer}</p>
       </Panel>
+
+      <AskAboutCar appraisalId={id} />
 
       {step && <Loading label={step} />}
       {error && <ErrorState error={error} onRetry={load} />}

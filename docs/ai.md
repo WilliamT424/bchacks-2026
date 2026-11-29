@@ -94,6 +94,10 @@ roughly 4.7k tokens). The clean Civic gets almost only the core (about 7k charac
 A chat about **one scanned appraisal**, for the dealer or the customer at the dealer's side (dealer routes, PIN
 gate; there is no public chat). Contract: [api.md](api.md#get--post--delete-apiappraisalsidchat).
 
+- **The screen** is `/appraisal/:id/chat` (`src/app/appraisal/[id]/chat`), opened from the "Ask about this car" card
+  on the findings and repairs screens (`AskAboutCar.tsx`). A starter question tapped on the card is asked on
+  arrival. The answer streams in (`chatStream.ts`), its light Markdown is rendered as React elements, never as
+  HTML (`chatText.ts`), and the notice for a demo or fallback answer is shown under it. It always asks as the dealer.
 - **What Claude gets** (`chatSystem()`): the skill core with the chat task (cached for every car), the reference
   sections for this car, then **"This car"**: one JSON block with the vehicle (explicit fields, `vehicleForAi()`),
   odometer, codes with kinds and KB descriptions, monitors, since-cleared counters, freeze frame, live data, red

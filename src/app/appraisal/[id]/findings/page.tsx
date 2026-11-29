@@ -16,6 +16,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
+import { AskAboutCar } from "@/components/AskAboutCar";
 import { CodeStatusKey } from "@/components/CodeStatusKey";
 import { speedText, tempText } from "@/components/format";
 import { EmissionsReadiness } from "@/components/EmissionsReadiness";
@@ -358,6 +359,8 @@ export default function FindingsPage() {
           </ul>
         </section>
       )}
+
+      <AskAboutCar appraisalId={id} />
 
       <Panel title="Fault codes" aside={scan.dtcs.length || undefined} note="The check-engine light is as it was during this scan." flush>
         <Rows>
