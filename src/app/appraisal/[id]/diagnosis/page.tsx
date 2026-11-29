@@ -126,7 +126,7 @@ export default function DiagnosisPage() {
 
   if (!result) {
     return (
-      <PageShell eyebrow="DIAGNOSIS" title="LIKELY REPAIRS" back={back}>
+      <PageShell steps={{ appraisalId: id, current: "repairs" }} eyebrow="DIAGNOSIS" title="LIKELY REPAIRS" back={back}>
         {error ? (
           <ErrorState error={error} onRetry={load} />
         ) : step ? (
@@ -148,7 +148,7 @@ export default function DiagnosisPage() {
   const needs = listNeeds(diagnosis);
 
   return (
-    <PageShell eyebrow="DIAGNOSIS" title="LIKELY REPAIRS" back={back}>
+    <PageShell steps={{ appraisalId: id, current: "repairs" }} eyebrow="DIAGNOSIS" title="LIKELY REPAIRS" back={back}>
       <div className="space-y-3">
         {result.notice && (
           <p className="flex gap-2 border border-[var(--warn)] p-3 text-sm">

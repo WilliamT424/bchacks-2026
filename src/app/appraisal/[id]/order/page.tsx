@@ -113,7 +113,7 @@ export default function OrderPage() {
 
   if (!data || !order || !diagnosis) {
     return (
-      <PageShell eyebrow="PARTS ORDER" title="ORDER PARTS" back={back}>
+      <PageShell steps={{ appraisalId: id, current: "order" }} eyebrow="PARTS ORDER" title="ORDER PARTS" back={back}>
         {error ? (
           <ErrorState error={error} onRetry={load} />
         ) : !data ? (
@@ -164,7 +164,7 @@ export default function OrderPage() {
   return (
     <>
       <div className="print:hidden">
-        <PageShell eyebrow="PARTS ORDER" title="ORDER PARTS" back={back}>
+        <PageShell steps={{ appraisalId: id, current: "order" }} eyebrow="PARTS ORDER" title="ORDER PARTS" back={back}>
           <p className="flex gap-2 border border-[var(--warn)] p-3 text-sm">
             <Info size={18} aria-hidden className="shrink-0 text-[var(--warn)]" />
             <span className="min-w-0 break-words">{fitmentBanner(vin)}</span>

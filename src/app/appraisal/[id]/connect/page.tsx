@@ -23,7 +23,7 @@ export default function ConnectPage() {
   useEffect(load, [load]);
 
   return (
-    <PageShell eyebrow="VEHICLE CONNECTION" title="CONNECT VEHICLE" back={{ href: "/", label: "HOME" }}>
+    <PageShell steps={{ appraisalId: id, current: "scan" }} eyebrow="VEHICLE CONNECTION" title="CONNECT VEHICLE" back={{ href: "/", label: "HOME" }}>
       <Panel title="Bluetooth adapter">
         <p className="text-sm leading-6 text-[var(--text-muted)]">
           The OBD port is under the dashboard, left of the steering column. Turn the ignition on; engine running is best.

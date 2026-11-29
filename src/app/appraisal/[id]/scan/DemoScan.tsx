@@ -89,7 +89,7 @@ export function DemoScan({ scenarioId }: { scenarioId: string }) {
   const states: StepState[] = STEPS.map((_, i) => (i < done ? "done" : i === done ? (error ? "failed" : "running") : "waiting"));
 
   return (
-    <PageShell eyebrow="DEMO SCAN" title={done === STEPS.length ? "SCAN COMPLETE" : "SCANNING"} back={{ href: `/appraisal/${id}/connect`, label: "CANCEL" }}>
+    <PageShell steps={{ appraisalId: id, current: "scan" }} eyebrow="DEMO SCAN" title={done === STEPS.length ? "SCAN COMPLETE" : "SCANNING"} back={{ href: `/appraisal/${id}/connect`, label: "CANCEL" }}>
       {demo && <p className="text-sm text-[var(--text-muted)]">{demo.notice}</p>}
       {error && (
         <ErrorState error={error} onRetry={retry}>

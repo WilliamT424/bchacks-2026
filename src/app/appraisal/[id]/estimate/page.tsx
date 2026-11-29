@@ -34,7 +34,7 @@ export default function EstimatePage() {
 
   if (!data || !estimate || !diagnosis) {
     return (
-      <PageShell eyebrow="ESTIMATE" title="REPAIR ESTIMATE" back={back}>
+      <PageShell steps={{ appraisalId: id, current: "estimate" }} eyebrow="ESTIMATE" title="REPAIR ESTIMATE" back={back}>
         {error ? (
           <ErrorState error={error} onRetry={load} />
         ) : !data ? (
@@ -89,7 +89,7 @@ export default function EstimatePage() {
   }
 
   return (
-    <PageShell eyebrow="ESTIMATE" title="REPAIR ESTIMATE" back={back}>
+    <PageShell steps={{ appraisalId: id, current: "estimate" }} eyebrow="ESTIMATE" title="REPAIR ESTIMATE" back={back}>
       {demoPrices && <p className="text-sm font-semibold text-[var(--warn)]">Parts prices are demo data, not real listings.</p>}
       {data.diagnosis?.notice && <p className="text-sm text-[var(--warn)]">{data.diagnosis.notice}</p>}
       {error && <ErrorState error={error} />}

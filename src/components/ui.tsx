@@ -4,6 +4,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Severity } from "@/lib/rules/types";
 import type { ApiFailure } from "./api";
+import type { StepId } from "./appraisalSteps";
+import { StepBar } from "./StepBar";
 
 export const primaryButton =
   "inline-flex min-h-12 items-center justify-center bg-[var(--peach)] px-5 font-mono-code text-xs font-bold tracking-wider text-[#12143A] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
@@ -16,17 +18,21 @@ export function PageShell({
   title,
   back,
   light = false,
+  steps,
   children,
 }: {
   eyebrow: string;
   title: string;
   back?: { href: string; label: string };
   light?: boolean;
+  // Shows the appraisal step bar (issue #36) on appraisal screens.
+  steps?: { appraisalId: string; current: StepId };
   children: ReactNode;
 }) {
   return (
     <main className={`min-h-screen px-4 py-8 sm:px-8 ${light ? "report-light bg-[var(--bg)] text-[var(--text)]" : "app-background"}`}>
       <div className="mx-auto max-w-[720px]">
+        {steps && <StepBar appraisalId={steps.appraisalId} current={steps.current} />}
         {back && (
           <Link href={back.href} className="mb-4 inline-flex min-h-11 items-center font-mono-code text-sm text-[var(--text-muted)] hover:underline">
             ← {back.label}
@@ -40,9 +46,10 @@ export function PageShell({
   );
 }
 
-export function Panel({ title, children, className = "" }: { title?: string; children: ReactNode; className?: string }) {
+// `id` makes the panel a link target, e.g. #share for the step bar (issue #36).
+export function Panel({ title, children, className = "", id }: { title?: string; children: ReactNode; className?: string; id?: string }) {
   return (
-    <section className={`border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6 ${className}`}>
+    <section id={id} className={`scroll-mt-4 border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6 ${className}`}>
       {title && <h2 className="font-display mb-4 text-xl font-bold">{title}</h2>}
       {children}
     </section>

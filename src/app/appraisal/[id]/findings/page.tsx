@@ -75,7 +75,7 @@ export default function FindingsPage() {
 
   if (error || !data) {
     return (
-      <PageShell eyebrow="FINDINGS" title="SCAN RESULTS" back={home}>
+      <PageShell steps={{ appraisalId: id, current: "findings" }} eyebrow="FINDINGS" title="SCAN RESULTS" back={home}>
         {error ? <ErrorState error={error} onRetry={load} /> : <Loading label="LOADING FINDINGS..." />}
       </PageShell>
     );
@@ -85,7 +85,7 @@ export default function FindingsPage() {
 
   if (!scan) {
     return (
-      <PageShell eyebrow="FINDINGS" title="NO SCAN YET" back={home}>
+      <PageShell steps={{ appraisalId: id, current: "findings" }} eyebrow="FINDINGS" title="NO SCAN YET" back={home}>
         {scanError && (
           <p role="alert" className="border border-[var(--bad)] p-4">
             The last scan failed: {scanError.message} {scanError.action}
@@ -110,7 +110,7 @@ export default function FindingsPage() {
   if (frame?.loadPct !== undefined) snapshot.push(["ENGINE LOAD", `${Math.round(frame.loadPct)}%`]);
 
   return (
-    <PageShell
+    <PageShell steps={{ appraisalId: id, current: "findings" }}
       eyebrow="FINDINGS"
       title={vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : "Vehicle not identified"}
       back={home}

@@ -49,7 +49,7 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
   }
 
   return (
-    <Panel title="Customer report">
+    <Panel title="Customer report" id="share">
       <p className="text-sm leading-6 text-[var(--text-muted)]">
         A plain-language report for the customer. It leaves out their name, the VIN and your notes.
       </p>
