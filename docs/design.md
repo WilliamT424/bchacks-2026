@@ -12,8 +12,8 @@ with plain CSS rather than relying on Apple fonts or materials. The source of tr
   Green, orange and red mean status only, and always come with an icon and a word (severity is never colour alone).
 - **Type does the hierarchy.** Use the iOS text styles. Large bold titles, 17 px body, 15 px secondary, 13 px
   footnotes. Never use all caps for headings.
-- **Glass is for chrome, not content.** The navigation bar buttons and the bottom toolbar float on a blurred
-  "scroll edge". Cards are opaque.
+- **Glass is for chrome, not content.** The navigation bar buttons and the bottom toolbar are blurred glass over a plain
+  gradient "scroll edge". Cards are opaque.
 
 ## Colour tokens
 

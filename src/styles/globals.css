@@ -142,7 +142,8 @@ summary::-webkit-details-marker {
     0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
-/* The scroll-edge effect behind the top and bottom bars: content fades and blurs as it slides under. */
+/* The scroll-edge effect behind the top and bottom bars: content fades as it slides under. A gradient only:
+   a full-width backdrop blur repaints on every scroll frame and made old phones stutter (issue #130). */
 /* No position here: the bars are `sticky`, which already anchors the ::before layer. */
 .scroll-edge-top,
 .scroll-edge-bottom {
@@ -156,8 +157,6 @@ summary::-webkit-details-marker {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
 }
 
 .scroll-edge-top::before {
