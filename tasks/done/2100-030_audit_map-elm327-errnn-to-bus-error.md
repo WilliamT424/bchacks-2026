@@ -72,3 +72,6 @@ describe("errorForLine for numbered ELM327 errors", () => {
 
 ## Claimed
 By `desktop` at 2026-11-29 00:04.
+
+## Result
+Merged from `task/2100-030_audit_map-elm327-errnn-to-bus-error_000431` by `desktop`.
