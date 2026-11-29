@@ -33,6 +33,8 @@ export interface DriveRecording {
   durationMs: number;
   samples: DriveSample[];
   dtcChecks: DriveDtcCheck[];
+  /** Why recording stopped: the user stopped it, the link dropped, or it hit the time limit. */
+  endedBy?: "stopped" | "disconnected" | "time-limit";
 }
 
 export type DriveSeverity = "high" | "medium" | "info";

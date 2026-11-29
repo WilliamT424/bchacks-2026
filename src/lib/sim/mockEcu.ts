@@ -100,12 +100,34 @@ function header29(id: string): string {
   return `18DAF1${hex(address & 0xff)}`;
 }
 
+/** A change to a running car, e.g. while playing back a test drive. */
+export interface EcuUpdate {
+  values?: ScenarioValues;
+  mil?: boolean;
+  stored?: string[];
+  pending?: string[];
+}
+
 export class MockEcu {
   private echo = true;
   private spaces = true;
   private searched = false;
+  /** A private copy, so `update()` never changes the shared scenario objects. */
+  readonly scenario: Scenario;
 
-  constructor(readonly scenario: Scenario) {}
+  constructor(scenario: Scenario) {
+    this.scenario = structuredClone(scenario);
+  }
+
+  /** Change one ECU's state while the car is "running". Values are merged; code lists are replaced. */
+  update(ecuId: string, change: EcuUpdate): void {
+    const ecu = this.scenario.ecus.find((e) => e.id === ecuId);
+    if (!ecu) throw new Error(`No ECU ${ecuId} in ${this.scenario.id}`);
+    if (change.values) ecu.values = { ...ecu.values, ...change.values };
+    if (change.mil !== undefined) ecu.mil = change.mil;
+    if (change.stored) ecu.stored = [...change.stored];
+    if (change.pending) ecu.pending = [...change.pending];
+  }
 
   /**
    * The lines the adapter prints for one command, or `null` when it prints nothing at all

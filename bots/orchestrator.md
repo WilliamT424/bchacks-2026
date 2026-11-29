@@ -31,11 +31,11 @@ The orchestrator merges the frontend branch into `overnight` whenever it moves. 
 - [x] Golden-transcript replay: Appendix B.1 through session + orchestrator gives the B.1 decode
 - [x] Every scenario round-trips; `no-connect`, `drop-mid-scan` + resume tested
 - [x] `drive/types.ts` (idea 2)
-- [ ] `drive/recorder.ts`: poll PIDs and codes during a drive over the same connection as the scan
+- [x] `drive/recorder.ts`: poll PIDs and codes during a drive over the same connection as the scan
 - [ ] `drive/analyze.ts`: run the rules (after the workers land them), sort findings
 - [ ] `sim/drives.ts`: a synthetic demo drive (stuck-open thermostat + a code that comes back) until the team records a real one
 - [ ] Scan comparison (idea 3): `compare/compareScans.ts`
-- [ ] Wire the backend's red-flag seam to the rules engine when `backend/handoff` lands
+- [x] Red-flag seam: wired by the backend; `tests/integration/live-scan-path.test.ts` checks the live mock path gives the backend's expected flags
 
 ## Worker queue
 | Task | Size | Status |
@@ -63,3 +63,6 @@ The orchestrator merges the frontend branch into `overnight` whenever it moves. 
 - 2026-11-28 18:20 MST: the OBD core, mock car and scan orchestrator are on `overnight` (405 tests). The old planners
   were still running and kept queueing UI tasks; swept to `tasks/frontend/` each time. Queued the PID decoders and
   six test-drive rules as S tasks with fixed tests.
+- 2026-11-28 18:35 MST: merged the finished backend (rules engine, error catalog, demo scans). Scan errors now use catalog
+  codes. Live mock scans give exactly the backend's expected red flags. Added the drive recorder. Workers: no claims yet
+  (still waiting for the restart).
