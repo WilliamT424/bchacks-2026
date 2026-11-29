@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { POST as demoRoute } from "@/app/api/demo/appraisals/route";
 import { POST as diagnoseRoute } from "@/app/api/appraisals/[id]/diagnose/route";
 import { POST as partsRoute } from "@/app/api/appraisals/[id]/parts/route";
+import { PUT as selectionRoute } from "@/app/api/appraisals/[id]/selection/route";
 import ReportPage from "@/app/r/[token]/page";
 import { closeDb } from "@/lib/db/client";
 import { createShareToken, revokeShareToken } from "@/lib/db/share";
@@ -37,6 +38,14 @@ describe("customer report page", () => {
       expect(html).not.toContain(forbidden);
     }
     for (const word of BANNED_WORDS) expect(html.toLowerCase()).not.toMatch(new RegExp(`\\b${word}\\b`));
+  });
+
+  it("names the repair the dealer chose, not just the top cause", async () => {
+    const id = await hero();
+    await selectionRoute(request("PUT", `/api/appraisals/${id}/selection`, { selectedCauses: ["P0420:o2-downstream"] }), ctx({ id }));
+    const html = await render(share(id, false));
+    expect(html).toContain("Replace downstream O2 sensor");
+    expect(html).not.toContain("Replace catalytic converter");
   });
 
   it("shows the offer only when the dealer shared it", async () => {

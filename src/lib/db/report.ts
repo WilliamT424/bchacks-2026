@@ -4,6 +4,7 @@
 import "server-only";
 import type { Urgency } from "../ai/schemas";
 import { config } from "../config";
+import { causeKey } from "../estimate/estimate";
 import { RECALL_LOOKUP_URL } from "../enrich/recalls";
 import { confidenceForScan } from "../rules/confidence";
 import { MONITOR_PLAIN } from "../rules/plain";
@@ -75,11 +76,14 @@ export function buildReportData(token: string, now: Date = new Date(), db: Db = 
     const cost = lines.length
       ? lines.reduce((r, l) => ({ low: r.low + l.low, expected: r.expected + l.expected, high: r.high + l.high }), { low: 0, expected: 0, high: 0 })
       : null;
+    // The same causes the estimate priced: the dealer's picks, else the top one.
+    const picked = f.causes.filter((c) => a.selection?.selectedCauses.includes(causeKey(f.code, c.id)));
+    const fixes = (picked.length ? picked : f.causes.slice(0, 1)).map((c) => c.repair);
     return {
       code: f.code,
       title: f.title,
       plainEnglish: f.plainEnglish,
-      likelyFix: f.causes[0]?.repair ?? null,
+      likelyFix: fixes.join("; ") || null,
       urgency: f.urgency,
       urgencyText: URGENCY_TEXT[f.urgency],
       driveableText: DRIVEABLE_TEXT[f.driveable],
