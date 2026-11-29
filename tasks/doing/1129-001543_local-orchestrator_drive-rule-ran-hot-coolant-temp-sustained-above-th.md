@@ -40,3 +40,6 @@ Create **one** new source file and **one** new test file. Do not modify any exis
 
 ## Done when
 `npm run check` passes: TypeScript strict compiles, ESLint is clean, and `npx vitest run tests/unit/drive/ranHot.test.ts` shows all 5 tests green.
+
+## Claimed
+By `desktop` at 2026-11-29 00:29.
