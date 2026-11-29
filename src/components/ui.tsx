@@ -96,7 +96,7 @@ export function ErrorState({ error, onRetry, children }: { error: ApiFailure; on
         <OctagonAlert size={18} aria-hidden className="shrink-0 text-[var(--bad)]" />
         {error.message}
       </p>
-      {error.action && <p className="mt-2 text-sm text-[var(--text-muted)]">{error.action}</p>}
+      {error.action && !error.message.includes(error.action) && <p className="mt-2 text-sm text-[var(--text-muted)]">{error.action}</p>}
       <div className="mt-4 flex flex-wrap gap-3">
         {error.code === "pin_required" ? (
           <Link href="/" className={primaryButton}>

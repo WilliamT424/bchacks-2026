@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
-import { ErrorState, Loading, PageShell, Panel, secondaryButton } from "@/components/ui";
+import { ErrorState, Loading, PageShell, Panel, primaryButton } from "@/components/ui";
 
 type Scenario = { id: string; title: string; description: string; hero: boolean; vehicleLabel: string };
 
@@ -28,9 +28,12 @@ export default function ConnectPage() {
         <p className="text-sm leading-6 text-[var(--text-muted)]">
           The OBD port is under the dashboard, left of the steering column. Turn the ignition on; engine running is best.
         </p>
-        <button type="button" disabled className={`${secondaryButton} mt-4 w-full`}>
-          BLUETOOTH SCANNING NOT YET AVAILABLE
-        </button>
+        <p className="mt-2 text-sm leading-6 text-[var(--text-muted)]">
+          No need to pair it in the phone&apos;s settings. Some adapters are listed as &ldquo;Dongle&rdquo; and a number.
+        </p>
+        <Link href={`/appraisal/${id}/scan?adapter=bluetooth`} className={`${primaryButton} mt-4 w-full`}>
+          CONNECT ADAPTER
+        </Link>
       </Panel>
 
       <section>

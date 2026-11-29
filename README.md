@@ -6,10 +6,10 @@
 
 - **Problem:** dealers appraise paint, tires and glass but can't see mechanical faults, and customers can't see why an offer is low.
 - **Solution:** scan the car with a BLE OBD-II adapter, flag hidden problems, rank likely repairs with AI, find parts, estimate the cost, and share a plain-English report.
-- **Tech stack:** Next.js, TypeScript, Tailwind, SQLite, Claude API, Web Bluetooth (planned, see [PLAN.md](PLAN.md))
+- **Tech stack:** Next.js, TypeScript, Tailwind, SQLite, Claude API, Web Bluetooth (see [PLAN.md](PLAN.md))
 - **Event:** AFTERLIFE hackathon, "Give old tech a second life"
 - **Demo:** _link to video or deployed app_
-- **Status:** backend API working in demo mode (appraisals, scan storage, red flags and trade-in confidence, VIN and recalls, AI diagnosis, parts, estimate, parts order CSV, share links, signed scan reports); demo flow works from the home demo button or new appraisal through scan, findings, diagnosis, estimate, signed report QR code and verify page; order and customer report screens not built; no Bluetooth connection yet
+- **Status:** backend API working in demo mode (appraisals, scan storage, red flags and trade-in confidence, VIN and recalls, AI diagnosis, parts, estimate, parts order CSV, share links, signed scan reports); demo flow works from the home demo button or new appraisal through scan, findings, diagnosis, estimate, signed report QR code and verify page; order and customer report screens not built; Bluetooth scanning works on one real car (dropping and reconnecting tested against a fake adapter only)
 
 ## Getting started
 
@@ -63,6 +63,17 @@ ANTHROPIC_API_KEY=your-key-here
 
 Web Bluetooth needs HTTPS on the phone, so reach the laptop through an HTTPS tunnel; share and report links
 follow the address the phone used (the `x-forwarded-host` header).
+
+### Scanning a real car
+
+1. Put `NET_MODE=live` in `.env.local`. In mock mode only the demo cars' VINs can be looked up.
+2. Run `npm run build && npm start`.
+3. Open the app in Chrome on the Android phone over HTTPS. To test without HTTPS, connect the phone by USB and run
+   `adb reverse tcp:3000 tcp:3000`, then open `http://localhost:3000` on the phone.
+4. Plug in the adapter, turn the ignition on, then New appraisal → Connect adapter → Choose adapter. Don't pair it in
+   the phone's settings. The Innova 3210RS is reported to appear as "Dongle" and a number.
+
+If the adapter connects but isn't recognised, add its Bluetooth service UUID to `OBD_BLE_EXTRA_SERVICES`.
 
 ### Backend docs for the frontend
 

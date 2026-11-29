@@ -1,0 +1,101 @@
+"use client";
+
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { api, ApiFailure, asFailure } from "@/components/api";
+import { ErrorState, PageShell, secondaryButton } from "@/components/ui";
+import type { ScanResult } from "@/lib/scan/types";
+import { StepList, STEPS, type StepState } from "./StepList";
+
+const STEP_MS = 450;
+
+type DemoScan = {
+  notice: string;
+  scan: ScanResult | null;
+  failure: { step: string; error: { code: string; message: string; action?: string } } | null;
+};
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function discoveries(scan: ScanResult, done: number): string[] {
+  const found: string[] = [];
+  if (done >= 2 && scan.adapter.protocolLabel) found.push(`Protocol: ${scan.adapter.protocolLabel}`);
+  if (done >= 2 && scan.adapter.voltage !== null) found.push(`Battery ${scan.adapter.voltage} V`);
+  if (done >= 3 && scan.vin.value) found.push(`VIN ${scan.vin.value}`);
+  if (done >= 4) found.push(`${scan.dtcs.length} code${scan.dtcs.length === 1 ? "" : "s"} found`);
+  return found;
+}
+
+export function DemoScan({ scenarioId }: { scenarioId: string }) {
+  const { id } = useParams<{ id: string }>();
+  const router = useRouter();
+  const [demo, setDemo] = useState<DemoScan | null>(null);
+  const [done, setDone] = useState(0);
+  const [error, setError] = useState<ApiFailure | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  const retry = useCallback(() => {
+    setError(null);
+    setDone(0);
+    setAttempt((n) => n + 1);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function run() {
+      const appraisal = await api<{ userOdometerKm: number }>(`/appraisals/${id}`);
+      const result = await api<DemoScan>(`/demo/scenarios/${scenarioId}/scan`);
+      if (cancelled) return;
+      setDemo(result);
+      await api(`/appraisals/${id}/scan-status`, "PUT", { status: "scanning" });
+
+      for (let i = 0; i < STEPS.length - 1; i++) {
+        if (cancelled) return;
+        if (result.failure && STEPS[i][0] === result.failure.step) break;
+        await wait(STEP_MS);
+        if (cancelled) return;
+        setDone(i + 1);
+      }
+
+      if (!result.scan) {
+        const failure = result.failure!;
+        await api(`/appraisals/${id}/scan-status`, "PUT", {
+          status: "scan_failed",
+          error: { ...failure.error, step: failure.step },
+        });
+        throw new ApiFailure(failure.error.message, failure.error.code, failure.error.action ?? null);
+      }
+
+      // The odometer is what this dealer typed in, not the demo car's.
+      const scan = { ...result.scan, odometer: { ...result.scan.odometer, userKm: appraisal.userOdometerKm } };
+      await api(`/appraisals/${id}/scan`, "PUT", scan);
+      if (cancelled) return;
+      setDone(STEPS.length);
+      await wait(600);
+      if (!cancelled) router.replace(`/appraisal/${id}/findings`);
+    }
+
+    run().catch((err) => !cancelled && setError(asFailure(err)));
+    return () => {
+      cancelled = true;
+    };
+  }, [id, scenarioId, router, attempt]);
+
+  const states: StepState[] = STEPS.map((_, i) => (i < done ? "done" : i === done ? (error ? "failed" : "running") : "waiting"));
+
+  return (
+    <PageShell eyebrow="DEMO SCAN" title={done === STEPS.length ? "SCAN COMPLETE" : "SCANNING"} back={{ href: `/appraisal/${id}/connect`, label: "CANCEL" }}>
+      {demo && <p className="text-sm text-[var(--text-muted)]">{demo.notice}</p>}
+      {error && (
+        <ErrorState error={error} onRetry={retry}>
+          <Link href={`/appraisal/${id}/connect`} className={secondaryButton}>
+            CHOOSE A DEMO CAR
+          </Link>
+        </ErrorState>
+      )}
+      <StepList states={states} found={demo?.scan ? discoveries(demo.scan, done) : []} />
+    </PageShell>
+  );
+}
