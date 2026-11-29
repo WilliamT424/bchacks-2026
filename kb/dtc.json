@@ -1,202 +1,850 @@
 {
-  "fixture": true,
-  "note": "Fixture knowledge base for the demo only. Costs and part numbers are illustrative placeholders, not real quotes or catalog data.",
-  "entries": {
-    "P0420": {
-      "code": "P0420",
-      "name": "Catalyst System Efficiency Below Threshold (Bank 1)",
-      "severity": "medium",
-      "summary": "The catalytic converter on bank 1 is not converting exhaust gases as efficiently as expected.",
+  "_source": "PLAN.md Appendix A: generic SAE J2012-style descriptions. Causes are seeds; the AI refines them per vehicle.",
+  "schemaVersion": 1,
+  "codes": [
+    {
+      "code": "P0010",
+      "description": "\"A\" Camshaft Position Actuator Circuit (Bank 1)",
+      "system": "sensors",
+      "urgency": "soon",
       "commonCauses": [
-        "Worn or failed catalytic converter",
-        "Faulty upstream or downstream oxygen sensor",
-        "Exhaust leak before the converter"
+        "VVT solenoid",
+        "wiring",
+        "oil level/condition"
       ],
-      "typicalFixes": [
-        "Inspect O2 sensors and replace if out of range",
-        "Check for exhaust leaks around manifolds and gaskets",
-        "Replace catalytic converter if efficiency remains low"
-      ],
-      "estimatedCostRangeUsd": { "min": 400, "max": 1500 },
-      "parts": [
-        { "name": "Catalytic converter (Bank 1)", "partNumber": "FIXTURE-P0420-CC" },
-        { "name": "Oxygen sensor", "partNumber": "FIXTURE-O2-GENERIC" }
-      ],
-      "laborMinutes": 90
+      "relatedCodes": [
+        "P0011",
+        "P0012",
+        "P0016"
+      ]
     },
-    "P0300": {
-      "code": "P0300",
-      "name": "Random/Unspecified Engine Misfire Detected",
-      "severity": "high",
-      "summary": "The engine control unit detected misfires on one or more cylinders without pinning down which.",
+    {
+      "code": "P0011",
+      "description": "\"A\" Camshaft Position – Timing Over-Advanced or System Performance (Bank 1)",
+      "system": "sensors",
+      "urgency": "soon",
       "commonCauses": [
-        "Worn spark plugs or failing ignition coil",
-        "Vacuum leak or intake gasket issue",
-        "Low fuel pressure or clogged injectors"
+        "oil condition/level",
+        "VVT solenoid",
+        "timing chain stretch"
       ],
-      "typicalFixes": [
-        "Inspect and replace spark plugs and coils as needed",
-        "Smoke-test for vacuum leaks at the intake manifold",
-        "Run a compression test to rule out cylinder issues"
-      ],
-      "estimatedCostRangeUsd": { "min": 150, "max": 900 },
-      "parts": [
-        { "name": "Spark plug set", "partNumber": "FIXTURE-PLUGS-SET" },
-        { "name": "Ignition coil", "partNumber": "FIXTURE-COIL-GENERIC" }
-      ],
-      "laborMinutes": 90
+      "relatedCodes": [
+        "P0010",
+        "P0014",
+        "P0016"
+      ]
     },
-    "P0171": {
-      "code": "P0171",
-      "name": "System Too Lean (Bank 1)",
-      "severity": "medium",
-      "summary": "The engine is running with too much air or not enough fuel on bank 1.",
+    {
+      "code": "P0016",
+      "description": "Crankshaft Position – Camshaft Position Correlation (Bank 1 Sensor A)",
+      "system": "sensors",
+      "urgency": "soon",
       "commonCauses": [
-        "Vacuum leak after the mass airflow sensor",
-        "Dirty or failing MAF sensor",
-        "Failing oxygen sensor giving a false lean reading"
+        "timing chain stretch",
+        "cam/crank sensor",
+        "VVT"
       ],
-      "typicalFixes": [
-        "Smoke-test for vacuum leaks and repair seals",
-        "Clean or replace the MAF sensor",
-        "Verify O2 sensor readings before replacing it"
-      ],
-      "estimatedCostRangeUsd": { "min": 100, "max": 600 },
-      "parts": [
-        { "name": "MAF sensor", "partNumber": "FIXTURE-MAF-GENERIC" },
-        { "name": "Intake manifold gasket set", "partNumber": "FIXTURE-GASKET-SET" }
-      ],
-      "laborMinutes": 75
+      "relatedCodes": [
+        "P0011",
+        "P0335",
+        "P0340"
+      ]
     },
-    "P0455": {
-      "code": "P0455",
-      "name": "Evaporative Emission Control System Leak Detected (Large)",
-      "severity": "low",
-      "summary": "The fuel system is not holding pressure, usually a large leak in the evaporative emissions circuit.",
+    {
+      "code": "P0087",
+      "description": "Fuel Rail/System Pressure – Too Low",
+      "system": "fuel-air",
+      "urgency": "soon",
       "commonCauses": [
-        "Loose or missing gas cap",
-        "Cracked EVAP hose or canister purge valve fault",
-        "Charcoal canister seal failure"
+        "fuel pump",
+        "filter",
+        "pressure sensor"
       ],
-      "typicalFixes": [
-        "Tighten or replace the fuel cap first",
-        "Smoke-test the EVAP system for leaks",
-        "Replace purge valve or hoses as found faulty"
-      ],
-      "estimatedCostRangeUsd": { "min": 20, "max": 450 },
-      "parts": [
-        { "name": "Fuel cap", "partNumber": "FIXTURE-CAP-GENERIC" },
-        { "name": "EVAP purge valve", "partNumber": "FIXTURE-PURGE-VALVE" }
-      ],
-      "laborMinutes": 60
+      "relatedCodes": [
+        "P0171",
+        "P0174",
+        "P0191"
+      ]
     },
-    "P0128": {
-      "code": "P0128",
-      "name": "Coolant Thermostat Closed Longer Than Expected",
-      "severity": "low",
-      "summary": "Engine coolant is taking longer than expected to reach operating temperature.",
+    {
+      "code": "P0101",
+      "description": "Mass or Volume Air Flow Circuit Range/Performance",
+      "system": "fuel-air",
+      "urgency": "monitor",
       "commonCauses": [
-        "Thermostat stuck open or partially open",
-        "Low coolant level allowing air in the system",
-        "Faulty coolant temperature sensor"
+        "dirty MAF",
+        "intake leak",
+        "air filter"
       ],
-      "typicalFixes": [
-        "Replace the thermostat and refill coolant",
-        "Bleed air from the cooling system",
-        "Verify CTS readings against a scan tool graph"
-      ],
-      "estimatedCostRangeUsd": { "min": 80, "max": 350 },
-      "parts": [
-        { "name": "Thermostat with gasket", "partNumber": "FIXTURE-THERMOSTAT" }
-      ],
-      "laborMinutes": 60
+      "relatedCodes": [
+        "P0102",
+        "P0171",
+        "P0174"
+      ]
     },
-    "P0456": {
-      "code": "P0456",
-      "name": "Evaporative Emission Control System Leak Detected (Small)",
-      "severity": "low",
-      "summary": "A small leak was found in the evaporative emissions system during a self-test.",
+    {
+      "code": "P0102",
+      "description": "Mass or Volume Air Flow Circuit Low Input",
+      "system": "fuel-air",
+      "urgency": "soon",
       "commonCauses": [
-        "Worn fuel cap seal",
-        "Small crack in an EVAP hose or fitting",
-        "Leaking purge control valve"
+        "MAF sensor",
+        "wiring/connector"
       ],
-      "typicalFixes": [
-        "Replace the fuel cap and retest",
-        "Smoke-test the EVAP system to locate the leak",
-        "Replace hoses or valves found leaking"
-      ],
-      "estimatedCostRangeUsd": { "min": 30, "max": 400 },
-      "parts": [
-        { "name": "Fuel cap", "partNumber": "FIXTURE-CAP-GENERIC" },
-        { "name": "EVAP hose kit", "partNumber": "FIXTURE-EVAP-HOSE-KIT" }
-      ],
-      "laborMinutes": 60
+      "relatedCodes": [
+        "P0101",
+        "P0103"
+      ]
     },
-    "P0442": {
-      "code": "P0442",
-      "name": "Evaporative Emission System Leak Detected (Large Leak)",
-      "severity": "medium",
-      "summary": "The fuel system has a large leak, usually bigger than 0.06 in. The most common cause is a missing or loose gas cap.",
-      "commonCauses": [
-        "Missing or loose gas cap",
-        "Cracked or perished gas cap seal",
-        "Loose or disconnected fuel filler tube",
-        "Large crack in the charcoal canister or its lines"
-      ],
-      "typicalFixes": [
-        "Replace the gas cap and re-torque it until it clicks",
-        "Inspect and reseal the filler neck and hose connections",
-        "Perform a smoke test to locate large leaks before replacing parts"
-      ],
-      "estimatedCostRangeUsd": { "min": 20, "max": 150 },
-      "parts": [
-        { "name": "Gas cap (fixture part number)", "partNumber": "FIX-GASCAP-0442" }
-      ],
-      "laborMinutes": 30
-    },
-
-  "P0113": {
+    {
       "code": "P0113",
-      "name": "Intake Air Temperature Sensor A Circuit High Input",
-      "severity": "low",
-      "summary": "The intake air temperature sensor is reporting an implausibly high value.",
+      "description": "Intake Air Temperature Sensor 1 Circuit High",
+      "system": "sensors",
+      "urgency": "monitor",
       "commonCauses": [
-        "Failed IAT sensor or open circuit",
-        "Corroded connector at the sensor",
-        "Wiring short to ground"
+        "IAT sensor",
+        "open circuit"
       ],
-      "typicalFixes": [
-        "Inspect and clean the sensor connector",
-        "Check wiring for shorts before replacing parts",
-        "Replace the IAT sensor if readings stay out of range"
-      ],
-      "estimatedCostRangeUsd": { "min": 50, "max": 250 },
-      "parts": [
-        { "name": "IAT sensor", "partNumber": "FIXTURE-IAT-SENSOR" }
-      ],
-      "laborMinutes": 45
+      "relatedCodes": [
+        "P0111",
+        "P0112"
+      ]
     },
-    "P0121": {
-      "code": "P0121",
-      "name": "Mass Airflow Sensor A Circuit Intermittent",
-      "severity": "medium",
-      "summary": "The MAF sensor signal is intermittent or outside its expected range.",
+    {
+      "code": "P0117",
+      "description": "Engine Coolant Temperature Sensor 1 Circuit Low",
+      "system": "cooling",
+      "urgency": "soon",
       "commonCauses": [
-        "Dirty MAF sensor element",
-        "Air leak between the MAF and intake manifold",
-        "Failing MAF sensor"
+        "ECT sensor",
+        "wiring short"
       ],
-      "typicalFixes": [
-        "Clean the MAF sensor with dedicated cleaner",
-        "Check for intake leaks after the MAF",
-        "Replace the MAF sensor if cleaning does not help"
+      "relatedCodes": [
+        "P0118",
+        "P0128"
+      ]
+    },
+    {
+      "code": "P0118",
+      "description": "Engine Coolant Temperature Sensor 1 Circuit High",
+      "system": "cooling",
+      "urgency": "soon",
+      "commonCauses": [
+        "ECT sensor",
+        "open circuit"
       ],
-      "estimatedCostRangeUsd": { "min": 100, "max": 500 },
-      "parts": [
-        { "name": "MAF sensor", "partNumber": "FIXTURE-MAF-GENERIC" }
+      "relatedCodes": [
+        "P0117",
+        "P0128"
+      ]
+    },
+    {
+      "code": "P0121",
+      "description": "Throttle/Pedal Position Sensor/Switch \"A\" Circuit Range/Performance",
+      "system": "sensors",
+      "urgency": "soon",
+      "commonCauses": [
+        "TPS",
+        "throttle body"
       ],
-      "laborMinutes": 45
+      "relatedCodes": [
+        "P0122",
+        "P0123",
+        "P2135"
+      ]
+    },
+    {
+      "code": "P0128",
+      "description": "Coolant Thermostat (Coolant Temperature Below Thermostat Regulating Temperature)",
+      "system": "cooling",
+      "urgency": "monitor",
+      "commonCauses": [
+        "thermostat stuck open",
+        "ECT sensor",
+        "low coolant"
+      ],
+      "relatedCodes": [
+        "P0117",
+        "P0118",
+        "P0125"
+      ]
+    },
+    {
+      "code": "P0131",
+      "description": "O2 Sensor Circuit Low Voltage (Bank 1 Sensor 1)",
+      "system": "emissions",
+      "urgency": "monitor",
+      "commonCauses": [
+        "upstream O2 sensor",
+        "exhaust leak",
+        "wiring"
+      ],
+      "relatedCodes": [
+        "P0133",
+        "P0135",
+        "P0171"
+      ]
+    },
+    {
+      "code": "P0133",
+      "description": "O2 Sensor Circuit Slow Response (Bank 1 Sensor 1)",
+      "system": "emissions",
+      "urgency": "monitor",
+      "commonCauses": [
+        "aging upstream O2 sensor",
+        "exhaust leak"
+      ],
+      "relatedCodes": [
+        "P0131",
+        "P0135",
+        "P0420"
+      ]
+    },
+    {
+      "code": "P0135",
+      "description": "O2 Sensor Heater Circuit (Bank 1 Sensor 1)",
+      "system": "emissions",
+      "urgency": "monitor",
+      "commonCauses": [
+        "O2 sensor heater",
+        "fuse",
+        "wiring"
+      ],
+      "relatedCodes": [
+        "P0131",
+        "P0141"
+      ]
+    },
+    {
+      "code": "P0141",
+      "description": "O2 Sensor Heater Circuit (Bank 1 Sensor 2)",
+      "system": "emissions",
+      "urgency": "monitor",
+      "commonCauses": [
+        "downstream O2 sensor heater",
+        "wiring"
+      ],
+      "relatedCodes": [
+        "P0135",
+        "P0137",
+        "P0420"
+      ]
+    },
+    {
+      "code": "P0171",
+      "description": "System Too Lean (Bank 1)",
+      "system": "fuel-air",
+      "urgency": "soon",
+      "commonCauses": [
+        "vacuum leak",
+        "dirty MAF",
+        "weak fuel pump/filter",
+        "injectors"
+      ],
+      "relatedCodes": [
+        "P0174",
+        "P0101",
+        "P0300"
+      ]
+    },
+    {
+      "code": "P0172",
+      "description": "System Too Rich (Bank 1)",
+      "system": "fuel-air",
+      "urgency": "soon",
+      "commonCauses": [
+        "leaking injector",
+        "MAF",
+        "high fuel pressure"
+      ],
+      "relatedCodes": [
+        "P0175",
+        "P0101"
+      ]
+    },
+    {
+      "code": "P0174",
+      "description": "System Too Lean (Bank 2)",
+      "system": "fuel-air",
+      "urgency": "soon",
+      "commonCauses": [
+        "vacuum leak",
+        "MAF",
+        "fuel delivery"
+      ],
+      "relatedCodes": [
+        "P0171",
+        "P0101"
+      ]
+    },
+    {
+      "code": "P0175",
+      "description": "System Too Rich (Bank 2)",
+      "system": "fuel-air",
+      "urgency": "soon",
+      "commonCauses": [
+        "injector",
+        "MAF",
+        "fuel pressure"
+      ],
+      "relatedCodes": [
+        "P0172",
+        "P0101"
+      ]
+    },
+    {
+      "code": "P0300",
+      "description": "Random/Multiple Cylinder Misfire Detected",
+      "system": "ignition",
+      "urgency": "safety",
+      "commonCauses": [
+        "plugs",
+        "coils",
+        "vacuum leak",
+        "fuel delivery"
+      ],
+      "relatedCodes": [
+        "P0301",
+        "P0302",
+        "P0303",
+        "P0304",
+        "P0171",
+        "P0420"
+      ]
+    },
+    {
+      "code": "P0301",
+      "description": "Cylinder 1 Misfire Detected",
+      "system": "ignition",
+      "urgency": "safety",
+      "commonCauses": [
+        "coil",
+        "plug",
+        "injector",
+        "compression"
+      ],
+      "relatedCodes": [
+        "P0300",
+        "P0351",
+        "P0201"
+      ]
+    },
+    {
+      "code": "P0302",
+      "description": "Cylinder 2 Misfire Detected",
+      "system": "ignition",
+      "urgency": "safety",
+      "commonCauses": [
+        "coil",
+        "plug",
+        "injector",
+        "compression"
+      ],
+      "relatedCodes": [
+        "P0300",
+        "P0352",
+        "P0202"
+      ]
+    },
+    {
+      "code": "P0303",
+      "description": "Cylinder 3 Misfire Detected",
+      "system": "ignition",
+      "urgency": "safety",
+      "commonCauses": [
+        "coil",
+        "plug",
+        "injector",
+        "compression"
+      ],
+      "relatedCodes": [
+        "P0300",
+        "P0353",
+        "P0203"
+      ]
+    },
+    {
+      "code": "P0304",
+      "description": "Cylinder 4 Misfire Detected",
+      "system": "ignition",
+      "urgency": "safety",
+      "commonCauses": [
+        "coil",
+        "plug",
+        "injector",
+        "compression"
+      ],
+      "relatedCodes": [
+        "P0300",
+        "P0354",
+        "P0204"
+      ]
+    },
+    {
+      "code": "P0305",
+      "description": "Cylinder 5 Misfire Detected",
+      "system": "ignition",
+      "urgency": "safety",
+      "commonCauses": [
+        "coil",
+        "plug",
+        "injector",
+        "compression"
+      ],
+      "relatedCodes": [
+        "P0300",
+        "P0355",
+        "P0205"
+      ]
+    },
+    {
+      "code": "P0306",
+      "description": "Cylinder 6 Misfire Detected",
+      "system": "ignition",
+      "urgency": "safety",
+      "commonCauses": [
+        "coil",
+        "plug",
+        "injector",
+        "compression"
+      ],
+      "relatedCodes": [
+        "P0300",
+        "P0356",
+        "P0206"
+      ]
+    },
+    {
+      "code": "P0307",
+      "description": "Cylinder 7 Misfire Detected",
+      "system": "ignition",
+      "urgency": "safety",
+      "commonCauses": [
+        "coil",
+        "plug",
+        "injector",
+        "compression"
+      ],
+      "relatedCodes": [
+        "P0300",
+        "P0357",
+        "P0207"
+      ]
+    },
+    {
+      "code": "P0308",
+      "description": "Cylinder 8 Misfire Detected",
+      "system": "ignition",
+      "urgency": "safety",
+      "commonCauses": [
+        "coil",
+        "plug",
+        "injector",
+        "compression"
+      ],
+      "relatedCodes": [
+        "P0300",
+        "P0358",
+        "P0208"
+      ]
+    },
+    {
+      "code": "P0325",
+      "description": "Knock Sensor 1 Circuit (Bank 1 or Single Sensor)",
+      "system": "sensors",
+      "urgency": "monitor",
+      "commonCauses": [
+        "knock sensor",
+        "wiring"
+      ],
+      "relatedCodes": [
+        "P0327",
+        "P0328"
+      ]
+    },
+    {
+      "code": "P0335",
+      "description": "Crankshaft Position Sensor \"A\" Circuit",
+      "system": "sensors",
+      "urgency": "safety",
+      "commonCauses": [
+        "crank sensor",
+        "wiring",
+        "reluctor"
+      ],
+      "relatedCodes": [
+        "P0016",
+        "P0336",
+        "P0340"
+      ]
+    },
+    {
+      "code": "P0340",
+      "description": "Camshaft Position Sensor \"A\" Circuit (Bank 1 or Single Sensor)",
+      "system": "sensors",
+      "urgency": "soon",
+      "commonCauses": [
+        "cam sensor",
+        "wiring"
+      ],
+      "relatedCodes": [
+        "P0016",
+        "P0335",
+        "P0341"
+      ]
+    },
+    {
+      "code": "P0401",
+      "description": "Exhaust Gas Recirculation \"A\" Flow Insufficient Detected",
+      "system": "emissions",
+      "urgency": "monitor",
+      "commonCauses": [
+        "clogged EGR passages",
+        "EGR valve"
+      ],
+      "relatedCodes": [
+        "P0400",
+        "P0402"
+      ]
+    },
+    {
+      "code": "P0411",
+      "description": "Secondary Air Injection System Incorrect Flow Detected",
+      "system": "emissions",
+      "urgency": "monitor",
+      "commonCauses": [
+        "air pump",
+        "check valve",
+        "hoses"
+      ],
+      "relatedCodes": [
+        "P0410",
+        "P0491"
+      ]
+    },
+    {
+      "code": "P0420",
+      "description": "Catalyst System Efficiency Below Threshold (Bank 1)",
+      "system": "emissions",
+      "urgency": "monitor",
+      "commonCauses": [
+        "catalytic converter",
+        "downstream O2 sensor",
+        "exhaust leak",
+        "misfire history"
+      ],
+      "relatedCodes": [
+        "P0430",
+        "P0137",
+        "P0141",
+        "P0300"
+      ]
+    },
+    {
+      "code": "P0430",
+      "description": "Catalyst System Efficiency Below Threshold (Bank 2)",
+      "system": "emissions",
+      "urgency": "monitor",
+      "commonCauses": [
+        "catalytic converter (bank 2)",
+        "downstream O2 sensor (bank 2)",
+        "exhaust leak",
+        "misfire history"
+      ],
+      "relatedCodes": [
+        "P0420",
+        "P0157",
+        "P0161"
+      ]
+    },
+    {
+      "code": "P0440",
+      "description": "Evaporative Emission System Malfunction",
+      "system": "evap",
+      "urgency": "monitor",
+      "commonCauses": [
+        "EVAP leak",
+        "purge/vent valve"
+      ],
+      "relatedCodes": [
+        "P0441",
+        "P0442",
+        "P0455"
+      ]
+    },
+    {
+      "code": "P0441",
+      "description": "Evaporative Emission System Incorrect Purge Flow",
+      "system": "evap",
+      "urgency": "monitor",
+      "commonCauses": [
+        "purge valve",
+        "hoses"
+      ],
+      "relatedCodes": [
+        "P0440",
+        "P0496"
+      ]
+    },
+    {
+      "code": "P0442",
+      "description": "Evaporative Emission System Leak Detected (Small Leak)",
+      "system": "evap",
+      "urgency": "monitor",
+      "commonCauses": [
+        "gas cap",
+        "EVAP hose",
+        "purge/vent valve",
+        "canister"
+      ],
+      "relatedCodes": [
+        "P0455",
+        "P0456",
+        "P0441"
+      ]
+    },
+    {
+      "code": "P0446",
+      "description": "Evaporative Emission System Vent Control Circuit",
+      "system": "evap",
+      "urgency": "monitor",
+      "commonCauses": [
+        "vent valve",
+        "wiring"
+      ],
+      "relatedCodes": [
+        "P0440",
+        "P0449"
+      ]
+    },
+    {
+      "code": "P0455",
+      "description": "Evaporative Emission System Leak Detected (Large Leak)",
+      "system": "evap",
+      "urgency": "monitor",
+      "commonCauses": [
+        "gas cap missing/loose",
+        "disconnected hose"
+      ],
+      "relatedCodes": [
+        "P0442",
+        "P0456"
+      ]
+    },
+    {
+      "code": "P0456",
+      "description": "Evaporative Emission System Leak Detected (Very Small Leak)",
+      "system": "evap",
+      "urgency": "monitor",
+      "commonCauses": [
+        "gas cap seal",
+        "small hose crack"
+      ],
+      "relatedCodes": [
+        "P0442",
+        "P0455"
+      ]
+    },
+    {
+      "code": "P0500",
+      "description": "Vehicle Speed Sensor \"A\"",
+      "system": "sensors",
+      "urgency": "soon",
+      "commonCauses": [
+        "VSS",
+        "wheel speed sensor",
+        "wiring"
+      ],
+      "relatedCodes": [
+        "P0501",
+        "P0700"
+      ]
+    },
+    {
+      "code": "P0505",
+      "description": "Idle Air Control System",
+      "system": "idle",
+      "urgency": "monitor",
+      "commonCauses": [
+        "IAC valve",
+        "dirty throttle body"
+      ],
+      "relatedCodes": [
+        "P0506",
+        "P0507"
+      ]
+    },
+    {
+      "code": "P0506",
+      "description": "Idle Air Control System RPM Lower Than Expected",
+      "system": "idle",
+      "urgency": "monitor",
+      "commonCauses": [
+        "dirty throttle body",
+        "vacuum leak"
+      ],
+      "relatedCodes": [
+        "P0505",
+        "P0507",
+        "P0171"
+      ]
+    },
+    {
+      "code": "P0507",
+      "description": "Idle Air Control System RPM Higher Than Expected",
+      "system": "idle",
+      "urgency": "monitor",
+      "commonCauses": [
+        "vacuum leak",
+        "throttle body"
+      ],
+      "relatedCodes": [
+        "P0505",
+        "P0506",
+        "P0171"
+      ]
+    },
+    {
+      "code": "P0562",
+      "description": "System Voltage Low",
+      "system": "electrical",
+      "urgency": "soon",
+      "commonCauses": [
+        "alternator",
+        "battery",
+        "connections"
+      ],
+      "relatedCodes": [
+        "P0563"
+      ]
+    },
+    {
+      "code": "P0563",
+      "description": "System Voltage High",
+      "system": "electrical",
+      "urgency": "soon",
+      "commonCauses": [
+        "voltage regulator/alternator"
+      ],
+      "relatedCodes": [
+        "P0562"
+      ]
+    },
+    {
+      "code": "P0606",
+      "description": "Control Module Processor",
+      "system": "computer",
+      "urgency": "soon",
+      "commonCauses": [
+        "ECM fault",
+        "power/ground issues"
+      ],
+      "relatedCodes": [
+        "P0601",
+        "P0605"
+      ]
+    },
+    {
+      "code": "P0700",
+      "description": "Transmission Control System (MIL Request)",
+      "system": "transmission",
+      "urgency": "soon",
+      "commonCauses": [
+        "informational; read TCM codes"
+      ],
+      "relatedCodes": [
+        "P0715",
+        "P0740",
+        "P0741"
+      ]
+    },
+    {
+      "code": "P0715",
+      "description": "Input/Turbine Speed Sensor \"A\" Circuit",
+      "system": "transmission",
+      "urgency": "soon",
+      "commonCauses": [
+        "sensor",
+        "wiring"
+      ],
+      "relatedCodes": [
+        "P0700",
+        "P0720"
+      ]
+    },
+    {
+      "code": "P0740",
+      "description": "Torque Converter Clutch Solenoid Circuit/Open",
+      "system": "transmission",
+      "urgency": "soon",
+      "commonCauses": [
+        "TCC solenoid",
+        "wiring",
+        "fluid"
+      ],
+      "relatedCodes": [
+        "P0741",
+        "P0700"
+      ]
+    },
+    {
+      "code": "P0741",
+      "description": "Torque Converter Clutch Solenoid Circuit Performance/Stuck Off",
+      "system": "transmission",
+      "urgency": "soon",
+      "commonCauses": [
+        "TCC solenoid",
+        "fluid",
+        "converter"
+      ],
+      "relatedCodes": [
+        "P0740",
+        "P0700"
+      ]
+    },
+    {
+      "code": "U0100",
+      "description": "Lost Communication With ECM/PCM \"A\"",
+      "system": "network",
+      "urgency": "safety",
+      "commonCauses": [
+        "wiring/connector",
+        "power/ground",
+        "ECM"
+      ],
+      "relatedCodes": [
+        "U0101",
+        "U0121",
+        "P0606"
+      ]
+    },
+    {
+      "code": "U0101",
+      "description": "Lost Communication With TCM",
+      "system": "network",
+      "urgency": "soon",
+      "commonCauses": [
+        "wiring",
+        "TCM power"
+      ],
+      "relatedCodes": [
+        "U0100",
+        "P0700"
+      ]
+    },
+    {
+      "code": "U0121",
+      "description": "Lost Communication With Anti-Lock Brake System (ABS) Control Module",
+      "system": "network",
+      "urgency": "soon",
+      "commonCauses": [
+        "wiring",
+        "ABS module"
+      ],
+      "relatedCodes": [
+        "U0100",
+        "U0101"
+      ]
     }
-  }
+  ]
 }

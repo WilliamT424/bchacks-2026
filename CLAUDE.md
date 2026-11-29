@@ -13,7 +13,29 @@ Trade-in Truth: a read-only OBD-II car scanner web app for trade-in appraisals, 
 
 ## Commands
 
-`npm install`, `npm run dev`, `npm run check` (typecheck, lint, test), `npm run build`. `npm run test:e2e` is planned (PLAN.md §20.2) but has no Playwright config or tests yet.
+`npm install`, `npm run dev`, `npm run check` (typecheck, lint, test), `npm run build`, `npm run db:reset` (deletes
+`./data/app.db` only). `npm run test:e2e` is planned (PLAN.md §20.2) but has no Playwright config or tests yet.
+`npm run eval:ai` is the LIVE AI eval (PLAN.md §13.7): human-run only, needs Anthropic credentials, never run it in tests.
+
+Backend layout: route handlers in `src/app/api/**` (shared helpers in `src/app/api/_lib`, public demo routes in
+`src/app/api/demo`), server code in `src/lib/{db,ai,enrich,parts,report}`, pure logic in
+`src/lib/{estimate,order,rules,errors}` (red-flag rules and copy, the error catalog), demo scans in `src/lib/demo`,
+data in `kb/`. Every API error comes from `src/lib/errors/catalog.ts` via `apiError()`. Tests that touch SQLite or
+Node crypto start with `// @vitest-environment node`. The API is documented in [docs/api.md](docs/api.md) and
+[docs/scan-format.md](docs/scan-format.md), the signed scan report in [docs/signed-report.md](docs/signed-report.md).
+
+## Branches and ownership
+
+- `main` is the humans' branch. The bots push only to `overnight` and `task/*` (see bots/README.md).
+- Improvement pull requests (including `/improve`) branch from `overnight` and target `overnight`, never `main`.
+- The human frontend developer owns the UI: pages and layouts in `src/app` (except `src/app/api`),
+  `src/components`, `src/styles` and the Playwright tests. The UI backlog is `tasks/frontend/`.
+- This session also owns the server: `src/app/api`, `src/lib/{db,ai,enrich,parts,report,estimate,order,demo,errors}` and `kb/`.
+- The bots own the car side: `src/lib/{obd,sim,scan,rules,drive}`. Their queue is `tasks/todo/`. The red-flag rules in
+  `src/lib/rules` were built by hand on `backend/handoff`; bots extend them.
+  Read their code before building on it, and don't edit their files unless the task needs it.
+- A Claude Code orchestrator writes the bots' tasks, reviews their merges and builds the hardest car-side
+  pieces itself, on `overnight`. Its plan and log are in [bots/orchestrator.md](bots/orchestrator.md).
 
 ## How to work here
 

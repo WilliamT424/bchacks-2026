@@ -1,0 +1,26 @@
+{
+  "_fixture": "FIXTURE: synthetic demo VIN, not a real vehicle. Shaped like a vPIC DecodeVinValues response.",
+  "Count": 1,
+  "Message": "FIXTURE data",
+  "SearchCriteria": "VIN:4T1BF1FK8FU918274",
+  "Results": [
+    {
+      "ErrorCode": "0",
+      "VIN": "4T1BF1FK8FU918274",
+      "ModelYear": "2015",
+      "Make": "TOYOTA",
+      "Model": "Camry",
+      "Trim": "LE",
+      "Series": "",
+      "BodyClass": "Sedan/Saloon",
+      "DriveType": "FWD/Front-Wheel Drive",
+      "DisplacementL": "2.5",
+      "EngineCylinders": "4",
+      "EngineModel": "2.5L I4",
+      "FuelTypePrimary": "Gasoline",
+      "ElectrificationLevel": "",
+      "TransmissionStyle": "Automatic",
+      "PlantCountry": "UNITED STATES (USA)"
+    }
+  ]
+}

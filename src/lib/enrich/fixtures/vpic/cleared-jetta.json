@@ -1,0 +1,26 @@
+{
+  "_fixture": "FIXTURE: synthetic demo VIN, not a real vehicle. Shaped like a vPIC DecodeVinValues response.",
+  "Count": 1,
+  "Message": "FIXTURE data",
+  "SearchCriteria": "VIN:3VWD17AJ9EM359623",
+  "Results": [
+    {
+      "ErrorCode": "0",
+      "VIN": "3VWD17AJ9EM359623",
+      "ModelYear": "2014",
+      "Make": "VOLKSWAGEN",
+      "Model": "Jetta",
+      "Trim": "SE",
+      "Series": "",
+      "BodyClass": "Sedan/Saloon",
+      "DriveType": "FWD/Front-Wheel Drive",
+      "DisplacementL": "1.8",
+      "EngineCylinders": "4",
+      "EngineModel": "1.8T",
+      "FuelTypePrimary": "Gasoline",
+      "ElectrificationLevel": "",
+      "TransmissionStyle": "Automatic",
+      "PlantCountry": "MEXICO"
+    }
+  ]
+}

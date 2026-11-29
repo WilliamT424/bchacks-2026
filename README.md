@@ -9,19 +9,66 @@
 - **Tech stack:** Next.js, TypeScript, Tailwind, SQLite, Claude API, Web Bluetooth (planned, see [PLAN.md](PLAN.md))
 - **Event:** AFTERLIFE hackathon, "Give old tech a second life"
 - **Demo:** _link to video or deployed app_
-- **Status:** scaffolded with a placeholder home page; features not built yet
+- **Status:** backend API working in demo mode (appraisals, scan storage, red flags and trade-in confidence, VIN and recalls, AI diagnosis, parts, estimate, parts order CSV, share links, signed scan reports); UI screens in progress
 
 ## Getting started
+
+You need Node.js 22 (LTS) and npm.
 
 ```bash
 git clone https://github.com/WilliamT424/bchacks-2026.git
 cd bchacks-2026
 npm install
-npm run dev      # start the app
-npm run check    # typecheck, lint, test
+npm run dev        # start the app on http://localhost:3000 (API under /api)
+npm run check      # typecheck, lint, test (no network, no API key)
+npm run build      # production build; `npm start` serves it
+npm run db:reset   # delete the local database ./data/app.db (the signing key stays)
 ```
 
-If the project needs environment variables, list their names (never their values) in `.env.example`, then copy it to `.env`.
+In VS Code, open the folder (`code .`) and install the recommended extensions when asked: ESLint, Tailwind CSS IntelliSense, Vitest and Playwright.
+The workspace settings in `.vscode/` use the project's TypeScript, fix lint on save and keep LF line endings on Windows.
+
+### Demo mode (no API key, no car)
+
+Out of the box the app runs in demo mode: `AI_MODE=mock` and `NET_MODE=mock` are the defaults, so diagnosis,
+VIN decoding, recalls and parts come from fixtures marked as demo data. Six demo cars are built in (the hero
+`cleared-jetta`, `misfire-f150`, `lean-camry`, `clean-civic`, `incomplete-scan`, `failed-scan`); the frontend
+gets them from `/api/demo/*` (see [docs/api.md](docs/api.md)). No `.env` file is needed. On first start the
+server creates `./data/app.db` and a report signing key in `./data/report-signing-key.pem` (both gitignored).
+
+### Environment variables
+
+Copy `.env.example` to `.env.local` and change only what you need; Next.js loads `.env.local` and `.env`.
+Never commit either file. The full list with defaults is in `.env.example` (PLAN.md §19). The ones you are most
+likely to set:
+
+| Variable | Default | What it does |
+|---|---|---|
+| `AI_MODE` | `mock` | `live` calls the Anthropic API for diagnosis and parts search (needs `ANTHROPIC_API_KEY`) |
+| `NET_MODE` | `mock` | `live` uses the real NHTSA VIN and recall services (demo cars always use fixtures) |
+| `ANTHROPIC_API_KEY` | (empty) | Your key, for `AI_MODE=live` and `npm run eval:ai` |
+| `UNITS`, `CURRENCY`, `REGION` | `imperial`, `USD`, `US` | e.g. `metric`, `CAD`, `CA-BC` for a Canadian demo |
+| `APP_PIN` | (empty) | If set, dealer screens and routes need this PIN |
+| `REPORT_SIGNING_KEY` | (generated) | ECDSA P-256 PKCS8 PEM for signed reports; keep it stable and secret |
+| `DATABASE_PATH` | `./data/app.db` | SQLite file (`db:reset` only deletes the default path) |
+
+For live AI, put this in `.env.local` and restart `npm run dev`:
+
+```bash
+AI_MODE=live
+ANTHROPIC_API_KEY=your-key-here
+```
+
+`npm run eval:ai` runs the live diagnosis eval with the same file (it costs money; never in tests).
+
+Web Bluetooth needs HTTPS on the phone, so reach the laptop through an HTTPS tunnel; share and report links
+follow the address the phone used (the `x-forwarded-host` header).
+
+### Backend docs for the frontend
+
+- [docs/api.md](docs/api.md): every route, request and response, error codes, the PIN gate, the four verify states, curl examples
+- [docs/scan-format.md](docs/scan-format.md): the `ScanResult` the phone sends and where each field comes from
+- [docs/signed-report.md](docs/signed-report.md): what the signed scan report proves and what it doesn't
 
 ## Project structure
 
@@ -32,7 +79,21 @@ If the project needs environment variables, list their names (never their values
 | `DECISIONS.md` | Judgement calls and deviations from the plan |
 | `GOALS.md` | What the overnight planners should work toward |
 | `bots/` | Overnight agent loops ([setup guide](bots/README.md)) |
-| `tasks/` | Task queue: `todo/`, `done/`, `failed/` |
+| `tasks/` | Bot task queue: `todo/`, `done/`, `failed/` |
+| `tasks/frontend/` | UI backlog for the frontend developer (bots don't read it) |
+| `kb/` | Trouble-code knowledge base and part taxonomy |
+| `docs/` | [API reference](docs/api.md), [scan format](docs/scan-format.md), [signed scan reports](docs/signed-report.md) |
+| `scripts/` | Human-run tools: the live AI eval (`npm run eval:ai`), `db:reset` |
+| `src/app/` | Pages and layouts (frontend); route handlers in `src/app/api`, shared helpers in `src/app/api/_lib` |
+| `src/lib/rules/` | Red-flag rules, trade-in confidence and the copy deck (pure, runs in the browser too) |
+| `src/lib/demo/` | Demo car scans (`scenarios/*.json`, demo data) for demo mode |
+| `src/lib/errors/` | The error catalog: codes, HTTP statuses, messages and actions (pure) |
+| `src/lib/report/` | Signed scan reports: payload, signing, verify states, browser check |
+| `src/lib/{db,ai,enrich,parts}` | Server only: SQLite, AI diagnosis, VIN and recalls, parts finder |
+| `src/lib/{estimate,order}` | Estimate and parts-order math (pure) |
+| `src/lib/{obd,sim,scan}` | OBD layer, mock car and scan orchestrator (bots); `scan/types.ts` is the ScanResult schema |
+| `tests/` | Vitest unit and integration tests, fixtures and helpers |
+| `.claude/skills/` | Claude Code skills shared by the team (see Credits) |
 
 ## Documentation rules: every commit
 
@@ -103,3 +164,10 @@ Comment code only where the reason isn't obvious from reading it.
 ## Credits
 
 _List third-party libraries, APIs, datasets, assets, and AI tools used. Hackathons often require this._
+
+- [Anthropic Claude API](https://docs.claude.com) via `@anthropic-ai/sdk`: diagnosis and parts search (live mode)
+- [NHTSA vPIC](https://vpic.nhtsa.dot.gov/api/) VIN decoding and [NHTSA recalls](https://api.nhtsa.gov/recalls/recallsByVehicle) API (live mode)
+- SQLite via `better-sqlite3` and `drizzle-orm`; validation with `zod`
+- Claude Code skills in `.claude/skills/`, copied unchanged:
+  - `webapp-testing` from [anthropics/skills](https://github.com/anthropics/skills) (commit e4bb5d9, Apache-2.0, licence in the folder)
+  - `vercel-react-best-practices` and `web-design-guidelines` from [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) (commit 5a37a63, MIT)

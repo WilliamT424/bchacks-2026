@@ -16,18 +16,25 @@ Next.js (App Router), TypeScript strict, Tailwind, zod, SQLite (better-sqlite3 +
 Demo car "cleared-jetta" → scan → red flag "codes cleared 9 miles ago, P0420 still in memory" → diagnosis →
 parts → estimate → parts order CSV → customer report link.
 
+## Who builds what
+Humans (with Claude Code) build the UI and the server: pages, components, styles, Playwright tests,
+`src/app/api`, `src/lib/{db,ai,enrich,parts,report,estimate,order}` and `kb/`. The UI backlog is `tasks/frontend/`.
+Bots build the car side: the OBD layer, mock car scenarios, scan orchestrator and red-flag rules
+(`src/lib/{obd,sim,scan,rules}`) and their unit tests. The red-flag rules, confidence and copy already exist
+in `src/lib/rules`; only extend them.
+
 ## Priorities (most important first)
 1. Anything broken in the demo flow above
 2. Smaller versions of failed tasks
 3. Missing tests for parsers, decoders, red-flag rules and estimate math (PLAN.md §20)
-4. Missing loading, empty and error states (PLAN.md §6, §16.8)
-5. Visual polish and accessibility (PLAN.md §16)
+4. Typed errors, fallbacks and mock data the error branches need (PLAN.md §6)
 
 ## PLAN.md sections (name the relevant one in every task)
 §8 OBD layer, §9 mock car, §10 scan, §11 red flags, §12 VIN and recalls, §13 AI diagnosis, §14 parts finder,
 §15 estimate, §16 UI, §17 database, §18 API, §19 config, §20 testing
 
 ## Never propose
+- UI or server work: pages, components, styles, Playwright tests, API routes, database, AI, parts, estimate, reports
 - Anything that writes to the car (clearing codes, coding, actuator tests)
 - Accounts, payments, real ordering, DMS integration, iOS Bluetooth
 - New frameworks or paid services not already in PLAN.md

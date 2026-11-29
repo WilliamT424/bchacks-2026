@@ -77,3 +77,12 @@ export class ForbiddenCommandError extends ObdError {}
 
 /** `ATZ` produced no ELM327 banner — no adapter in reach. */
 export class AdapterNotFoundError extends ObdError {}
+/** Text the parser can't make sense of: bad hex, frames out of order, a message cut short (PLAN.md §8.5). */
+export class MalformedResponseError extends ObdError {}
+
+/** The car uses a pre-CAN protocol that the parser doesn't support yet (PLAN.md §8.4). */
+export class UnsupportedProtocolError extends ObdError {
+  constructor(message = "Older car protocol detected: limited support. This scan needs a CAN car (US model year 2008 or newer).") {
+    super(message);
+  }
+}

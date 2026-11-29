@@ -1,0 +1,26 @@
+{
+  "_fixture": "FIXTURE: synthetic demo VIN, not a real vehicle. Shaped like a vPIC DecodeVinValues response.",
+  "Count": 1,
+  "Message": "FIXTURE data",
+  "SearchCriteria": "VIN:1FTFW1EFXCFA27431",
+  "Results": [
+    {
+      "ErrorCode": "0",
+      "VIN": "1FTFW1EFXCFA27431",
+      "ModelYear": "2012",
+      "Make": "FORD",
+      "Model": "F-150",
+      "Trim": "XLT",
+      "Series": "",
+      "BodyClass": "Pickup",
+      "DriveType": "4WD/4-Wheel Drive/4x4",
+      "DisplacementL": "5.0",
+      "EngineCylinders": "8",
+      "EngineModel": "5.0L V8",
+      "FuelTypePrimary": "Gasoline",
+      "ElectrificationLevel": "",
+      "TransmissionStyle": "Automatic",
+      "PlantCountry": "UNITED STATES (USA)"
+    }
+  ]
+}
