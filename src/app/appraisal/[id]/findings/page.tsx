@@ -42,18 +42,20 @@ import {
 } from "@/components/ui";
 import { UnsavedScanOffer } from "@/components/UnsavedScanOffer";
 import type { Appraisal } from "@/lib/db/appraisals";
+import type { BodyVinCheck } from "@/lib/report/bodyVin";
 import type { TradeInConfidence } from "@/lib/rules/confidence";
 import { emissionsReadiness } from "@/lib/rules/emissions";
 import { distanceShort, odometerText, voltsText } from "@/lib/rules/format";
 import { MONITOR_PLAIN, plainForCode } from "@/lib/rules/plain";
 import type { RedFlag, Units } from "@/lib/rules/types";
 import { MONITOR_NAMES, type ScanResult } from "@/lib/scan/types";
+import { DoorVin } from "./DoorVin";
 import { RepairCompare } from "./RepairCompare";
 import { SignedReport } from "./SignedReport";
 import { useSignedReport } from "./useSignedReport";
 import { VehicleForm } from "./VehicleForm";
 
-type Findings = Appraisal & { confidence: TradeInConfidence | null; units: Units };
+type Findings = Appraisal & { confidence: TradeInConfidence | null; units: Units; bodyVinCheck: BodyVinCheck | null };
 
 // Status is icon shape and a word as well as colour (severity is never colour alone).
 const MONITOR_STATE = {
@@ -487,6 +489,8 @@ export default function FindingsPage() {
 
       {/* With fault codes, sharing is on the estimate screen, after the repairs are costed. */}
       {!hasCodes && <ShareReport appraisalId={id} />}
+
+      <DoorVin appraisalId={id} check={data.bodyVinCheck} onChanged={load} />
 
       <SignedReport state={signed} />
 
