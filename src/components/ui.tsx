@@ -11,7 +11,7 @@ import { StepBar } from "./StepBar";
 
 const pressable = "transition-[background-color,border-color,color,opacity,transform] duration-150 ease-out active:scale-[0.97]";
 const disabled = "disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100";
-const capsule = "inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full px-6 text-[17px] font-semibold";
+const capsule = "inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full px-6 text-center text-[17px] font-semibold leading-[22px]";
 
 /** The one main action on a screen: a filled blue capsule. */
 export const primaryButton = `${capsule} bg-accent-fill text-on-accent hover:bg-[var(--accent-fill-hover)] ${pressable} ${disabled}`;
@@ -78,7 +78,7 @@ export function PageShell({
       </main>
       {footer && (
         <div className="scroll-edge-bottom sticky bottom-0 z-20 px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-2 print:hidden">
-          <div className="mx-auto flex max-w-[720px] gap-3 [&>*]:flex-1">{footer}</div>
+          <div className="mx-auto flex max-w-[720px] gap-3 [&>*]:flex-1 [&>*]:px-3">{footer}</div>
         </div>
       )}
     </div>

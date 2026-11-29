@@ -79,7 +79,7 @@ Codes, VINs and part numbers use `font-mono-code` (SF Mono, then JetBrains Mono)
   right in grey, like Settings → About), `Stat`, `StatTile`, `IconTile` (Settings-style coloured square; colours from `TILE`).
 - `Pill` (tinted capsule), `SeverityBadge`, `LikelihoodMeter`, `CodeChip`, `VinDisplay`.
 - `Notice` (tinted banner with icon), `Spinner` (iOS activity indicator), `Loading`, `ErrorState`.
-- `StepBar`: the appraisal steps as an iOS segmented control.
+- `StepBar`: the appraisal steps as an iOS segmented control. Six equal segments, number above label, never scrolls.
 - Inputs: `inputClass` (filled, no border, blue focus ring) and `labelClass`.
 
 ## Do and don't
