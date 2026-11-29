@@ -8,6 +8,8 @@ const serverOnlyStub = fileURLToPath(
 );
 
 export default defineConfig({
+  // Pages use JSX without importing React, as Next compiles them.
+  esbuild: { jsx: "automatic" },
   resolve: {
     alias: [
       { find: /^@\//, replacement: srcDir },
