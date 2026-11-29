@@ -20,7 +20,10 @@ export const SignedReportPayloadSchema = z.strictObject({
   // Read from the engine computer (Mode 09). A typed VIN is kept apart and is not evidence.
   vinFromEcu: z.string().nullable(),
   vinEnteredByUser: z.string().nullable(),
-  vehicle: z.strictObject({ year: z.number(), make: z.string(), model: z.string(), trim: z.string().optional() }).nullable(),
+  // typedByHand: the appraiser entered it; it was not decoded from the car's VIN.
+  vehicle: z
+    .strictObject({ year: z.number(), make: z.string(), model: z.string(), trim: z.string().optional(), typedByHand: z.boolean().optional() })
+    .nullable(),
   units: z.enum(["imperial", "metric"]),
   odometer: z.strictObject({ userKm: z.number(), pidKm: nullableNumber }),
   mil: z.strictObject({ on: z.boolean(), dtcCount: z.number() }),
@@ -76,7 +79,7 @@ export function buildSignedPayload(appraisal: Appraisal, opts: PayloadOptions): 
     demo: scan.transport === "mock",
     vinFromEcu: scan.vin.source === "obd" ? scan.vin.value : null,
     vinEnteredByUser: scan.vin.source === "manual" ? scan.vin.value : null,
-    vehicle: v ? { year: v.year, make: v.make, model: v.model, ...(v.trim ? { trim: v.trim } : {}) } : null,
+    vehicle: v ? { year: v.year, make: v.make, model: v.model, ...(v.trim ? { trim: v.trim } : {}), ...(v.source === "manual" ? { typedByHand: true } : {}) } : null,
     units: opts.units,
     odometer: { userKm: appraisal.userOdometerKm, pidKm: scan.odometer.pidKm },
     mil: { on: scan.mil.on, dtcCount: scan.mil.dtcCount },

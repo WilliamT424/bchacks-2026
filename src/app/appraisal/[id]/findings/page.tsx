@@ -14,6 +14,7 @@ import { MONITOR_PLAIN, plainForCode } from "@/lib/rules/plain";
 import type { RedFlag, Units } from "@/lib/rules/types";
 import { MONITOR_NAMES, type ScanResult } from "@/lib/scan/types";
 import { SignedReport } from "./SignedReport";
+import { VehicleForm } from "./VehicleForm";
 
 type Findings = Appraisal & { confidence: TradeInConfidence | null; units: Units };
 
@@ -53,6 +54,7 @@ export default function FindingsPage() {
   const { id } = useParams<{ id: string }>();
   const [data, setData] = useState<Findings | null>(null);
   const [error, setError] = useState<ApiFailure | null>(null);
+  const [editing, setEditing] = useState(false);
 
   const load = useCallback(() => {
     setError(null);
@@ -118,9 +120,35 @@ export default function FindingsPage() {
           {vehicle?.engine.displacementL ? ` · ${vehicle.engine.displacementL} L` : ""}
         </p>
         <p className="mt-1 break-all font-mono-code text-sm">VIN {scan.vin.value ?? "not reported by this car"}</p>
+        {vehicle?.source === "manual" && (
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
+            Vehicle typed in by hand.{" "}
+            <button type="button" onClick={() => setEditing(true)} className="min-h-11 underline">
+              Change
+            </button>
+          </p>
+        )}
         {scan.transport === "mock" && <p className="mt-2 text-sm font-semibold text-[var(--warn)]">Demo data, not a real vehicle.</p>}
         {!scan.complete && <p className="mt-2 text-sm text-[var(--warn)]">Partial scan: some checks did not run.</p>}
       </div>
+
+      {(!vehicle || editing) && (
+        <Panel title="Enter the vehicle">
+          {!vehicle && (
+            <p className="mb-3 text-sm text-[var(--text-muted)]">
+              The car didn&apos;t give a VIN we could use. Enter the vehicle to check recalls and name it on the report.
+            </p>
+          )}
+          <VehicleForm
+            appraisalId={id}
+            current={vehicle}
+            onSaved={() => {
+              setEditing(false);
+              load();
+            }}
+          />
+        </Panel>
+      )}
 
       {confidence && (
         <Panel>

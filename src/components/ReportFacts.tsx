@@ -31,6 +31,11 @@ export function ReportFacts({ report }: { report: SignedReportPayload }) {
       )}
 
       <Panel title={vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model} ${vehicle.trim ?? ""}`.trim() : "Vehicle not identified"}>
+        {vehicle?.typedByHand && (
+          <p className="mb-3 text-sm font-semibold text-[var(--warn)]">
+            Year, make and model were typed in by the appraiser, not read from the car.
+          </p>
+        )}
         <dl className="grid gap-3 sm:grid-cols-2">
           <Stat label="VIN READ FROM THE CAR" value={report.vinFromEcu ?? "Not reported"} />
           {report.vinEnteredByUser && <Stat label="VIN TYPED IN (NOT FROM THE CAR)" value={report.vinEnteredByUser} />}

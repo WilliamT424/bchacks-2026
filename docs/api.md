@@ -142,7 +142,8 @@ stored error; `scan_failed` without `error` stores the generic `scan_failed` one
 ### PUT /api/appraisals/:id/vehicle
 
 Typed-in vehicle when the VIN can't be read or decoded. Body: `{ year, make, model, trim?, engine: { displacementL?, cylinders?, code? }, fuel?, drive?, body?, electrification? }`.
-Stored with `source: "manual"` (a later scan keeps it), refreshes recalls and red flags.
+Stored with `source: "manual"` (a later scan keeps it), refreshes recalls and red flags, and clears the diagnosis, parts,
+estimate and order computed for the old vehicle.
 `200 { vehicle, recalls, redFlags, notices }`. Errors: `400`, `404 not_found`.
 
 ### POST /api/appraisals/:id/diagnose

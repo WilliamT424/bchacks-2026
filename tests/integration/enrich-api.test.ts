@@ -7,7 +7,7 @@ import { PUT as scanRoute } from "@/app/api/appraisals/[id]/scan/route";
 import { PUT as vehicleRoute } from "@/app/api/appraisals/[id]/vehicle/route";
 import { POST as recallsRoute } from "@/app/api/recalls/route";
 import { POST as vinRoute } from "@/app/api/vin/route";
-import { getAppraisal } from "@/lib/db/appraisals";
+import { getAppraisal, updateAppraisal } from "@/lib/db/appraisals";
 import { closeDb } from "@/lib/db/client";
 import heroScan from "../fixtures/scans/cleared-jetta.json";
 import { ctx, noParams, readBody, request } from "../helpers/api";
@@ -78,6 +78,18 @@ describe("PUT /api/appraisals/:id/vehicle", () => {
     const body = await readBody<{ vehicle: { source: string }; notices: string[] }>(scanRes);
     expect(body.vehicle.source).toBe("manual");
     expect(body.notices).toEqual([]);
+  });
+
+  it("says recalls were not checked when mock mode has no data for the vehicle, and drops stale results", async () => {
+    const id = await newAppraisal();
+    await scanRoute(request("PUT", `/api/appraisals/${id}/scan`, heroScan), ctx({ id }));
+    const tradeIn = { base: 9000, suggested: 7865, deduction: 1135, explanation: ["x"] };
+    updateAppraisal(id, { estimate: { currency: "CAD", laborRate: 150, lines: [], totals: { low: 0, expected: 1135, high: 0 }, tradeIn } });
+    expect(getAppraisal(id)?.estimate).not.toBeNull();
+    const other = { year: 2010, make: "Mazda", model: "3", engine: {} };
+    const res = await vehicleRoute(request("PUT", `/api/appraisals/${id}/vehicle`, other), ctx({ id }));
+    expect((await readBody<{ recalls: unknown }>(res)).recalls).toBeNull();
+    expect(getAppraisal(id)?.estimate).toBeNull();
   });
 
   it("validates the vehicle", async () => {
