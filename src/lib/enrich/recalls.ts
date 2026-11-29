@@ -60,7 +60,11 @@ export async function getRecalls(q: RecallQuery, opts: EnrichOptions & { now?: D
 
   const params = new URLSearchParams({ make: q.make, model: q.model, modelYear: String(q.year) });
   try {
-    const recalls = mapRecalls(await fetchJson(`https://api.nhtsa.gov/recalls/recallsByVehicle?${params}`), "nhtsa");
+    const body = await fetchJson(`https://api.nhtsa.gov/recalls/recallsByVehicle?${params}`);
+    if (!body || typeof body !== "object" || !Array.isArray((body as Record<string, unknown>).results)) {
+      throw new LookupUnavailableError("NHTSA recalls API returned an unexpected response shape");
+    }
+    const recalls = mapRecalls(body, "nhtsa");
     const row = { key, json: encodeJson(RecallListSchema, recalls), fetchedAt: now.toISOString() };
     db.insert(recallCache).values(row).onConflictDoUpdate({ target: recallCache.key, set: row }).run();
     return recalls;

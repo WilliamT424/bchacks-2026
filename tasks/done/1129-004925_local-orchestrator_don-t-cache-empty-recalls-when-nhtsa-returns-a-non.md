@@ -33,3 +33,6 @@ This makes the stale-cache fallback (`catch` → `LookupUnavailableError` → re
 
 ## Claimed
 By `desktop` at 2026-11-29 00:58.
+
+## Result
+Merged from `task/1129-004925_local-orchestrator_don-t-cache-empty-recalls-when-nhtsa-returns-a-non_005818` by `desktop`.
