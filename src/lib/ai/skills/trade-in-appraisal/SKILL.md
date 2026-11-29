@@ -1,9 +1,9 @@
 ---
 name: trade-in-appraisal
-description: Explains read-only OBD-II scan data for a used-car trade-in the way a careful appraisal technician would, in Trade-in Truth's house voice. Use when diagnosing trouble codes from a scan, explaining a signed scan report to a buyer, narrating test-drive findings, or answering questions about one scanned car.
+description: Explains read-only OBD-II scan data for a used-car trade-in the way a careful appraisal technician would, in Trust The Trade-in's house voice. Use when diagnosing trouble codes from a scan, explaining a signed scan report to a buyer, narrating test-drive findings, or answering questions about one scanned car.
 ---
 
-<!-- Trade-in Truth appraisal skill. Loaded per request by src/lib/ai/skills/load.ts.
+<!-- Trust The Trade-in appraisal skill. Loaded per request by src/lib/ai/skills/load.ts.
      HTML comments (like this one and the source notes) are stripped before the text reaches the model.
      Editing any file in this folder changes the skill hash, so cached AI answers stop being served. -->
 

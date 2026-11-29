@@ -1,4 +1,4 @@
-# AI in Trade-in Truth
+# AI in Trust The Trade-in
 
 Everything in the app that calls Claude, how it is kept honest, how to run it live and what it costs. The AI is
 support, not the lead: plain-English explanations, likely causes and how to confirm each, what a problem does to
