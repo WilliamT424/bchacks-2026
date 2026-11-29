@@ -27,7 +27,8 @@ CREATE TABLE IF NOT EXISTS appraisals (
   estimate_json TEXT NULL,
   selected_causes_json TEXT NULL,
   order_json TEXT NULL,
-  scenario_id TEXT NULL
+  scenario_id TEXT NULL,
+  scan_error_json TEXT NULL
 );
 CREATE INDEX IF NOT EXISTS appraisals_created_at ON appraisals (created_at);
 CREATE TABLE IF NOT EXISTS share_tokens (
@@ -56,6 +57,19 @@ CREATE TABLE IF NOT EXISTS parts_cache (
 );
 `;
 
+// Columns added after a database may already exist. CREATE TABLE IF NOT EXISTS doesn't add them, so
+// an older ./data/app.db gets them here (or run `npm run db:reset`).
+const ADDED_COLUMNS: Array<{ table: string; column: string; type: string }> = [
+  { table: "appraisals", column: "scan_error_json", type: "TEXT NULL" },
+];
+
+function addMissingColumns(sqlite: Database.Database): void {
+  for (const { table, column, type } of ADDED_COLUMNS) {
+    const columns = sqlite.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
+    if (!columns.some((c) => c.name === column)) sqlite.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+  }
+}
+
 export type Db = BetterSQLite3Database<typeof schema>;
 type Handle = { sqlite: Database.Database; db: Db };
 
@@ -66,6 +80,7 @@ export function openDb(file: string): Handle {
   if (!inMemory) sqlite.pragma("journal_mode = WAL");
   sqlite.pragma("foreign_keys = ON");
   sqlite.exec(DDL);
+  addMissingColumns(sqlite);
   return { sqlite, db: drizzle(sqlite, { schema }) };
 }
 

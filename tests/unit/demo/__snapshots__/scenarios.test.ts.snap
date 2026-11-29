@@ -1,0 +1,237 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`through the server's enrichment and rules > clean-civic gives the expected flags and confidence 1`] = `[]`;
+
+exports[`through the server's enrichment and rules > cleared-jetta gives the expected flags and confidence 1`] = `
+[
+  {
+    "customerText": "The warning light is off, but the car's computer still remembers a problem (catalytic converter efficiency below normal). This memory can't be erased with a scan tool. It clears only after the car re-tests itself and passes.",
+    "dealerText": "P0420 is in permanent memory with no stored codes. Permanent codes can't be erased with a scan tool and clear only after the car re-tests itself and passes, so the fault was likely not repaired.",
+    "evidence": [
+      {
+        "label": "Permanent code",
+        "value": "P0420",
+      },
+    ],
+    "id": "RF-PERMANENT-ONLY",
+    "severity": "high",
+    "title": "Hidden fault: P0420 still in memory",
+  },
+  {
+    "customerText": "The car's fault memory was reset recently, either by clearing codes or by disconnecting the battery. Some self-checks haven't finished yet, so we can't confirm everything is OK.",
+    "dealerText": "The fault memory was reset recently: 9 miles, 2 warm-ups and 25 min of engine run time since the reset. This happens when codes are cleared or the battery is disconnected. The self-tests start over afterwards, so a fault may not show yet. Re-scan after a mixed drive before relying on a clean result.",
+    "evidence": [
+      {
+        "label": "Distance since codes cleared",
+        "value": "15 km (9 mi)",
+      },
+      {
+        "label": "Warm-ups since cleared",
+        "value": "2",
+      },
+      {
+        "label": "Engine run time since cleared",
+        "value": "25 min",
+      },
+    ],
+    "id": "RF-CLEARED-RECENT",
+    "severity": "high",
+    "title": "Codes cleared 9 miles ago",
+  },
+  {
+    "customerText": "Your car runs self-tests while you drive. 3 of them haven't finished yet: catalytic converter, fuel vapor (EVAP) system and oxygen sensors.",
+    "dealerText": "3 of 4 supported self-tests haven't finished: Catalytic converter, Fuel vapor (EVAP) system and Oxygen sensors. Faults in those systems can't be ruled out until they complete, usually after a mixed drive.",
+    "evidence": [
+      {
+        "label": "Catalytic converter",
+        "value": "Not finished",
+      },
+      {
+        "label": "Fuel vapor (EVAP) system",
+        "value": "Not finished",
+      },
+      {
+        "label": "Oxygen sensors",
+        "value": "Not finished",
+      },
+    ],
+    "id": "RF-MONITORS-INCOMPLETE",
+    "severity": "medium",
+    "title": "3 self-tests not finished",
+  },
+  {
+    "customerText": "There is 1 safety recall for this model and year. It may already have been fixed. Check with the manufacturer using the VIN.",
+    "dealerText": "1 recall is listed for this model and year, not this exact car. Check the VIN on the official lookup to see whether it was done.",
+    "evidence": [
+      {
+        "label": "Recalls for this model and year",
+        "value": "1",
+      },
+    ],
+    "id": "RF-RECALLS",
+    "severity": "info",
+    "title": "1 recall for this model",
+  },
+]
+`;
+
+exports[`through the server's enrichment and rules > incomplete-scan gives the expected flags and confidence 1`] = `
+[
+  {
+    "customerText": "Your car runs self-tests while you drive. 1 of them hasn't finished yet: fuel vapor (EVAP) system.",
+    "dealerText": "1 of 4 supported self-tests hasn't finished: Fuel vapor (EVAP) system. Faults in that system can't be ruled out until it completes, usually after a mixed drive.",
+    "evidence": [
+      {
+        "label": "Fuel vapor (EVAP) system",
+        "value": "Not finished",
+      },
+    ],
+    "id": "RF-MONITORS-INCOMPLETE",
+    "severity": "info",
+    "title": "1 self-test not finished",
+  },
+  {
+    "customerText": "We couldn't finish every check.",
+    "dealerText": "The scan didn't finish, so some checks may be missing. The car didn't report its VIN. Bluetooth connection lost. Reconnect and resume to fill the gaps.",
+    "evidence": [
+      {
+        "label": "Scan finished",
+        "value": "No",
+      },
+      {
+        "label": "Problem (vin)",
+        "value": "The car didn't report its VIN.",
+      },
+      {
+        "label": "Problem (live)",
+        "value": "Bluetooth connection lost.",
+      },
+    ],
+    "id": "RF-SCAN-INCOMPLETE",
+    "severity": "info",
+    "title": "Scan incomplete",
+  },
+]
+`;
+
+exports[`through the server's enrichment and rules > lean-camry gives the expected flags and confidence 1`] = `
+[
+  {
+    "customerText": "The check-engine light is on, which means the car has confirmed a fault.",
+    "dealerText": "The check-engine light is on with 2 stored codes: P0171, P0442. The car has confirmed a fault.",
+    "evidence": [
+      {
+        "label": "Check-engine light",
+        "value": "On",
+      },
+      {
+        "label": "Stored codes",
+        "value": "P0171, P0442",
+      },
+    ],
+    "id": "RF-MIL-ON",
+    "severity": "high",
+    "title": "Check-engine light is ON",
+  },
+  {
+    "customerText": "The car has been driven 379 miles with the warning light on.",
+    "dealerText": "The car has been driven 379 miles with the check-engine light on.",
+    "evidence": [
+      {
+        "label": "Distance with the light on",
+        "value": "610 km (379 mi)",
+      },
+    ],
+    "id": "RF-MIL-DISTANCE",
+    "severity": "medium",
+    "title": "Driven 379 miles with the light on",
+  },
+  {
+    "customerText": "Your car runs self-tests while you drive. 1 of them hasn't finished yet: fuel vapor (EVAP) system.",
+    "dealerText": "1 of 5 supported self-tests hasn't finished: Fuel vapor (EVAP) system. Faults in that system can't be ruled out until it completes, usually after a mixed drive.",
+    "evidence": [
+      {
+        "label": "Fuel vapor (EVAP) system",
+        "value": "Not finished",
+      },
+    ],
+    "id": "RF-MONITORS-INCOMPLETE",
+    "severity": "info",
+    "title": "1 self-test not finished",
+  },
+]
+`;
+
+exports[`through the server's enrichment and rules > misfire-f150 gives the expected flags and confidence 1`] = `
+[
+  {
+    "customerText": "The check-engine light is on, which means the car has confirmed a fault.",
+    "dealerText": "The check-engine light is on with 2 stored codes: P0301, P0300. The car has confirmed a fault.",
+    "evidence": [
+      {
+        "label": "Check-engine light",
+        "value": "On",
+      },
+      {
+        "label": "Stored codes",
+        "value": "P0301, P0300",
+      },
+    ],
+    "id": "RF-MIL-ON",
+    "severity": "high",
+    "title": "Check-engine light is ON",
+  },
+  {
+    "customerText": "The car has been driven 87 miles with the warning light on.",
+    "dealerText": "The car has been driven 87 miles with the check-engine light on.",
+    "evidence": [
+      {
+        "label": "Distance with the light on",
+        "value": "140 km (87 mi)",
+      },
+    ],
+    "id": "RF-MIL-DISTANCE",
+    "severity": "medium",
+    "title": "Driven 87 miles with the light on",
+  },
+  {
+    "customerText": "The car has noticed something it's still double-checking (misfire in cylinder 1).",
+    "dealerText": "Pending code P0301: the car has seen a possible fault once and is waiting for another drive to confirm it.",
+    "evidence": [
+      {
+        "label": "Pending code",
+        "value": "P0301",
+      },
+    ],
+    "id": "RF-PENDING",
+    "severity": "medium",
+    "title": "Developing issue: P0301",
+  },
+  {
+    "customerText": "Your car runs self-tests while you drive. 1 of them hasn't finished yet: fuel vapor (EVAP) system.",
+    "dealerText": "1 of 5 supported self-tests hasn't finished: Fuel vapor (EVAP) system. Faults in that system can't be ruled out until it completes, usually after a mixed drive.",
+    "evidence": [
+      {
+        "label": "Fuel vapor (EVAP) system",
+        "value": "Not finished",
+      },
+    ],
+    "id": "RF-MONITORS-INCOMPLETE",
+    "severity": "info",
+    "title": "1 self-test not finished",
+  },
+  {
+    "customerText": "There are 2 safety recalls for this model and year. They may already have been fixed. Check with the manufacturer using the VIN.",
+    "dealerText": "2 recalls are listed for this model and year, not this exact car. Check the VIN on the official lookup to see whether they were done.",
+    "evidence": [
+      {
+        "label": "Recalls for this model and year",
+        "value": "2",
+      },
+    ],
+    "id": "RF-RECALLS",
+    "severity": "info",
+    "title": "2 recalls for this model",
+  },
+]
+`;

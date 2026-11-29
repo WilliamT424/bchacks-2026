@@ -5,36 +5,53 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod/v4";
 import { config } from "@/lib/config";
 import { StoredDataError } from "@/lib/db/json";
+import { ERROR_CATALOG, type ApiErrorCode } from "@/lib/errors/catalog";
 
+// Every error response comes from the catalog (src/lib/errors/catalog.ts): its HTTP status, a neutral
+// message (a route may give a more specific one) and the suggested action.
 export class ApiError extends Error {
+  readonly status: number;
+  readonly action: string;
+
   constructor(
-    public readonly status: number,
-    public readonly code: string,
-    message: string,
+    public readonly code: ApiErrorCode,
+    message?: string,
   ) {
-    super(message);
+    const entry = ERROR_CATALOG[code];
+    super(message ?? entry.message);
     this.name = "ApiError";
+    this.status = entry.status;
+    this.action = entry.action;
   }
 }
 
-export const notFound = (what = "Appraisal") => new ApiError(404, "not_found", `${what} not found.`);
+export const apiError = (code: ApiErrorCode, message?: string) => new ApiError(code, message);
+
+export const notFound = (what = "Appraisal") => apiError("not_found", `${what} not found.`);
 
 export function json(data: unknown, status = 200, headers: Record<string, string> = {}): Response {
   return Response.json(data, { status, headers: { "cache-control": "no-store", ...headers } });
 }
 
-export function errorResponse(status: number, code: string, message: string): Response {
-  return json({ error: { code, message } }, status);
+export function errorResponse(err: ApiError): Response {
+  return json({ error: { code: err.code, message: err.message, action: err.action } }, err.status);
 }
 
 function toErrorResponse(err: unknown): Response {
-  if (err instanceof ApiError) return errorResponse(err.status, err.code, err.message);
-  if (err instanceof StoredDataError) {
-    console.error(err);
-    return errorResponse(500, "stored_data_invalid", "Saved data for this appraisal could not be read.");
-  }
+  if (err instanceof ApiError) return errorResponse(err);
   console.error(err);
-  return errorResponse(500, "internal_error", "Something went wrong on the server.");
+  return errorResponse(apiError(err instanceof StoredDataError ? "stored_data_invalid" : "internal_error"));
+}
+
+// Runs `fn`; anything unexpected (not an ApiError) is logged and becomes the given catalog error.
+export async function orFail<T>(code: ApiErrorCode, fn: () => T | Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
+    console.error(err);
+    throw apiError(code);
+  }
 }
 
 type RouteContext<P> = { params: Promise<P> };
@@ -61,10 +78,10 @@ export async function readJson<T>(req: Request, schema: z.ZodType<T>, opts: { op
     const text = await req.text();
     raw = text.trim() === "" && opts.optional ? {} : JSON.parse(text);
   } catch {
-    throw new ApiError(400, "invalid_json", "Request body must be valid JSON.");
+    throw apiError("invalid_json");
   }
   const parsed = schema.safeParse(raw);
-  if (!parsed.success) throw new ApiError(400, "invalid_request", z.prettifyError(parsed.error));
+  if (!parsed.success) throw apiError("invalid_request", z.prettifyError(parsed.error));
   return parsed.data;
 }
 
@@ -114,5 +131,5 @@ export function pinMatches(given: string | null): boolean {
 export function requirePin(req: Request): void {
   if (!pinEnabled()) return;
   const given = req.headers.get("x-app-pin") ?? readCookie(req, PIN_COOKIE);
-  if (!pinMatches(given)) throw new ApiError(401, "pin_required", "Enter the app PIN to use dealer pages.");
+  if (!pinMatches(given)) throw apiError("pin_required");
 }

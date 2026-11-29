@@ -3,7 +3,7 @@
 import { z } from "zod/v4";
 import { LookupUnavailableError } from "@/lib/enrich/http";
 import { getRecalls, RECALL_LOOKUP_URL } from "@/lib/enrich/recalls";
-import { ApiError, handler, json, readJson, requirePin } from "../_lib/http";
+import { apiError, handler, json, readJson, requirePin } from "../_lib/http";
 
 const RecallBodySchema = z.object({
   make: z.string().trim().min(1).max(60),
@@ -18,7 +18,7 @@ export const POST = handler(async (req) => {
     return json({ recalls: await getRecalls(query), lookupUrl: RECALL_LOOKUP_URL });
   } catch (err) {
     if (err instanceof LookupUnavailableError) {
-      throw new ApiError(503, "lookup_unavailable", "Recall lookup is offline right now.");
+      throw apiError("lookup_unavailable", "Recall lookup is offline right now.");
     }
     throw err;
   }

@@ -2,7 +2,7 @@
 // Behind the PIN gate; a plain link works because the gate also accepts the app_pin cookie.
 import { getAppraisal } from "@/lib/db/appraisals";
 import { orderToCsv } from "@/lib/order/csv";
-import { ApiError, handler, notFound, requirePin } from "../../../_lib/http";
+import { apiError, handler, notFound, requirePin } from "../../../_lib/http";
 import { currentSelection, recompute } from "../../../_lib/recompute";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +12,7 @@ export const GET = handler<{ id: string }>(async (req, { id }) => {
   const appraisal = getAppraisal(id);
   if (!appraisal) throw notFound();
   const order = appraisal.order ?? recompute(appraisal, currentSelection(appraisal))?.order;
-  if (!order) throw new ApiError(409, "diagnosis_required", "Run the diagnosis before exporting a parts order.");
+  if (!order) throw apiError("diagnosis_required", "Run the diagnosis before exporting a parts order.");
 
   const name = (appraisal.scan?.vin.value ?? appraisal.id).replace(/[^A-Za-z0-9-]/g, "");
   return new Response(orderToCsv(order), {

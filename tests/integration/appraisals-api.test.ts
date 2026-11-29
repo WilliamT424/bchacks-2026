@@ -83,6 +83,30 @@ describe("PUT /api/appraisals/:id/scan", () => {
     expect(saved.scan.dtcs[0].code).toBe("P0420");
   });
 
+  it("runs the red-flag rules on the server and returns confidence and the headline", async () => {
+    const id = await createAppraisal();
+    type Verdict = { redFlags: Array<{ id: string; severity: string; title: string }>; confidence: { level: string; why: string[] }; headline: { dealer: string } };
+    const body = await readBody<Verdict>(await scanRoute(request("PUT", `/api/appraisals/${id}/scan`, heroScan), ctx({ id })));
+    // The fixture recall for the 2014 Jetta adds the info flag.
+    expect(body.redFlags.map((f) => f.id)).toEqual(["RF-PERMANENT-ONLY", "RF-CLEARED-RECENT", "RF-MONITORS-INCOMPLETE", "RF-RECALLS"]);
+    expect(body.redFlags[1].title).toBe("Codes cleared 9 miles ago");
+    expect(body.confidence).toMatchObject({ level: "low", why: ["Hidden fault: P0420 still in memory", "Codes cleared 9 miles ago"] });
+    expect(body.headline.dealer).toBe("Codes cleared 9 mi ago. P0420 still in permanent memory, so the fault was likely not repaired.");
+
+    const saved = await readBody<Verdict>(await getRoute(request("GET", `/api/appraisals/${id}`), ctx({ id })));
+    expect(saved.redFlags).toEqual(body.redFlags);
+    expect(saved.confidence).toEqual(body.confidence);
+    const list = await readBody<{ appraisals: Array<{ id: string; flagCounts: object; confidence: { level: string } }> }>(
+      await listRoute(request("GET", "/api/appraisals"), noParams),
+    );
+    expect(list.appraisals.find((a) => a.id === id)).toMatchObject({ flagCounts: { high: 2, medium: 1, info: 1 }, confidence: { level: "low" } });
+  });
+
+  it("a draft has no confidence yet", async () => {
+    const id = await createAppraisal();
+    expect(await readBody(await getRoute(request("GET", `/api/appraisals/${id}`), ctx({ id })))).toMatchObject({ confidence: null, headline: null, redFlags: null });
+  });
+
   it("rejects an invalid scan", async () => {
     const id = await createAppraisal();
     const res = await scanRoute(request("PUT", `/api/appraisals/${id}/scan`, { ...heroScan, schemaVersion: 2 }), ctx({ id }));

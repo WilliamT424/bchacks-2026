@@ -1,0 +1,45 @@
+{
+  "_fixture": "DEMO DATA (PLAN.md §9.2 misfire-f150). Synthetic scan of a demo car, not a real vehicle; the VIN is synthetic.",
+  "schemaVersion": 1,
+  "startedAt": "2026-11-28T02:20:00.000Z",
+  "finishedAt": "2026-11-28T02:20:05.600Z",
+  "durationMs": 5600,
+  "transport": "mock",
+  "scenarioId": "misfire-f150",
+  "adapter": { "version": "ELM327 v1.5", "protocol": "6", "protocolLabel": "ISO 15765-4 (CAN 11/500)", "voltage": 14.2 },
+  "vin": { "value": "1FTFW1EFXCFA27431", "source": "obd", "checkDigitValid": true },
+  "ecus": ["7E8", "7E9"],
+  "supportedPids": {
+    "7E8": ["01", "03", "04", "05", "06", "07", "0B", "0C", "0D", "0E", "0F", "10", "11", "1C", "1F", "20", "21", "30", "31", "40", "42", "4E"],
+    "7E9": ["01", "05", "0C", "0D"]
+  },
+  "mil": { "on": true, "dtcCount": 2 },
+  "monitors": {
+    "misfire": { "state": "complete", "continuous": true },
+    "fuelSystem": { "state": "complete", "continuous": true },
+    "components": { "state": "complete", "continuous": true },
+    "catalyst": { "state": "complete", "continuous": false },
+    "heatedCatalyst": { "state": "unsupported", "continuous": false },
+    "evap": { "state": "incomplete", "continuous": false },
+    "secondaryAir": { "state": "unsupported", "continuous": false },
+    "acRefrigerant": { "state": "unsupported", "continuous": false },
+    "o2Sensor": { "state": "complete", "continuous": false },
+    "o2Heater": { "state": "complete", "continuous": false },
+    "egrVvt": { "state": "complete", "continuous": false }
+  },
+  "ignition": "spark",
+  "dtcs": [
+    { "code": "P0301", "kind": "stored", "ecu": "7E8", "system": "powertrain", "generic": true },
+    { "code": "P0300", "kind": "stored", "ecu": "7E8", "system": "powertrain", "generic": true },
+    { "code": "P0301", "kind": "pending", "ecu": "7E8", "system": "powertrain", "generic": true },
+    { "code": "P0301", "kind": "permanent", "ecu": "7E8", "system": "powertrain", "generic": true }
+  ],
+  "sinceCleared": { "distanceKm": 4200, "warmups": 255, "minutes": 9000, "saturated": { "distance": false, "warmups": true } },
+  "withMil": { "distanceKm": 140, "minutes": null },
+  "freezeFrame": { "dtc": "P0301", "rpm": 1850, "coolantC": 90, "speedKph": 56, "loadPct": 42 },
+  "live": { "coolantC": 90, "rpm": 720, "speedKph": 0, "moduleV": 14.2 },
+  "odometer": { "pidKm": null, "userKm": 226917 },
+  "engineRunning": true,
+  "errors": [],
+  "complete": true
+}

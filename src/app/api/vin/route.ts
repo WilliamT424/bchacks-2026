@@ -2,7 +2,7 @@
 import { z } from "zod/v4";
 import { LookupUnavailableError } from "@/lib/enrich/http";
 import { decodeVin, VIN_PATTERN } from "@/lib/enrich/vpic";
-import { ApiError, handler, json, readJson, requirePin } from "../_lib/http";
+import { apiError, handler, json, readJson, requirePin } from "../_lib/http";
 
 const VinBodySchema = z.object({
   vin: z
@@ -17,11 +17,11 @@ export const POST = handler(async (req) => {
   const { vin } = await readJson(req, VinBodySchema);
   try {
     const vehicle = await decodeVin(vin);
-    if (!vehicle) throw new ApiError(404, "vin_not_decoded", "We couldn't look up this VIN. Enter the year, make and model.");
+    if (!vehicle) throw apiError("vin_not_decoded");
     return json(vehicle);
   } catch (err) {
     if (err instanceof LookupUnavailableError) {
-      throw new ApiError(503, "lookup_unavailable", "Vehicle lookup is offline right now.");
+      throw apiError("lookup_unavailable");
     }
     throw err;
   }

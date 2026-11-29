@@ -7,6 +7,7 @@ import path from "node:path";
 import { config } from "../config";
 import { canonicalize } from "./canonical";
 import { SignedReportPayloadSchema } from "./payload";
+import { REASON_STATUS, VERIFY_MESSAGES, type VerifyReason, type VerifyStatus } from "./status";
 import type { PublicJwk } from "./verifyBrowser";
 
 export const DEV_KEY_FILE = "./data/report-signing-key.pem";
@@ -72,22 +73,26 @@ export function signPayload(payload: unknown, key: ReportKey = getReportKey()): 
   return { canonical, signature: signature.toString("base64url"), kid: key.kid };
 }
 
-export type VerifyReason = "unknown_key" | "malformed_signature" | "invalid_payload" | "signature_mismatch";
-export type VerifyResult = { valid: true; reason: null } | { valid: false; reason: VerifyReason; message: string };
+export type { VerifyReason, VerifyStatus } from "./status";
 
-const MESSAGES: Record<VerifyReason, string> = {
-  unknown_key: "This report was signed with a key this server doesn't know.",
-  malformed_signature: "The signature isn't in the expected format.",
-  invalid_payload: "The report data isn't a valid Trade-in Truth report.",
-  signature_mismatch: "The report was changed after it was signed, or the signature doesn't belong to it.",
-};
+type FailStatus = Exclude<VerifyStatus, "verified" | "not_found">;
+
+// `status` is what the UI shows (see status.ts); `reason` says why a check didn't pass.
+export type VerifyResult =
+  | { valid: true; status: "verified"; reason: null; message: string }
+  | { valid: false; status: FailStatus; reason: VerifyReason; message: string };
 
 // Verifies the payload exactly as received (no parsing or stripping before canonicalization).
 export function verifySignedReport(
   input: { payload: unknown; signature: string; kid: string },
   key: ReportKey = getReportKey(),
 ): VerifyResult {
-  const fail = (reason: VerifyReason): VerifyResult => ({ valid: false, reason, message: MESSAGES[reason] });
+  const fail = (reason: VerifyReason): VerifyResult => ({
+    valid: false,
+    status: REASON_STATUS[reason] as FailStatus,
+    reason,
+    message: VERIFY_MESSAGES[reason],
+  });
   if (input.kid !== key.kid) return fail("unknown_key");
   const signature = Buffer.from(input.signature, "base64url");
   if (signature.length !== 64 || signature.toString("base64url") !== input.signature) return fail("malformed_signature");
@@ -99,5 +104,5 @@ export function verifySignedReport(
     return fail("invalid_payload");
   }
   const ok = verify("sha256", Buffer.from(canonical, "utf8"), { key: key.publicKey, dsaEncoding: "ieee-p1363" }, signature);
-  return ok ? { valid: true, reason: null } : fail("signature_mismatch");
+  return ok ? { valid: true, status: "verified", reason: null, message: VERIFY_MESSAGES.verified } : fail("signature_mismatch");
 }

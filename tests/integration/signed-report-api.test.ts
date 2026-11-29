@@ -48,13 +48,25 @@ describe("signed report routes", () => {
     expect(key.alg).toBe("ES256");
 
     const ok = await verifyRoute(request("POST", "/api/reports/verify", fetched), noParams);
-    expect(await readBody(ok)).toEqual({ valid: true, reason: null });
+    expect(await readBody(ok)).toEqual({ valid: true, status: "verified", reason: null, message: expect.any(String), action: null });
     expect(await verifyReportInBrowser(fetched.payload, fetched.signature, key.jwk)).toBe(true);
 
     const edited = { ...fetched, payload: { ...fetched.payload, odometer: { ...fetched.payload.odometer, userKm: 80890 } } };
     const bad = await readBody<{ valid: boolean; reason: string }>(await verifyRoute(request("POST", "/api/reports/verify", edited), noParams));
-    expect(bad).toMatchObject({ valid: false, reason: "signature_mismatch" });
+    expect(bad).toMatchObject({ valid: false, status: "modified", reason: "signature_mismatch" });
     expect(await verifyReportInBrowser(edited.payload, edited.signature, key.jwk)).toBe(false);
+  });
+
+  it("carries the server's red flags, not ones from the client", async () => {
+    const id = await scanned();
+    const report = await readBody<Signed>(await issueRoute(request("POST", `/api/appraisals/${id}/report`), ctx({ id })));
+    expect(report.payload.redFlags.map((f) => [f.id, f.severity])).toEqual([
+      ["RF-PERMANENT-ONLY", "high"],
+      ["RF-CLEARED-RECENT", "high"],
+      ["RF-MONITORS-INCOMPLETE", "medium"],
+      ["RF-RECALLS", "info"],
+    ]);
+    expect(report.payload.redFlags[1]).toMatchObject({ title: "Codes cleared 9 miles ago", evidence: expect.arrayContaining([{ label: "Distance since codes cleared", value: "15 km (9 mi)" }]) });
   });
 
   it("issuing is PIN-gated; reading, the key and verifying are public", async () => {

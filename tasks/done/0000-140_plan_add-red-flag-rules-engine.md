@@ -9,3 +9,7 @@ src/app/api/_lib/redflags.ts, which returns an empty list until the engine exist
 
 ## Done when
 Each rule is tested under, at and over its threshold.
+
+## Result
+Built by hand on branch backend/handoff: src/lib/rules/redflags.ts (all §11 rules), wired into
+src/app/api/_lib/redflags.ts. Tests: tests/unit/rules/redflags.test.ts (under, at and over each threshold).
