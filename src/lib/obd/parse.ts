@@ -36,7 +36,7 @@ export function errorForLine(line: string): ObdError | null {
   if (text === "BUFFER FULL") return new BufferFullError("BUFFER FULL");
   if (text === "STOPPED") return new StoppedError("STOPPED");
   if (text === "?") return new UnknownCommandError("?");
-  if (text.includes("ERROR") || text === "BUS BUSY") return new BusError();
+  if (text.includes("ERROR") || text === "BUS BUSY" || /^ERR\d{2}$/.test(text)) return new BusError();
   return null;
 }
 
