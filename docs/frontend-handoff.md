@@ -44,10 +44,9 @@ What stays: plug in, scan, red flags (the "codes cleared 9 miles ago" reveal ope
 
 - **App:** Next.js 15 App Router, TypeScript strict, Tailwind, zod, Vitest. `npm run check` runs typecheck, lint and tests; `npm run build` must pass.
 - **Design tokens:** `src/styles/tokens.css` (PLAN §16.2) and `src/styles/globals.css`. Fonts are self-hosted: Inter (UI), JetBrains Mono (codes, VIN, part numbers), Silkscreen (logo and hero numbers only).
-- **Pages that work (demo mode):** `/`, `/appraisal/new`, `/appraisal/[id]/{connect,scan,findings,diagnosis,estimate}` (the signed report and QR code are on findings, and so is the form for typing in a vehicle the VIN can't identify), `/verify/[reportId]`, `/verify` (check a copy), `/settings` (device card only).
-- **Pages still empty placeholders:** `/appraisal/[id]/order` and `/r/[token]`.
+- **Pages that work (demo mode):** `/`, `/appraisal/new`, `/r/[token]`, `/appraisal/[id]/{connect,scan,findings,diagnosis,estimate,order,drive}` (the signed report and QR code are on findings, and so is the form for typing in a vehicle the VIN can't identify), `/verify/[reportId]`, `/verify` (check a copy), `/settings` (device card only).
 - **Test drive:** `/appraisal/[id]/drive` (linked from findings) records the scripted demo drives of the Jetta and Civic and shows the findings. Results aren't saved, and real cars aren't supported yet.
-- **Shared components:** `src/components` (`api.ts` for calls and errors, `ui.tsx`, `format.ts`, `QrCode`, `ReportFacts`, `VerifyBanner`). Reuse them for new screens.
+- **Shared components:** `src/components` (`api.ts` for calls and errors, `ui.tsx`, `format.ts`, `ShareReport`, `QrCode`, `ReportFacts`, `VerifyBanner`). Reuse them for new screens.
 - **Bluetooth:** `src/lib/obd/transports/webbluetooth.ts` and the scan screen. A full scan has run on one real car; drop and reconnect are tested against a fake adapter only (README, "Scanning a real car").
 - **Not built yet:** Playwright tests.
 - **Helpers you can import:**
