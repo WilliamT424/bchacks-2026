@@ -5,7 +5,7 @@ import type { DrivingGuidance } from "@/lib/rules/monitorHints";
 export function DrivingHelp({ guidance }: { guidance: DrivingGuidance }) {
   const unknown = guidance.status === "unknown";
   return (
-    <Panel title="Driving to finish self-tests" aside="General guidance" note={guidance.note}>
+    <Panel title="Driving to finish self-tests" note={guidance.note}>
       <div className="space-y-3 text-[15px] leading-5">
         {unknown ? (
           <p>This car didn&apos;t report its self-tests, so we can&apos;t say which driving may help.</p>
