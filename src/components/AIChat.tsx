@@ -1,17 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 export function AIChat() {
   const [isOpen, setIsOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
-  return (
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) return null;
+
+    return createPortal(
     <>
       {/* Floating chat button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
         aria-label="Open AI assistant"
-        className="fixed right-6 top-6 z-50 flex h-12 w-12 items-center justify-center border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] transition-all duration-200 hover:border-[var(--peach)] hover:bg-[var(--surface-2)] hover:text-[var(--peach)] hover:shadow-[0_0_20px_rgba(255,190,120,0.12)]"
+        className="absolute right-6 top-6 z-50 flex h-12 w-12 items-center justify-center border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] transition-all duration-200 hover:border-[var(--peach)] hover:bg-[var(--surface-2)] hover:text-[var(--peach)] hover:shadow-[0_0_20px_rgba(255,190,120,0.12)]"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -136,6 +144,7 @@ export function AIChat() {
           </div>
         </div>
       )}
-    </>
+        </>,
+    document.body
   );
 }

@@ -93,7 +93,6 @@ export type AppraisalEdit = z.infer<typeof AppraisalEditSchema>;
 export type AppraisalPatch = Partial<
   Pick<
     Appraisal,
-    "status" | "scenarioId" | "userOdometerKm" | "vehicle" | "scan" | "redFlags" | "recalls" | "diagnosis" | "parts" | "selection" | "estimate" | "order" | "scanError"
     "userOdometerKm" | "customerFirstName" | "baseValueCents" | "status" | "scenarioId" | "vehicle" | "scan" | "redFlags" | "recalls" | "diagnosis" | "parts" | "selection" | "estimate" | "order" | "scanError" | "bodyVin"
   >
 >;

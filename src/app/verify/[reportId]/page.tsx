@@ -49,7 +49,7 @@ export default function VerifyPage() {
 
   useEffect(load, [load]);
 
-  return (
+   return (
     <main className="app-background min-h-screen px-4 py-8 sm:px-8 sm:py-12">
       <div className="mx-auto max-w-[780px]">
         <header className="mb-6 text-white sm:mb-8">
@@ -60,7 +60,7 @@ export default function VerifyPage() {
           </p>
         </header>
 
-          <section className="report-light report-check-surface border border-[var(--border)] bg-[var(--bg)] p-4 text-[var(--text)] shadow-[0_18px_48px_rgba(0,0,0,0.28)] sm:p-7">
+        <section className="report-light report-check-surface border border-[var(--border)] bg-[var(--bg)] p-4 text-[var(--text)] shadow-[0_18px_48px_rgba(0,0,0,0.28)] sm:p-7">
           {error && <ErrorState error={error} onRetry={load} />}
           {!result && !error && <Loading label="CHECKING THE SIGNATURE..." />}
           {result && (
@@ -85,21 +85,22 @@ export default function VerifyPage() {
                   <ReportFacts report={result.report} />
                 </div>
               )}
+
+              {result.report && result.verdict.status === "verified" && <SaveAsPdf reportId={reportId} />}
+
+              {result.report && result.verdict.status === "verified" && (
+                <Panel title="What to ask the seller">
+                  <ul className="list-disc space-y-2 pl-5 text-sm">
+                    {sellerQuestions(result.report).map((q) => (
+                      <li key={q}>{q}</li>
+                    ))}
+                  </ul>
+                </Panel>
+              )}
             </>
           )}
-          {result.report && result.verdict.status === "verified" && <SaveAsPdf reportId={reportId} />}
-          {result.report && result.verdict.status === "verified" && (
-            <Panel title="What to ask the seller">
-              <ul className="list-disc space-y-2 pl-5 text-sm">
-                {sellerQuestions(result.report).map((q) => (
-                  <li key={q}>{q}</li>
-                ))}
-              </ul>
-            </Panel>
-          )}
-          {result.report && <ReportFacts report={result.report} />}
-        </>
-      )}
-    </PageShell>
+        </section>
+      </div>
+    </main>
   );
 }

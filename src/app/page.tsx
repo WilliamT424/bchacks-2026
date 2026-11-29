@@ -142,7 +142,7 @@ export default function Home() {
     }
   }
 
-  async function startDemo() {
+    async function startDemo() {
     setStartingDemo(true);
     setDemoError("");
 
@@ -151,6 +151,7 @@ export default function Home() {
       router.push(`/appraisal/${demo.id}/findings`);
     } catch (err) {
       setDemoError(asFailure(err).message);
+    } finally {
       setStartingDemo(false);
     }
   }

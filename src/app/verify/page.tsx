@@ -4,8 +4,6 @@ import { useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
 import { ErrorState, PageShell } from "@/components/ui";
 import { VerifyBanner as ReportVerifyBanner, type Verdict } from "@/components/VerifyBanner";
-import { ErrorState, PageShell, Panel, secondaryButton } from "@/components/ui";
-import { VerifyBanner, type Verdict } from "@/components/VerifyBanner";
 import { TryToCheat } from "./TryToCheat";
 
 type SignedCopy = { payload: unknown; signature: string; kid: string };
@@ -139,21 +137,12 @@ export default function CheckCopyPage() {
             className="min-h-12 border border-[var(--border)] px-4 font-mono-code text-xs tracking-wider text-[var(--text)] transition-colors hover:border-[var(--peach)] hover:text-[var(--peach)] disabled:opacity-40"
           >
             CHECK ORIGINAL
-      </Panel>
-
-      <Panel title="Try it with demo data">
-        <p className="text-sm text-[var(--text-muted)]">
-          Two signed reports of a demo car. In the edited copy, the odometer was rolled back after signing.
-        </p>
-        <div className="mt-3 flex flex-wrap gap-3">
-          <button type="button" disabled={busy} onClick={() => run("Demo report, original", example("valid"))} className={secondaryButton}>
-            CHECK THE ORIGINAL
           </button>
 
           <button
             type="button"
             disabled={busy}
-            onClick={() => run("Demo report · edited copy", example("tampered"))}
+            onClick={() => run("Demo report · altered copy", example("tampered"))}
             className="min-h-12 border border-[var(--border)] px-4 font-mono-code text-xs tracking-wider text-[var(--text)] transition-colors hover:border-[var(--peach)] hover:text-[var(--peach)] disabled:opacity-40"
           >
             CHECK ALTERED COPY

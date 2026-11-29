@@ -73,3 +73,8 @@ body {
     transform: translateY(0) scale(1);
   }
 }
+
+.ai-chat-panel {
+  transform-origin: top right;
+  animation: ai-chat-enter 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
