@@ -76,7 +76,7 @@ The main routes:
 | Fetch a signed report | `GET /api/reports/:reportId` → `{payload, signature, kid}` |
 | Public key | `GET /api/report-key` → `{kid, alg: "ES256", jwk}` |
 | Check an uploaded copy | `POST /api/reports/verify {payload, signature, kid}` → `{status, valid, reason}` |
-| **Verify by ID** (the QR page) | `GET /api/reports/:reportId/verify` → `{status, reason, message, report?}`, always HTTP 200 |
+| **Verify by ID** (the QR page) | `GET /api/reports/:reportId/verify` → `{status, reason, message, report?, questions}`, always HTTP 200 |
 | Scan progress | `PUT /api/appraisals/:id/scan-status {status: "scanning" \| "scan_failed", error?}` |
 | Demo scenarios | `GET /api/demo/scenarios`, `GET /api/demo/scenarios/:id/scan` → `{demo, notice, scan, failure}` |
 | Demo appraisal in one call | `POST /api/demo/appraisals {scenarioId}` → `{id}` |

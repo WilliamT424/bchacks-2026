@@ -218,8 +218,10 @@ Every check answers exactly one `status`. Map each to one UI state:
 `message` explains the reason; `action` is the next step (null when verified).
 
 **`GET /api/reports/:reportId/verify`** (the QR page) → always `200`:
-`{ status, reason: string|null, message, action: string|null, report?: { payload, signature, kid } }`.
+`{ status, reason: string|null, message, action: string|null, report?: { payload, signature, kid }, questions?: { id, text }[] | null }`.
 `report` is there whenever the report exists. Only present it as trustworthy when `status` is `verified`.
+`questions` is "what to ask the seller": fixed, neutral questions built from the report's red flags and codes
+(`sellerQuestions()` in `src/lib/rules/questions.ts`). It is set only when `status` is `verified`, otherwise `null`.
 
 **`POST /api/reports/verify { payload, signature, kid }`** (an uploaded copy) → always `200`:
 `{ valid: boolean, status, reason: string|null, message, action: string|null }`. Errors: `400 invalid_request`
