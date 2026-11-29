@@ -1,43 +1,29 @@
 "use client";
 
-import { Check, ChevronRight, Copy, FileJson, FileText, PenLine, ShieldCheck } from "lucide-react";
+import { Check, ChevronRight, Copy, FileJson, FileText, PenLine, RotateCcw, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { api, ApiFailure, asFailure } from "@/components/api";
 import { QrCode } from "@/components/QrCode";
-import { ErrorState, IconTile, Notice, Panel, Spinner, tintedButton } from "@/components/ui";
+import { ErrorState, IconTile, Loading, Notice, Panel, Spinner, tintedButton } from "@/components/ui";
+import type { Issued, SignedReportState } from "./useSignedReport";
 
 // An action row in an inset list: blue label with its icon, like the actions on an iOS contact card.
 const actionRow =
   "flex min-h-[52px] w-full items-center gap-3.5 px-4 text-left text-[17px] text-accent transition-colors hover:bg-fill active:bg-surface-2";
 const actionIcon = "flex w-[30px] shrink-0 justify-center";
 
-type Issued = { reportId: string; url: string; payload: unknown; signature: string; kid: string };
-
-export function SignedReport({ appraisalId }: { appraisalId: string }) {
-  const [report, setReport] = useState<Issued | null>(null);
-  const [busy, setBusy] = useState(false);
+export function SignedReport({ state }: { state: SignedReportState }) {
+  const { report, busy, error, create } = state;
   const [copied, setCopied] = useState(false);
-  const [error, setError] = useState<ApiFailure | null>(null);
-
-  async function create() {
-    setBusy(true);
-    setError(null);
-    try {
-      setReport(await api<Issued>(`/appraisals/${appraisalId}/report`, "POST", {}));
-    } catch (err) {
-      setError(asFailure(err));
-    } finally {
-      setBusy(false);
-    }
-  }
+  const [copyFailed, setCopyFailed] = useState(false);
 
   async function copy(url: string) {
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
+      setCopyFailed(false);
     } catch {
-      setCopied(false); // no clipboard over plain http; the link is on screen to copy by hand
+      setCopyFailed(true); // no clipboard over plain http; the link is on screen to copy by hand
     }
   }
 
@@ -47,7 +33,7 @@ export function SignedReport({ appraisalId }: { appraisalId: string }) {
     const href = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = href;
-    link.download = `trade-in-report-${issued.reportId}.json`;
+    link.download = `vouch-report-${issued.reportId}.json`;
     link.click();
     URL.revokeObjectURL(href);
   }
@@ -69,7 +55,9 @@ export function SignedReport({ appraisalId }: { appraisalId: string }) {
           <ErrorState error={error} onRetry={create} />
         </div>
       )}
-      {!report ? (
+      {report === undefined ? (
+        <Loading label="Checking for a signed report…" />
+      ) : !report ? (
         <>
           <div className="flex items-center gap-3.5">
             <IconTile color="var(--surface-3)">
@@ -120,6 +108,11 @@ export function SignedReport({ appraisalId }: { appraisalId: string }) {
                 <span className={actionIcon}>{copied ? <Check size={22} aria-hidden /> : <Copy size={22} aria-hidden />}</span>
                 {copied ? "Copied" : "Copy link"}
               </button>
+              {copyFailed && (
+                <p role="alert" className="px-4 pb-3 text-[13px] text-warn">
+                  Couldn&apos;t copy here. Press and hold the link above to copy it.
+                </p>
+              )}
             </li>
             <li>
               <Link href={`/verify/${report.reportId}?print=1`} className={actionRow}>
@@ -135,6 +128,12 @@ export function SignedReport({ appraisalId }: { appraisalId: string }) {
                   <FileJson size={22} aria-hidden />
                 </span>
                 Data file (.json)
+              </button>
+            </li>
+            <li>
+              <button type="button" onClick={create} disabled={busy} className={`${actionRow} disabled:opacity-40`}>
+                <span className={actionIcon}>{busy ? <Spinner size={20} /> : <RotateCcw size={22} aria-hidden />}</span>
+                {busy ? "Signing…" : "Sign again"}
               </button>
             </li>
           </ul>
