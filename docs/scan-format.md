@@ -10,10 +10,13 @@ The browser sends **parsed, decoded data**: the ScanResult below. The server nee
 not parse ELM327 text.
 
 `rawLog` is optional: the last 300 lines of the adapter transcript (commands prefixed with `>`, then the
-adapter's reply lines, as in PLAN.md Appendix B). It is for debugging and for a later hardening step, where the
-server would re-derive the facts from the raw responses instead of trusting the phone's decoding. Today it is
-stored with the scan but never used for red flags, never sent to the AI, and never put in a share link or a
-signed report. Leave it out in production if you like.
+adapter's reply lines, as in PLAN.md Appendix B). A full scan of any demo car takes well under 300 lines. The
+server re-decodes the VIN, warning light, codes, reset counters and odometer PID from it with the same parsers
+(`checkRawLog()` in `src/lib/report/rawLogCheck.ts`) and compares them with the decoded values. A value the log
+doesn't contain is not checked. A mismatch is marked (a notice on PUT scan, `rawLogCheck` on GET), not rejected.
+A signed report carries the log's SHA-256 and the check result, never the log itself. The log is never used for
+red flags, never sent to the AI and never put in a share link. Send it from real scans: without it the check
+can't run.
 
 ## Who computes what
 

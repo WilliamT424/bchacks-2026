@@ -41,6 +41,9 @@ export const SignedReportPayloadSchema = z.strictObject({
     }),
   ),
   scanComplete: z.boolean(),
+  // The adapter log the scan carried (issue #47): its SHA-256 (hex, over the canonical JSON of the lines), how
+  // many lines, and whether the decoded values matched it. Optional, so older reports still verify.
+  rawLog: z.strictObject({ sha256: z.string(), lines: z.number(), check: z.enum(["consistent", "mismatch"]) }).optional(),
   offer: z
     .strictObject({ currency: z.string(), base: z.number(), suggested: z.number(), deduction: z.number(), explanation: z.array(z.string()) })
     .optional(),
@@ -53,6 +56,8 @@ export type PayloadOptions = {
   appVersion: string;
   units: "imperial" | "metric";
   showOffer: boolean;
+  // From issueSignedReport, which hashes the log on the server. Left out when the scan has no log.
+  rawLog?: { sha256: string; lines: number; check: "consistent" | "mismatch" };
 };
 
 const sortedUnique = (codes: string[]) => [...new Set(codes)].sort();
@@ -96,6 +101,7 @@ export function buildSignedPayload(appraisal: Appraisal, opts: PayloadOptions): 
     })),
     scanComplete: scan.complete,
   };
+  if (opts.rawLog) payload.rawLog = opts.rawLog;
   if (opts.showOffer && tradeIn && appraisal.estimate) {
     payload.offer = {
       currency: appraisal.estimate.currency,

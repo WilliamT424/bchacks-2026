@@ -36,7 +36,9 @@ public key (`GET /api/report-key`), and checks the signature itself. An edited c
 - It does **not** prove which car was scanned beyond the VIN the car's computer reported. Anyone with
   the key file can sign anything, so keep `REPORT_SIGNING_KEY` secret and stable. Rotating it makes old
   reports show as signed by an unknown key.
-- Red flags are computed on the server from the decoded scan, never taken from the client. They are not
-  yet re-derived from raw ELM327 responses: the server-side parsers (bot-owned `src/lib/obd`) don't exist
-  yet, and `rawLog` is optional dev data. Re-deriving from raw responses is the next hardening step.
+- Red flags are computed on the server from the decoded scan, never taken from the client. When the scan
+  carries `rawLog` (the adapter transcript), the server re-decodes the VIN, warning light, codes, reset
+  counters and odometer from it with the `src/lib/obd` parsers and compares (`src/lib/report/rawLogCheck.ts`).
+  The signed payload then has an optional `rawLog: { sha256, lines, check: "consistent" | "mismatch" }`. That
+  makes faking harder, not impossible: a modified app could fake the log as well as the values.
 - Demo-car scans are signed too, but carry `demo: true` so the verify page can say so.

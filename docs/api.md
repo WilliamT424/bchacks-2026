@@ -126,8 +126,11 @@ Body: a `ScanResult` ([scan-format.md](scan-format.md)). The server validates it
 recalls, runs the red-flag rules (its answer is the stored, authoritative one) and clears anything computed from
 an older scan (diagnosis, parts, selection, estimate, order, scanError). Status becomes `scanned`.
 
-`200 { redFlags: RedFlag[], confidence: TradeInConfidence, headline: { dealer, customer }, vehicle: VehicleInfo | null, recalls: Recall[], notices: string[] }`.
+`200 { redFlags: RedFlag[], confidence: TradeInConfidence, headline: { dealer, customer }, vehicle: VehicleInfo | null, recalls: Recall[], notices: string[], rawLogCheck }`.
 `notices` are user-facing lines such as "We couldn't read the VIN. Type it in, or enter the year, make and model."
+`rawLogCheck` is `{ status: "consistent" | "mismatch" | "no_log", checked: string[], mismatches: [{ field, scan, log }], lines, message }`:
+the scan's values compared with its adapter log ([scan-format.md](scan-format.md)). A mismatch keeps the scan and adds
+`message` to `notices`. GET `/api/appraisals/:id` returns the same `rawLogCheck` (null before a scan).
 Errors: `400 invalid_request` (not a valid ScanResult), `404 not_found`.
 
 ### PUT /api/appraisals/:id/scan-status
