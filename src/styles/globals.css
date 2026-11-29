@@ -1,6 +1,7 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource/jetbrains-mono";
 @import "@fontsource/silkscreen";
+@import "@fontsource-variable/space-grotesk";
 
 @tailwind base;
 @tailwind components;
@@ -15,6 +16,17 @@ html {
 body {
   background-color: var(--bg);
   color: var(--text);
+}
+
+.app-background {
+  background:
+    radial-gradient(ellipse at 78% 8%, rgba(91, 77, 180, 0.22), transparent 38%),
+    radial-gradient(ellipse at 12% 48%, rgba(238, 106, 167, 0.06), transparent 35%),
+    linear-gradient(145deg, #171943 0%, #12143a 48%, #0e102d 100%);
+}
+
+.font-display {
+  font-family: "Space Grotesk Variable", sans-serif;
 }
 
 .font-silkscreen {
