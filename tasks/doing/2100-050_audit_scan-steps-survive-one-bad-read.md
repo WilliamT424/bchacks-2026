@@ -141,3 +141,6 @@ describe("a bad answer inside a scan step", () => {
   `tests/unit/scan/orchestrator.test.ts` and `tests/integration/live-scan-path.test.ts` (the hero car must still
   give exactly the backend's red flags).
 - The only file you change is `src/lib/scan/orchestrator.ts`.
+
+## Claimed
+By `desktop` at 2026-11-29 00:07.
