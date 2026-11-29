@@ -1,33 +1,43 @@
 # Overnight agents
 
-Two laptops plan, one desktop codes. They coordinate only through git.
+A Claude Code orchestrator writes the tasks. Three local workers (one desktop, two laptops) claim and code them.
+They coordinate only through git, on the `overnight` branch.
 
 ```
-laptop A (9B) ─┐                      ┌─> task/<name> branch ─ check.py ─┬ pass: merge into overnight
-               ├─> tasks/todo/ ─> desktop (27B + Cline)                  └ fail: tasks/failed/
-laptop B (9B) ─┘        ▲                                                        │
-                        └──────── planners read done/ and failed/ ───────────────┘
+                    ┌─> desktop  (27B + Cline, any size) ─┐
+orchestrator ─> tasks/todo/ ─> laptop A (9B + Cline, Size: S) ─┼─> task/<name> branch ─ check.py ─┬ pass: merge, tasks/done/
+(Claude Code)       └─> laptop B (9B + Cline, Size: S) ─┘                                  └ fail: tasks/failed/
+      ▲                                                                                                 │
+      └──────────── reviews every merge and failure, then writes the next tasks ─────────────────────────┘
 ```
 
-- `main` is yours. Bots only push `overnight` and `task/*`.
-- Planners only add files to `tasks/todo/`, each with a unique name, so they don't conflict.
-- The desktop also creates tasks: the coder can leave one follow-up per task, and when the queue is empty
-  the worker plans a task itself.
-- Run **one** worker. There is no locking, so a second worker would take the same task.
+- `main` is yours. Bots and the orchestrator only push `overnight` and `task/*`. Merge `overnight` into `main` when you're happy.
+- A worker **claims** a task by moving it from `tasks/todo/` to `tasks/doing/` and pushing. The first push wins, so
+  several workers never take the same task.
+- When the queue is empty, workers **wait** and check again every minute (`--poll`). They don't invent tasks
+  unless you pass `--self-plan`.
+- Each task has a `Size:` line (S, M or L). Laptops run with `--max-size S`, so they only take small tasks
+  (tests, fixtures, one small function). Tasks without a size count as M.
+- A coder's follow-up ideas go to `tasks/proposed/`. The orchestrator reviews them; they never enter the queue directly.
+- `tasks/backlog/` holds work the orchestrator has not handed out yet. The current plan is in `bots/orchestrator.md`.
+- If a worker dies mid-task, its task stays in `tasks/doing/`. The orchestrator moves stale ones back to `todo/`.
 
-## Before the first night
+## Switching from the old planners
 
-1. Check `GOALS.md` (steers the planners) and `tasks/todo/` (the build order from `PLAN.md`).
-2. Commit and push `main`, then create or update the bot branch:
-   ```powershell
-   git push origin main
-   git push origin main:overnight
-   ```
-3. On GitHub, protect `main` so a bot cannot push to it.
+The old `bot.py` is already loaded in each running process, so every machine must restart to pick this version up.
+On each machine, press Ctrl+C to stop the bot, then:
+
+```powershell
+git fetch origin
+git reset --hard origin/overnight   # the bot clone only; it deletes local changes
+```
+
+Then start the right command below. Laptops no longer run `bot.py plan`.
 
 ## Every machine
 
-The commands below are for Windows PowerShell. Needs git, Python 3.9+, and LM Studio. The desktop also needs Node.js (an LTS version) and internet for `npm install`. Git must be able to push without asking for a password.
+The commands below are for Windows PowerShell. Needs git, Python 3.9+, Node.js (an LTS version), LM Studio,
+and internet for `npm install`. Git must be able to push without asking for a password.
 
 ```powershell
 git clone -b overnight https://github.com/WilliamT424/bchacks-2026.git bot-clone
@@ -56,29 +66,32 @@ lms server start
 
 If the model doesn't fit in memory at 32768, try a smaller quantization before a smaller context.
 
-## Laptops (planners)
-
-Give each a different focus so they don't propose the same things. The queue starts with the planned tasks,
-so `--max-todo 50` leaves room for the planners to add their own after them:
-
-```powershell
-python bots/bot.py plan --name laptop-a --max-todo 50 --focus "missing tests and error states for work already built"
-python bots/bot.py plan --name laptop-b --max-todo 50 --focus "UI polish and accessibility for screens already built"
-```
-
-## Desktop (worker)
-
 Install the Cline CLI and point it at LM Studio once:
 
 ```powershell
 npm install -g cline
-cline auth           # choose LM Studio, base URL http://localhost:1234, pick the 27B model
+cline auth           # choose LM Studio, base URL http://localhost:1234, pick the loaded model
 cline "say hello"    # confirm it answers
-python bots/bot.py work
 ```
 
 If PowerShell says running scripts is disabled, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
 The CLI has its own settings, separate from the Cline editor extension.
+
+## Desktop (worker, any size)
+
+```powershell
+python bots/bot.py work --name desktop --hours 30
+```
+
+## Laptops (workers, small tasks only)
+
+```powershell
+python bots/bot.py work --name laptop-a --max-size S --hours 30
+python bots/bot.py work --name laptop-b --max-size S --hours 30
+```
+
+On startup each worker runs the full check (`npm install`, `npm run check`, `npm run build`) on a clean `overnight`,
+which takes a few minutes. After that it logs `waiting for the orchestrator` whenever the queue is empty.
 
 ## Safety
 
@@ -100,43 +113,51 @@ powercfg /change hibernate-timeout-ac 0
 
 On laptops, leave the lid open. To keep a log, add `| Tee-Object bot.log` to the command.
 
-## First run (while you're awake)
-
-The first tasks build the foundation everything else depends on, so watch at least the first one or two
-and read the code before leaving it.
-
-```powershell
-python bots/bot.py plan --hours 0.01 --wait 1 --max-todo 50   # one planner round
-python bots/bot.py work --hours 0.01 --minutes 45      # one task (the scaffold is slow)
-```
-
-## The next morning
+## Checking on it
 
 ```powershell
 git fetch
 git log --first-parent origin/main..origin/overnight --oneline
-git diff origin/main origin/overnight
+git ls-tree --name-only origin/overnight tasks/doing/    # who is working on what
 ```
 
 Run the app from `overnight`. If it's good, merge it into `main`. If one task is bad, revert its merge
-commit with `git revert -m 1 <commit>`. Read `tasks/failed/` to see what to rewrite or drop.
+commit with `git revert -m 1 <commit>`. Failed tasks, with the check output and the end of the Cline output,
+are in `tasks/failed/`.
 
 ## Task format
 
-You can add tasks by hand: put a file named `0000-000000_you_short-title.md` in `tasks/todo/`.
-Files are taken in name order, so that name jumps the queue.
+The orchestrator writes tasks, but you can add one by hand: put a file named `0000-000000_you_short-title.md`
+in `tasks/todo/`. Files are taken in name order, so that name jumps the queue.
 
 ```markdown
 # Short title
+Size: S
 
 ## Why
+## Read first
 ## What to change
 ## Done when
 ```
 
+Small local models do best with tasks that name the exact files to read and create, the function signatures,
+and the test cases with their expected values.
+
+A task can also carry files the coder may not change, usually the orchestrator's tests. The worker writes each one
+before Cline starts (so the agent can run it) and again afterwards (so any edit is undone). Only paths under
+`tests/` are allowed:
+
+````markdown
+## Fixed file `tests/unit/obd/example.test.ts`
+```ts
+// test code
+```
+````
+
 ## Settings
 
-`python bots/bot.py --help` lists them: run length (`--hours`, default 8), queue limit
-(`--max-todo`, default 8), time per task (`--minutes`, default 30), planner reply cap (`--max-tokens`, default none), and LM Studio
-address (`--url`).
+`python bots/bot.py --help` lists them: run length (`--hours`, default 8), largest task size (`--max-size`,
+default L), seconds between queue checks while idle (`--poll`, default 60), plan when idle (`--self-plan`),
+time per task (`--minutes`, default 30), and LM Studio address (`--url`). The planner settings (`--focus`,
+`--max-todo`, `--wait`, `--max-tokens`) apply to `bot.py plan` and `--self-plan`.
 The worker stops after 5 failures in a row.

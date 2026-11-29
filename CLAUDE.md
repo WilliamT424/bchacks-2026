@@ -27,8 +27,10 @@ SQLite or Node crypto start with `// @vitest-environment node`. The signed scan 
 - The human frontend developer owns the UI: pages and layouts in `src/app` (except `src/app/api`),
   `src/components`, `src/styles` and the Playwright tests. The UI backlog is `tasks/frontend/`.
 - This session also owns the server: `src/app/api`, `src/lib/{db,ai,enrich,parts,report,estimate,order}` and `kb/`.
-- The bots own the car side: `src/lib/{obd,sim,scan,rules}`. Their queue is `tasks/todo/`.
+- The bots own the car side: `src/lib/{obd,sim,scan}`. Their queue is `tasks/todo/`.
   Read their code before building on it, and don't edit their files unless the task needs it.
+- A Claude Code orchestrator writes the bots' tasks, reviews their merges and builds the hardest car-side
+  pieces itself, on `overnight`. Its plan and log are in [bots/orchestrator.md](bots/orchestrator.md).
 
 ## How to work here
 

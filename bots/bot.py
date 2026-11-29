@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
 """Overnight agent loops. See bots/README.md.
 
-  bot.py plan  (laptops) asks the local model for one task and pushes it.
-  bot.py work  (desktop) takes the oldest task, runs Cline, checks, and merges.
-                 It queues follow-ups, and plans its own task when the queue is empty.
+  bot.py work  claims the oldest task it may take, runs Cline, checks, and merges.
+               Several workers can run at once: a task is claimed by moving it to
+               tasks/doing/ and pushing, and the first push wins.
+               When the queue is empty it waits for the orchestrator (or plans its
+               own task with --self-plan).
+  bot.py plan  asks the local model for one task and pushes it (optional; the
+               orchestrator normally writes the tasks).
 
 This script does all the git work. The models only write plans and code.
 """
 import argparse
 import json
 import os
+import random
 import re
 import shutil
 import socket
@@ -22,9 +27,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BRANCH = "overnight"  # bots never touch main
-TODO, DONE, FAILED = (ROOT / "tasks" / n for n in ("todo", "done", "failed"))
+TODO, DOING, DONE, FAILED, PROPOSED = (
+    ROOT / "tasks" / n for n in ("todo", "doing", "done", "failed", "proposed"))
 IDEA = ROOT / ".bot-new-task.md"  # the coder leaves a follow-up task here
 MAX_FOLLOWUP_QUEUE = 60
+SIZES = "SML"  # a task's "Size:" line; workers skip tasks above their --max-size
+CLAIM_NOTE = "\n## Claimed\n"
+# A task can carry files the coder must not change, usually the orchestrator's tests:
+#   ## Fixed file `tests/unit/x.test.ts`
+#   ```ts
+#   ...
+#   ```
+FIXED_FILE = re.compile(r"^## Fixed file `([^`]+)`[ \t]*\n```[^\n]*\n(.*?)\n```", re.M | re.S)
 PROTECTED = ["bots", "tasks", "GOALS.md", "PLAN.md", "AGENTS.md", ".gitignore"]  # the coder may not change these
 
 
@@ -177,6 +191,7 @@ def run_cline(task, minutes):
         f"- Do not edit {', '.join(PROTECTED)}.\n"
         "- Do not touch files outside this repository.\n"
         "- Update README.md if setup, structure, or behaviour changes.\n"
+        "- Files under a '## Fixed file' heading are already written. Do not edit them: make them pass.\n"
         "- If you see other needed work outside this task, do not do it now. Describe ONE follow-up in "
         f"{IDEA.name} as '# Title', '## Why', '## What to change', '## Done when'.\n\n"
         + task, encoding="utf-8")
@@ -186,13 +201,18 @@ def run_cline(task, minutes):
                  "--timeout", str(minutes * 60),
                  "Read the file .bot-task.md and complete the task in it."],
                 timeout=minutes * 60 + 120)
-        log("cline finished: " + (r.stdout + r.stderr).strip()[-300:])
+        out = (r.stdout + r.stderr).strip()
+        log("cline finished: " + out[-300:])
+        return out[-1200:]
     except subprocess.TimeoutExpired:
         log("cline timed out")
+        return f"cline timed out after {minutes} minutes"
 
 
 def queue_followup():
-    """Turn the coder's follow-up note into a queued task. Call after sync()."""
+    """Save the coder's follow-up note in tasks/proposed/ for the orchestrator to review.
+
+    Proposals never go straight into todo/: unreviewed tasks are what filled the queue with noise."""
     if not IDEA.exists():
         return
     text = IDEA.read_text(encoding="utf-8", errors="replace").strip()
@@ -201,13 +221,12 @@ def queue_followup():
     slug = slugify(match.group(1)) if match else ""
     if not slug or "## Done when" not in text:
         log("follow-up was not in the task format, skipped")
-    elif slug in names(TODO, 999) + names(DONE, 999) + names(FAILED, 999):
-        log(f"follow-up already exists, skipped: {slug}")
-    elif len(list(TODO.glob("*.md"))) >= MAX_FOLLOWUP_QUEUE:
-        log("queue is full, follow-up dropped")
+    elif len(list(PROPOSED.glob("*.md"))) >= MAX_FOLLOWUP_QUEUE:
+        log("too many proposals waiting for review, follow-up dropped")
     else:
-        (TODO / f"{datetime.now():%m%d-%H%M%S}_followup_{slug}.md").write_text(text + "\n", encoding="utf-8")
-        log(f"queued follow-up: {slug}")
+        PROPOSED.mkdir(parents=True, exist_ok=True)
+        (PROPOSED / f"{datetime.now():%m%d-%H%M%S}_followup_{slug}.md").write_text(text + "\n", encoding="utf-8")
+        log(f"proposed follow-up: {slug}")
 
 
 def finish(task_path, dest, note):
@@ -219,38 +238,89 @@ def finish(task_path, dest, note):
     git("add", "-A", "--", "tasks")
 
 
+def write_fixed_files(task):
+    """Write the task's fixed files. Called before the coder runs, so it can run the orchestrator's tests,
+    and again after, so it can't weaken them to pass. Only paths under tests/ are allowed."""
+    tests = (ROOT / "tests").resolve()
+    for rel, body in FIXED_FILE.findall(task):
+        path = (ROOT / rel).resolve()
+        if not path.is_relative_to(tests):
+            log(f"ignored a fixed file outside tests/: {rel}")
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(body + "\n", encoding="utf-8")
+
+
+def task_size(text):
+    """S, M or L from the task's "Size:" line. Tasks without one count as M."""
+    match = re.search(r"^\W*size\W+([SML])\b", text, re.M | re.I)
+    return match.group(1).upper() if match else "M"
+
+
+def claim(args):
+    """Move the first task this worker may take into tasks/doing/ and push. Return its new path.
+
+    The push is the lock: if another worker (or the orchestrator) pushed first, ours is rejected,
+    so we sync and try again. Two workers can never both own a task."""
+    allowed = SIZES[:SIZES.index(args.max_size) + 1]
+    for _ in range(8):
+        sync()
+        path = next((p for p in sorted(TODO.glob("*.md"))
+                     if task_size(p.read_text(encoding="utf-8", errors="replace")) in allowed), None)
+        if path is None:
+            return None
+        DOING.mkdir(parents=True, exist_ok=True)
+        target = DOING / path.name
+        path.rename(target)
+        with target.open("a", encoding="utf-8") as f:
+            f.write(f"{CLAIM_NOTE}By `{args.name}` at {datetime.now():%Y-%m-%d %H:%M}.\n")
+        git("add", "-A", "--", "tasks")
+        slug = path.stem.split("_", 2)[-1]
+        git("commit", "-qm", f"chore: claim task {slug}\n\nWhat: {args.name} moved it to tasks/doing\n"
+            f"Why: one worker per task\nTest: not applicable")
+        if not git("push", "-q", "origin", BRANCH, check=False).returncode:
+            return target
+        log("someone else pushed first, trying again")
+        time.sleep(random.uniform(1, 5))
+    return None
+
+
 def work_once(args):
     """Return None if idle, True if the task was merged, False if it failed."""
-    sync()
-    todo = sorted(TODO.glob("*.md"))
-    if not todo:
+    claimed = claim(args)
+    if claimed is None:
         return None
-    task_path = todo[0]
-    slug = task_path.stem.split("_", 2)[-1]
-    task = task_path.read_text(encoding="utf-8")
-    branch = f"task/{task_path.stem}_{datetime.now():%H%M%S}"
+    slug = claimed.stem.split("_", 2)[-1]
+    task = claimed.read_text(encoding="utf-8").split(CLAIM_NOTE, 1)[0]
+    branch = f"task/{claimed.stem}_{datetime.now():%H%M%S}"
     base = git("rev-parse", "HEAD").stdout.strip()
     log(f"working on {slug}")
     git("checkout", "-qb", branch)
-    run_cline(task, args.minutes)
+    write_fixed_files(task)
+    cline_out = run_cline(task, args.minutes)
 
     # Whatever the agent did with git, put its file changes on the task branch.
     git("symbolic-ref", "HEAD", f"refs/heads/{branch}")
     git("reset", "-q", base)
     git("checkout", "-q", base, "--", *[p for p in PROTECTED if (ROOT / p).exists()])
     git("clean", "-qfd", "--", *PROTECTED)
+    write_fixed_files(task)  # undo any edits the coder made to them
     git("add", "-A")
 
     changed = git("diff", "--cached", "--quiet", check=False).returncode != 0
     ok, output = check() if changed else (False, "the agent changed no files")
     if changed:
         git("commit", "-qm", f"feat: {slug.replace('-', ' ')}\n\nWhat: agent implementation of "
-            f"task {task_path.name}\nWhy: queued by a planner\n"
+            f"task {claimed.name}\nWhy: queued by the orchestrator\n"
             f"Test: bots/check.py {'passed' if ok else 'FAILED'}")
         git("push", "-q", "origin", branch)
 
     sync()
-    task_path = TODO / task_path.name
+    task_path = DOING / claimed.name
+    if not task_path.exists():  # the orchestrator took the task back while we worked
+        IDEA.unlink(missing_ok=True)
+        log(f"{slug} was withdrawn while in progress; " + (f"code left on {branch}" if changed else "no code"))
+        return None
     if ok:
         ok = not git("merge", "-q", "--no-ff", "--no-commit", branch, check=False).returncode
         if not ok:
@@ -258,12 +328,15 @@ def work_once(args):
             git("merge", "--abort", check=False)
     queue_followup()  # committed together with the task result
     if ok:
-        finish(task_path, DONE, f"Merged from `{branch}`.")
+        finish(task_path, DONE, f"Merged from `{branch}` by `{args.name}`.")
         git("commit", "-qm", f"chore: merge task {slug}\n\nWhat: merged {branch}\n"
             f"Why: checks passed\nTest: bots/check.py passed")
     else:
         where = f"Code is on `{branch}`." if changed else "No branch."
-        finish(task_path, FAILED, f"{where}\n\n```\n{output}\n```")
+        note = f"{where} Worker: `{args.name}`.\n\n```\n{output}\n```"
+        if cline_out:  # tells the orchestrator why, e.g. when the agent changed no files
+            note += "\n\nEnd of the Cline output:\n\n```\n" + cline_out.replace("```", "'''") + "\n```"
+        finish(task_path, FAILED, note)
         git("commit", "-qm", f"chore: mark task {slug} failed\n\nWhat: moved to tasks/failed\n"
             f"Why: it did not pass\nTest: not applicable")
     push()
@@ -286,6 +359,12 @@ def main():
     ap.add_argument("--url", default="http://localhost:1234/v1")
     ap.add_argument("--model", help="model id; default is the first one LM Studio lists")
     ap.add_argument("--minutes", type=int, default=30, help="time limit per task")
+    ap.add_argument("--max-size", choices=list(SIZES), default="L",
+                    help="largest task size this worker takes (S for small models); default L")
+    ap.add_argument("--poll", type=int, default=60,
+                    help="seconds between queue checks while waiting for tasks")
+    ap.add_argument("--self-plan", action="store_true",
+                    help="when the queue is empty, plan a task with the local model instead of waiting")
     ap.add_argument("--max-tokens", type=int,
                     help="cap the planner reply, including thinking; default is no cap")
     args = ap.parse_args()
@@ -304,6 +383,7 @@ def main():
 
     end = time.time() + args.hours * 3600
     failures = 0
+    idle = False
     while time.time() < end:
         pause = args.wait if args.role == "plan" else 10
         try:
@@ -311,11 +391,16 @@ def main():
                 plan_once(args)
             else:
                 result = work_once(args)
-                if result is None:
+                if result is None and args.self_plan:
                     log("no tasks, thinking of one")
                     plan_once(args)
                     pause = 60
+                elif result is None:
+                    if not idle:
+                        log(f"no tasks up to size {args.max_size}, waiting for the orchestrator")
+                    idle, pause = True, args.poll
                 else:
+                    idle = False
                     failures = 0 if result else failures + 1
         except Exception as e:  # keep going through network or model hiccups
             log(f"error: {e}")
