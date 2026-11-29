@@ -36,7 +36,7 @@ If `APP_PIN` is set in the server's environment, **dealer routes** need the PIN;
 - Or send the header `x-app-pin: <pin>` on each request.
 - Without it a dealer route answers `401 pin_required`: send the user to the PIN screen.
 
-Public (no PIN): `/api/pin`, `/api/report/:token`, `/api/reports/**`, `/api/report-key`, `/api/demo/**` (except `POST /api/demo/reset`, which deletes data).
+Public (no PIN): `/api/pin`, `/api/report/:token`, `/api/reports/**`, `/api/handover/:sessionId`, `/api/report-key`, `/api/demo/**` (except `POST /api/demo/reset`, which deletes data).
 
 ## Types to import
 
@@ -118,6 +118,7 @@ New York DMV page; the per-test `hint`s are not taken from a cited page.
 | `scan` | `ScanResult \| null` | PUT scan |
 | `vehicle` | `VehicleInfo \| null` | VIN decoded or typed in (stays null if the VIN can't be read) |
 | `recalls` | `Recall[] \| null` | recalls were looked up (`null`: not checked; `[]`: none listed) |
+| `recallsCheckedAt` | `string \| null` | when the list was fetched from its source (a cached list keeps that time); null if not checked, or stored before this was kept |
 | `redFlags` | `RedFlag[] \| null` | PUT scan (sorted high → info) |
 | `confidence` | `{ level: "low"\|"medium"\|"high", label, why: string[] (≤ 2) } \| null` | PUT scan |
 | `headline` | `{ dealer: string, customer: string } \| null` | PUT scan |
@@ -252,6 +253,13 @@ odometer and vehicle still match the appraisal.
 signed report, newest first; `[]` when this scan is not signed. `handover`: the newest report this appraisal signed
 from a scan before its current one, for `POST /api/reports/:reportId/compare`; `null` if there is none.
 
+### POST · DELETE /api/appraisals/:id/handover-session
+
+Live handover check. `POST` → `201 { sessionId, url }` for the newest signed report; `url` is the QR target
+`/handover/<sessionId>`. A session already running for that report is returned unchanged; one for an older report
+ends. Errors: `404 not_found`, `409 signed_report_required`, `500 report_generation_failed`.
+`DELETE` → `204`, ends the appraisal's session.
+
 ### POST /api/vin · POST /api/recalls
 
 `POST /api/vin { vin }` → `200 VehicleInfo`; errors `400`, `404 vin_not_decoded`, `503 lookup_unavailable`.
@@ -295,6 +303,15 @@ Errors: `404 not_found`, `410 expired`, `410 revoked`.
 
 `GET /api/reports/:reportId` → `200 { payload, signature, kid }`; `404 report_not_found`.
 `GET /api/report-key` → `200 { kid, alg: "ES256", jwk }` for checking in the browser.
+
+### GET /api/handover/:sessionId
+
+Public, always `200`: `{ state: "ended" | "expired" | "not_found" }`, or for a running session
+`{ state: "live", code, secondsLeft, reportId, summary: { vehicle, vin, scannedAt, demo, scanComplete, selfTests: { complete, total, notFinished } } }`.
+`code` is the 6-digit session check code both phones show. `summary` comes from the signed report, and only while it
+verifies; `vin` is the one read from the car. Sessions last 10 minutes and live in server memory, so a restart ends
+them. Poll every few seconds and hide the code when answers stop (`handoverScreen()` in
+`src/lib/report/handoverView.ts`).
 
 ### Verify: the four states
 
@@ -379,7 +396,7 @@ means the browser raises it (scan, Bluetooth, verify outcomes) and the API never
 | `invalid_json`, `invalid_request`, `unknown_cause` | 400 | `bluetooth_unsupported`, `insecure_context`, `picker_cancelled` | — |
 | `pin_required`, `pin_invalid` | 401 | `adapter_not_found`, `car_not_responding`, `bus_error` | — |
 | `not_found`, `scenario_not_found`, `vin_not_decoded`, `report_not_found` | 404 | `unsupported_protocol`, `disconnected`, `scan_timeout` | — |
-| `scan_required`, `diagnosis_required` | 409 | `vin_unreadable`, `data_unsupported`, `scan_incomplete` | — |
+| `scan_required`, `diagnosis_required`, `signed_report_required` | 409 | `vin_unreadable`, `data_unsupported`, `scan_incomplete` | — |
 | `expired`, `revoked` (share links) | 410 | `scan_failed`, `command_blocked` | — |
 | `stored_data_invalid`, `internal_error`, `report_generation_failed`, `report_verification_failed` | 500 | `report_modified`, `report_unverifiable` | — |
 | `lookup_unavailable` | 503 | | |

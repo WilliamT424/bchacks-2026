@@ -20,6 +20,7 @@ const BY_FLAG: Partial<Record<RedFlagId, string>> = {
     "The car's own distance reading doesn't match the odometer that was entered. Are there service records that show the mileage?",
   "RF-BATTERY": "How old is the battery, and has the car had any trouble starting?",
   "RF-NETWORK": "Some of the car's computers did not answer. Has there been electrical work or body repair?",
+  "RF-CODES-UNREAD": "The trouble codes weren't all read. Can the car be scanned again before you decide?",
   "RF-RECALLS": "Have the open recalls been done? Ask for the dealer's recall paperwork.",
   "RF-SCAN-INCOMPLETE": "The scan didn't finish. Can the car be scanned again before you decide?",
 };
