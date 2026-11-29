@@ -66,7 +66,7 @@ export function SignedReport({ appraisalId }: { appraisalId: string }) {
           <p className="break-all text-center font-mono-code text-xs">{report.url}</p>
           {/localhost|127\.0\.0\.1/.test(report.url) && (
             <p className="text-center text-sm text-[var(--warn)]">
-              Another phone can&apos;t open a localhost link. Open the app by this computer&apos;s network address, then create the report again.
+              This link only opens on this phone. For another phone to scan it, the app has to be opened at a public HTTPS address.
             </p>
           )}
           <div className="flex flex-wrap justify-center gap-3">

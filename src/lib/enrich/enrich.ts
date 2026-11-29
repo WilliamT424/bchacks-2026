@@ -25,6 +25,12 @@ export async function lookupRecalls(vehicle: VehicleInfo, opts: EnrichOptions = 
   }
 }
 
+// What to store: null means "not checked" (no vehicle, or the lookup failed), so no screen can read an empty list as
+// "no recalls".
+export function checkedRecalls(vehicle: VehicleInfo | null, recalls: Recall[], notices: string[]): Recall[] | null {
+  return vehicle && !notices.includes(NOTICES.recallsOffline) ? recalls : null;
+}
+
 // A vehicle the user typed in wins over the VIN decode.
 export async function enrichScan(
   scan: ScanResult,
