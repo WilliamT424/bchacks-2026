@@ -78,6 +78,14 @@ nothing new is stored or signed. A value that was not read shows as unavailable.
 The page is public, so **anyone with one report link can find the car's other signed reports**, including any that
 carry offer math.
 
+## Inspection packet
+
+`/appraisal/<id>/handoff` (dealer screen, linked from findings) puts one scan on a page a mechanic can be handed as a
+printout or PDF (`src/lib/report/handoff.ts`): vehicle, codes, reset history, self-tests, sensor readings and failed
+checks; then, kept apart, the app's warnings, recalls with their source, and fixed questions for the mechanic. It has
+no customer name and no AI text. When the scan has a signed report, the saved copy carries its verify QR code; the
+sensor readings and recall details are not part of what is signed. Nothing new is stored.
+
 ## Link preview card
 
 A shared verify link shows a preview card (`src/app/verify/[reportId]/opengraph-image.tsx`, words from
