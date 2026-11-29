@@ -2,7 +2,7 @@
 
 Last updated 2026-11-29. This file is for the frontend team and any coding agent working on the UI. It summarises what has been decided, what already exists, and what to build next.
 
-Read in this order: `CLAUDE.md`, `AGENTS.md` (rules that must never be broken), this file, `docs/api.md` (once it lands, see "Backend status"), `docs/signed-report.md`, then PLAN.md §16 (UI spec). PLAN.md is large: list its headings with `grep -n "^##" PLAN.md` and read only the sections you need.
+Read in this order: `CLAUDE.md`, `AGENTS.md` (rules that must never be broken), this file, `docs/api.md` (every route, field and error code), `docs/scan-format.md`, `docs/signed-report.md`, then PLAN.md §16 (UI spec). PLAN.md is large: list its headings with `grep -n "^##" PLAN.md` and read only the sections you need.
 
 ## 1. What we're building now
 
@@ -61,9 +61,9 @@ What stays: plug in, scan, red flags (the "codes cleared 9 miles ago" reveal ope
 
 ## 5. Backend status: what you can call
 
-Everything is one Next.js app, so the base URL is `/api` on the same server and no CORS is needed. Errors always look like `{ "error": { "code", "message" } }`. If `APP_PIN` is set, call `POST /api/pin {pin}` once and a cookie unlocks the dealer routes. Report and verify routes are public.
+The backend is finished for the frontend's needs. `docs/api.md` is the full reference: every route, request, response, nullable field and error code, with curl examples. Everything is one Next.js app, so the base URL is `/api` on the same server and no CORS is needed. Errors always look like `{ "error": { "code", "message", "action" } }`; build error screens from `src/lib/errors/catalog.ts`, never from your own strings. If `APP_PIN` is set, call `POST /api/pin {pin}` once and a cookie unlocks the dealer routes. Report, verify and demo routes are public.
 
-**Working now (on this branch):**
+The main routes:
 
 | Purpose | Route |
 |---|---|
@@ -79,21 +79,35 @@ Everything is one Next.js app, so the base URL is `/api` on the same server and 
 | **Signed report** | `POST /api/appraisals/:id/report` → `{reportId, url: "/verify/<reportId>", payload, signature, kid}` |
 | Fetch a signed report | `GET /api/reports/:reportId` → `{payload, signature, kid}` |
 | Public key | `GET /api/report-key` → `{kid, alg: "ES256", jwk}` |
-| Check an uploaded copy | `POST /api/reports/verify {payload, signature, kid}` → `{valid, reason}` |
+| Check an uploaded copy | `POST /api/reports/verify {payload, signature, kid}` → `{status, valid, reason}` |
+| **Verify by ID** (the QR page) | `GET /api/reports/:reportId/verify` → `{status, reason, message, report?}`, always HTTP 200 |
+| Scan progress | `PUT /api/appraisals/:id/scan-status {status: "scanning" \| "scan_failed", error?}` |
+| Demo scenarios | `GET /api/demo/scenarios`, `GET /api/demo/scenarios/:id/scan` → `{demo, notice, scan, failure}` |
+| Demo appraisal in one call | `POST /api/demo/appraisals {scenarioId}` → `{id}` |
+| Valid and edited report | `POST /api/demo/report-examples {scenarioId?}` → `{valid, tampered}` (label the second "an edited copy" on screen) |
 
-**Being finished now on branch `backend/handoff`** (check `git log` or ask before relying on these; `docs/api.md` will document everything when it lands):
+**Verify `status` is exactly one of four values**, one per UI state:
 
-- **Red-flag rules,** trade-in confidence and neutral dealer and customer wording. Until this merges, `redFlags` is always empty.
-- **Demo scans for every screen without a car:** `cleared-jetta` (hero), `misfire-f150`, `lean-camry`, `clean-civic`, `incomplete-scan`, `failed-scan`.
-- **Demo routes:**
-  - `GET /api/demo/scenarios`
-  - `GET /api/demo/scenarios/:id/scan`
-  - `POST /api/demo/appraisals {scenarioId}`: one call that creates the appraisal and saves the scan
-  - `POST /api/demo/report-examples`: a valid signed report and a tampered copy
-- **`GET /api/reports/:reportId/verify`:** returns `status` as exactly one of `verified`, `modified`, `not_found` or `unable_to_verify`, which map to the four UI states.
-- **New appraisal statuses** `scanning` and `scan_failed`, via `PUT /api/appraisals/:id/scan-status`.
-- **One shared error catalog** in `src/lib/errors/catalog.ts`, with neutral messages and suggested actions, Bluetooth and scan errors included. Use it for every error screen instead of writing your own messages.
-- **`docs/api.md`, `docs/scan-format.md`, and `npm run db:reset`.**
+| `status` | Show |
+|---|---|
+| `verified` | Verified: unchanged since the scan on {date} |
+| `modified` | Changed: this report was edited after signing |
+| `not_found` | Report not found |
+| `unable_to_verify` | Unable to verify |
+
+`checkReportInBrowser()` in `src/lib/report/` gives the same four answers on the device.
+
+**Red flags work now.** PUT scan, GET appraisal and signed reports carry `redFlags`, `confidence` (High/Medium/Low with a "why") and a `headline`. The hero demo gets "Codes cleared 9 mi ago. P0420 still in permanent memory…". The rules are in `src/lib/rules` and also run in the browser, if you want instant results before the server answers. An incomplete scan caps confidence at Medium.
+
+**Demo scenarios** (in `src/lib/demo/scenarios`, all labelled demo data):
+- `cleared-jetta`: the hero
+- `misfire-f150`
+- `lean-camry`
+- `clean-civic`: no codes
+- `incomplete-scan`
+- `failed-scan`: no scan, just an error
+
+**Dev data:** `npm run db:reset` deletes the local database. It keeps the signing key, so old reports still verify.
 
 ## 6. What to build, in order
 
