@@ -46,7 +46,7 @@ export default function EstimatePage() {
 
   if (!data || !estimate || !diagnosis) {
     return (
-      <PageShell title="Repair estimate" back={back}>
+      <PageShell steps={{ appraisalId: id, current: "estimate" }} title="Repair estimate" back={back}>
         {error ? (
           <ErrorState error={error} onRetry={load} />
         ) : !data ? (
@@ -101,7 +101,7 @@ export default function EstimatePage() {
   }
 
   return (
-    <PageShell
+    <PageShell steps={{ appraisalId: id, current: "estimate" }}
       title="Repair estimate"
       back={back}
       footer={

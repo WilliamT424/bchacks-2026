@@ -4,6 +4,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Severity } from "@/lib/rules/types";
 import type { ApiFailure } from "./api";
+import type { StepId } from "./appraisalSteps";
+import { StepBar } from "./StepBar";
 
 const pressable = "transition-[background-color,border-color,color,opacity,transform] duration-150 ease-out active:scale-[0.98]";
 const disabled = "disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100";
@@ -30,6 +32,7 @@ export function PageShell({
   action,
   footer,
   light = false,
+  steps,
   children,
 }: {
   /** Older screens still pass an all-caps eyebrow; it is no longer shown. */
@@ -40,6 +43,8 @@ export function PageShell({
   action?: ReactNode;
   footer?: ReactNode;
   light?: boolean;
+  // Shows the appraisal step bar (issue #36) on appraisal screens.
+  steps?: { appraisalId: string; current: StepId };
   children: ReactNode;
 }) {
   return (
@@ -60,6 +65,7 @@ export function PageShell({
         </header>
       )}
       <main id="main" className="mx-auto w-full max-w-[720px] flex-1 px-4 pb-12 pt-6 sm:px-6">
+        {steps && <StepBar appraisalId={steps.appraisalId} current={steps.current} />}
         <h1 className="text-[32px] font-bold leading-tight tracking-tight sm:text-[34px]">{title}</h1>
         {subtitle && <div className="mt-1 text-[15px] text-muted">{subtitle}</div>}
         <div className="mt-6 space-y-8">{children}</div>
@@ -73,7 +79,8 @@ export function PageShell({
   );
 }
 
-/** A grouped section: title outside the card, an optional count on the right and a footnote below. */
+/** A grouped section: title outside the card, an optional count on the right and a footnote below.
+ *  `id` makes the panel a link target, e.g. #share for the step bar (issue #36). */
 export function Panel({
   title,
   aside,
@@ -92,7 +99,7 @@ export function Panel({
   children: ReactNode;
 }) {
   return (
-    <section id={id}>
+    <section id={id} className="scroll-mt-20">
       {title && (
         <div className="mb-2 flex items-baseline justify-between gap-3 px-1">
           <h2 className="text-xl font-semibold tracking-tight">{title}</h2>

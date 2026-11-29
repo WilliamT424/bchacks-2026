@@ -117,7 +117,7 @@ export default function OrderPage() {
 
   if (!data || !order || !diagnosis) {
     return (
-      <PageShell title="Parts order" back={back}>
+      <PageShell steps={{ appraisalId: id, current: "order" }} title="Parts order" back={back}>
         {error ? (
           <ErrorState error={error} onRetry={load} />
         ) : !data ? (
@@ -168,7 +168,7 @@ export default function OrderPage() {
   return (
     <>
       <div className="print:hidden">
-        <PageShell
+        <PageShell steps={{ appraisalId: id, current: "order" }}
           title="Parts order"
           subtitle={
             <span className="tnum">

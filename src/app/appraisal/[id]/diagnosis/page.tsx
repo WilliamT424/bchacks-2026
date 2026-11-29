@@ -158,7 +158,7 @@ export default function DiagnosisPage() {
 
   if (!result) {
     return (
-      <PageShell title="Likely repairs" back={back}>
+      <PageShell steps={{ appraisalId: id, current: "repairs" }} title="Likely repairs" back={back}>
         {error ? (
           <ErrorState error={error} onRetry={load} />
         ) : step ? (
@@ -181,7 +181,7 @@ export default function DiagnosisPage() {
   const count = diagnosis.findings.length;
 
   return (
-    <PageShell
+    <PageShell steps={{ appraisalId: id, current: "repairs" }}
       title="Likely repairs"
       subtitle={count > 0 ? `${count} fault code${count === 1 ? "" : "s"} to look at` : undefined}
       back={back}

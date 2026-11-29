@@ -143,7 +143,7 @@ export function BluetoothScan({ extraServices }: { extraServices: Array<number |
   const busy = phase === "connecting" || phase === "scanning";
 
   return (
-    <PageShell
+    <PageShell steps={{ appraisalId: id, current: "scan" }}
       title={phase === "done" ? "Scan complete" : busy ? "Scanning…" : "Connect adapter"}
       back={{ href: `/appraisal/${id}/connect`, label: busy ? "Cancel" : "Back" }}
     >

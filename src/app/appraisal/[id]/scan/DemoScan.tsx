@@ -95,7 +95,7 @@ export function DemoScan({ scenarioId }: { scenarioId: string }) {
   const states: StepState[] = STEPS.map((_, i) => (i < done ? "done" : i === done ? (error ? "failed" : "running") : "waiting"));
 
   return (
-    <PageShell
+    <PageShell steps={{ appraisalId: id, current: "scan" }}
       title={done === STEPS.length ? "Scan complete" : error ? "Scan stopped" : "Scanning…"}
       subtitle={demo?.notice}
       back={{ href: `/appraisal/${id}/connect`, label: "Cancel" }}

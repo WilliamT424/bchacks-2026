@@ -26,7 +26,7 @@ export default function ConnectPage() {
   useEffect(load, [load]);
 
   return (
-    <PageShell title="Connect the car" back={{ href: "/", label: "Home" }}>
+    <PageShell steps={{ appraisalId: id, current: "scan" }} title="Connect the car" back={{ href: "/", label: "Home" }}>
       <UnsavedScanOffer appraisalId={id} onUploaded={() => router.push(`/appraisal/${id}/findings`)} />
       <Panel title="Bluetooth adapter">
         <div className="flex gap-3">

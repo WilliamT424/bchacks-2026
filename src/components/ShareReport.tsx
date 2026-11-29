@@ -50,7 +50,7 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
   }
 
   return (
-    <Panel title="Customer report" note="A plain-language report for the customer. It leaves out their name, the VIN and your notes.">
+    <Panel title="Customer report" id="share" note="A plain-language report for the customer. It leaves out their name, the VIN and your notes.">
       {error && (
         <div className="mb-4">
           <ErrorState error={error} />
