@@ -144,3 +144,6 @@ describe("a bad answer inside a scan step", () => {
 
 ## Claimed
 By `desktop` at 2026-11-29 00:07.
+
+## Result
+Merged from `task/2100-050_audit_scan-steps-survive-one-bad-read_000751` by `desktop`.
