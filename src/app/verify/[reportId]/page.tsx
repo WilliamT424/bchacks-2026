@@ -1,47 +1,23 @@
 "use client";
 
 import { ShieldCheck } from "lucide-react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { api, ApiFailure, asFailure } from "@/components/api";
+import { ApiFailure, asFailure } from "@/components/api";
 import { HandoverCheck } from "@/components/HandoverCheck";
 import { RepairProofPanel } from "@/components/RepairProofPanel";
 import { ReportFacts } from "@/components/ReportFacts";
 import { ReportPhotos } from "@/components/ReportPhotos";
 import { SaveAsPdf } from "@/components/SaveAsPdf";
-import { ErrorState, Loading, Notice, PageShell, Panel } from "@/components/ui";
-import { VerifyBanner, type Verdict } from "@/components/VerifyBanner";
-import { SignedReportPayloadSchema, type SignedReportPayload } from "@/lib/report/payload";
-import { checkReportInBrowser, type PublicJwk } from "@/lib/report/verifyBrowser";
+import { ErrorState, Loading, Notice, PageShell, Panel, secondaryButton } from "@/components/ui";
+import { VerifyBanner } from "@/components/VerifyBanner";
+import { verifyReport, type VerifyResult } from "@/components/verifyReport";
 import { sellerQuestions } from "@/lib/rules/sellerQuestions";
-
-type ServerCheck = Verdict & { report?: { payload: unknown; signature: string; kid: string } };
-
-type Result = { verdict: Verdict; report: SignedReportPayload | null; checkedOnDevice: boolean };
-
-async function verify(reportId: string): Promise<Result> {
-  const server = await api<ServerCheck>(`/reports/${encodeURIComponent(reportId)}/verify`);
-  let verdict: Verdict = server;
-  let checkedOnDevice = false;
-  // WebCrypto only exists on https and localhost; without it the server's answer stands.
-  if (server.report && globalThis.crypto?.subtle) {
-    try {
-      const key = await api<{ kid: string; jwk: PublicJwk }>("/report-key");
-      const device = await checkReportInBrowser(server.report, key);
-      checkedOnDevice = true;
-      // A pass needs both checks to agree.
-      if (server.status === "verified") verdict = device;
-    } catch {
-      checkedOnDevice = false;
-    }
-  }
-  const parsed = SignedReportPayloadSchema.safeParse(server.report?.payload);
-  return { verdict, report: parsed.success ? parsed.data : null, checkedOnDevice };
-}
 
 export default function VerifyPage() {
   const { reportId } = useParams<{ reportId: string }>();
-  const [result, setResult] = useState<Result | null>(null);
+  const [result, setResult] = useState<VerifyResult | null>(null);
   const [error, setError] = useState<ApiFailure | null>(null);
   // The dealer arrives from an appraisal (?from=id) and needs a way back; a buyer scanning the QR code does not.
   const [from, setFrom] = useState<string | null>(null);
@@ -56,7 +32,7 @@ export default function VerifyPage() {
 
   const load = useCallback(() => {
     setError(null);
-    verify(reportId)
+    verifyReport(reportId)
       .then(setResult)
       .catch((err) => setError(asFailure(err)));
   }, [reportId]);
@@ -115,6 +91,11 @@ export default function VerifyPage() {
           )}
           {result.report && result.verdict.status === "verified" && result.report.photos && <ReportPhotos reportId={reportId} />}
           {result.report && <ReportFacts report={result.report} />}
+          {result.report && result.verdict.status === "verified" && (
+            <Link href={`/verify/compare?a=${reportId}`} className={`${secondaryButton} w-full print:hidden`}>
+              Compare with another car
+            </Link>
+          )}
         </>
       )}
     </PageShell>
