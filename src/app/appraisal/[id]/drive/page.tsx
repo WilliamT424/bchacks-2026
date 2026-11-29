@@ -14,6 +14,7 @@ import { demoDriveForVin, recordDemoDrive } from "@/lib/drive/demoRun";
 import type { DriveRecording, DriveSample } from "@/lib/drive/types";
 import type { Units } from "@/lib/rules/types";
 import type { DemoDrive } from "@/lib/sim/drives";
+import { CameraPreview } from "./CameraPreview";
 import { DriveResults, reading } from "./DriveResults";
 import { LiveAlertList } from "./LiveAlertList";
 
@@ -78,6 +79,8 @@ function Recorder({ drive, units, scannedAt, shell }: { drive: DemoDrive; units:
       }
     >
       <Notice tone="warn">Demo data, not a real drive. It plays {SPEED}× faster than real time.</Notice>
+
+      <CameraPreview />
 
       {recording ? (
         <Panel>
