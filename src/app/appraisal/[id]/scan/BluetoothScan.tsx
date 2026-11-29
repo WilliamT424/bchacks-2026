@@ -7,6 +7,7 @@ import { api, ApiFailure, asFailure } from "@/components/api";
 import { dropScan, keepScan } from "@/components/unsavedScan";
 import { UnsavedScanOffer } from "@/components/UnsavedScanOffer";
 import { ErrorState, Loading, PageShell, Panel, primaryButton, secondaryButton } from "@/components/ui";
+import { alertScanDone } from "@/components/scanAlert";
 import { useWakeLock } from "@/components/useWakeLock";
 import { ERROR_CATALOG, scanErrorFor } from "@/lib/errors/catalog";
 import { DEFAULT_BLE_SERVICES, isWebBluetoothSupported, WebBluetoothTransport } from "@/lib/obd/transports/webbluetooth";
@@ -67,6 +68,8 @@ export function BluetoothScan({ extraServices }: { extraServices: Array<number |
     unsavedRef.current = false;
     setStep("enrich", "done");
     if (!mounted.current) return;
+    // Buzz so the appraiser walking around the car knows it's done (issue #34).
+    alertScanDone(result.complete ? "success" : "partial");
     if (result.complete) {
       setPhase("done");
       router.replace(`/appraisal/${id}/findings`);
@@ -107,10 +110,15 @@ export function BluetoothScan({ extraServices }: { extraServices: Array<number |
   async function showFailure(err: unknown) {
     setStates((current) => current.map((state) => (state === "running" ? "failed" : state)));
     setPhase(resume() ? "partial" : "ready");
-    if (err instanceof ApiFailure) return setError(err);
+    if (err instanceof ApiFailure) {
+      alertScanDone("failure");
+      return setError(err);
+    }
     const failure = err instanceof ScanFailedError ? { code: err.code, message: err.message, action: err.action, step: err.step } : scanErrorFor(err);
     setError(new ApiFailure(failure.message, failure.code, failure.action));
     if (failure.code !== "picker_cancelled") {
+      // Not when the user closed the device list themselves: they're looking at the screen.
+      alertScanDone("failure");
       await api(`/appraisals/${id}/scan-status`, "PUT", { status: "scan_failed", error: failure }).catch(() => undefined);
     }
   }
