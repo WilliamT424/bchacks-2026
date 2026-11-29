@@ -3,6 +3,7 @@
 // bottom toolbar and the report panel say the same thing (issue #129).
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
+import { handedOver } from "@/components/kiosk";
 
 export type Issued = { reportId: string; url: string; payload: unknown; signature: string; kid: string };
 
@@ -29,6 +30,7 @@ export function useSignedReport(appraisalId: string, version: string | undefined
     setError(null);
     try {
       setReport(await api<Issued>(`/appraisals/${appraisalId}/report`, "POST", {}));
+      handedOver();
     } catch (err) {
       setError(asFailure(err));
     } finally {

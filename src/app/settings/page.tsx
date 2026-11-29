@@ -2,6 +2,9 @@
 
 import { Bluetooth, Lock, ShieldCheck, Smartphone } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useKiosk } from "@/components/kiosk";
+import { KioskSettings } from "@/components/KioskSettings";
+import { PinForm } from "@/components/PinForm";
 import { IconTile, inputClass, labelClass, PageShell, Panel, Row, Rows } from "@/components/ui";
 import { APP_NAME } from "@/lib/brand";
 import { isWebBluetoothSupported } from "@/lib/obd/transports/webbluetooth";
@@ -17,6 +20,9 @@ function bluetoothStatus(): string {
 }
 
 export default function SettingsPage() {
+  const kiosk = useKiosk();
+  // On a kiosk the settings stay behind the PIN, again on every visit.
+  const [unlocked, setUnlocked] = useState(false);
   const [model, setModel] = useState("");
   const [bluetooth, setBluetooth] = useState("Checking…");
 
@@ -49,6 +55,22 @@ export default function SettingsPage() {
     } catch {
       // not saved on this device
     }
+  }
+
+  useEffect(() => {
+    if (kiosk === false) setUnlocked(true);
+  }, [kiosk]);
+
+  if (kiosk === null || (kiosk && !unlocked)) {
+    return (
+      <PageShell title="Settings" back={{ href: "/", label: "Home" }}>
+        {kiosk && (
+          <Panel title="Staff only" note="Kiosk mode is on. Enter the PIN to open settings.">
+            <PinForm submitLabel="Open settings" onPin={() => setUnlocked(true)} />
+          </Panel>
+        )}
+      </PageShell>
+    );
   }
 
   return (
@@ -104,6 +126,8 @@ export default function SettingsPage() {
           />
         </Rows>
       </Panel>
+
+      <KioskSettings />
 
       <Panel title="Reports" flush>
         <Rows icons>

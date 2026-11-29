@@ -7,6 +7,8 @@ import { useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
 import { appraisalDate } from "@/components/appraisalDate";
 import { filterAppraisals, isFiltering, NO_FILTER, statusesIn, type AppraisalFilter } from "@/components/appraisalFilter";
+import { useKiosk } from "@/components/kiosk";
+import { KioskHome } from "@/components/KioskHome";
 import { NavBar, PAGE_TITLE_ID } from "@/components/NavBar";
 import {
   ErrorState,
@@ -76,6 +78,13 @@ const chip =
   "inline-flex min-h-11 items-center gap-2 rounded-full bg-fill px-4 text-[15px] font-medium text-fg transition-colors hover:bg-fill-strong";
 
 export default function Home() {
+  const kiosk = useKiosk();
+  // Nothing until the device says which it is: history must not flash up on a kiosk.
+  if (kiosk === null) return <div className="min-h-screen bg-bg" />;
+  return kiosk ? <KioskHome /> : <Dashboard />;
+}
+
+function Dashboard() {
   const router = useRouter();
   const [startingDemo, setStartingDemo] = useState(false);
   const [demoError, setDemoError] = useState("");

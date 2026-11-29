@@ -9,7 +9,7 @@
 - **Tech stack:** Next.js, TypeScript, Tailwind, SQLite, Claude API, Web Bluetooth (see [PLAN.md](PLAN.md))
 - **Event:** AFTERLIFE hackathon, "Give old tech a second life"
 - **Demo:** _link to video or deployed app_
-- **Status:** backend API working in demo mode (appraisals, scan storage, red flags and trade-in confidence, VIN and recalls, AI diagnosis, parts, estimate, parts order CSV, share links, signed scan reports); demo flow works from the home demo button or new appraisal through scan, findings, diagnosis, estimate, parts order, customer report link, signed report QR code and verify page; verify links carry a preview card for chat apps; sellers can copy a listing summary; the signed report panel, verify page and customer report say the scan was read-only; Bluetooth scanning works on one real car (dropping and reconnecting tested against a fake adapter only); a Bluetooth scan that fails to upload is kept on the phone and offered again
+- **Status:** backend API working in demo mode (appraisals, scan storage, red flags and trade-in confidence, VIN and recalls, AI diagnosis, parts, estimate, parts order CSV, share links, signed scan reports); demo flow works from the home demo button or new appraisal through scan, findings, diagnosis, estimate, parts order, customer report link, signed report QR code and verify page; verify links carry a preview card for chat apps; sellers can copy a listing summary; a PIN-protected kiosk mode for a service desk; the signed report panel, verify page and customer report say the scan was read-only; Bluetooth scanning works on one real car (dropping and reconnecting tested against a fake adapter only); a Bluetooth scan that fails to upload is kept on the phone and offered again
 - **Test drive:** from the findings screen, the Jetta and Civic demo cars play a scripted drive and show what it found; real cars are not supported yet
 
 ## Getting started
@@ -65,6 +65,19 @@ ANTHROPIC_API_KEY=your-key-here
 
 Web Bluetooth needs HTTPS on the phone, so reach the laptop through an HTTPS tunnel; share and report links
 follow the address the phone used (the `x-forwarded-host` header).
+
+### Kiosk mode (a phone left at the service desk)
+
+1. Set `APP_PIN` on the server and restart it. Kiosk mode can't be switched on without a PIN.
+2. On the phone, open Settings, enter the PIN under **Kiosk mode** and turn it on.
+3. Leave the phone on its charger. It shows one **Start check-in** button; after a report is signed or a customer link
+   is made, it returns there after 45 seconds (**More time** restarts the count), and Back no longer opens that
+   appraisal.
+4. To leave: **Staff**, enter the PIN, **Turn off kiosk mode**.
+
+The screen dims after 2 minutes without a touch. It is kept on only while charging, in browsers that report charging
+(Chrome on Android does). Kiosk mode hides screens on this device; it is not a locked-down device: use Android's app
+pinning to keep people inside the browser. The staff sign-in lasts 12 hours, then check-in asks for the PIN again.
 
 ### Scanning a real car
 

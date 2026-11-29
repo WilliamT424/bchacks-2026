@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { KioskGuard } from "@/components/KioskGuard";
 import { APP_DESCRIPTION, APP_NAME } from "@/lib/brand";
 import "@/styles/globals.css";
 
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         {children}
+        <KioskGuard />
       </body>
     </html>
   );
