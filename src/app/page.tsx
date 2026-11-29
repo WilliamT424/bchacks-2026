@@ -2,7 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { api, asFailure } from "@/components/api";
+import { secondaryButton } from "@/components/ui";
 
 type AppraisalSummary = {
   id: string;
@@ -60,6 +63,9 @@ function PixelLogo() {
 }
 
 export default function Home() {
+  const router = useRouter();
+  const [startingDemo, setStartingDemo] = useState(false);
+  const [demoError, setDemoError] = useState("");
   const [appraisals, setAppraisals] = useState<AppraisalSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -95,25 +101,7 @@ export default function Home() {
   }
 
   useEffect(() => {
-    async function initialize() {
-      try {
-        const response = await fetch("/api/pin");
-        const data = await response.json();
-
-        if (data.required) {
-          setPinRequired(true);
-          setLoading(false);
-          return;
-        }
-
-        await loadAppraisals();
-      } catch {
-        setError("Couldn't connect to Trade-In Truth.");
-        setLoading(false);
-      }
-    }
-
-    initialize();
+    loadAppraisals();
   }, []);
 
   async function unlock() {
@@ -141,6 +129,19 @@ export default function Home() {
       setPinError("Couldn't unlock the app. Try again.");
     } finally {
       setUnlocking(false);
+    }
+  }
+
+  async function startDemo() {
+    setStartingDemo(true);
+    setDemoError("");
+
+    try {
+      const demo = await api<{ id: string }>("/demo/appraisals", "POST", { scenarioId: "cleared-jetta" });
+      router.push(`/appraisal/${demo.id}/findings`);
+    } catch (err) {
+      setDemoError(asFailure(err).message);
+      setStartingDemo(false);
     }
   }
 
@@ -265,6 +266,15 @@ export default function Home() {
                     →
                   </span>
                 </Link>
+
+                <button type="button" onClick={startDemo} disabled={startingDemo} className={`${secondaryButton} mt-3`}>
+                  {startingDemo ? "STARTING DEMO..." : "TRY DEMO CAR"}
+                </button>
+                {demoError && (
+                  <p role="alert" className="mt-2 text-sm text-[var(--bad)]">
+                    {demoError}
+                  </p>
+                )}
 
                 <p className="mt-3 font-mono-code text-[10px] tracking-wider text-[var(--text-faint)]">
                   CONNECT / SCAN / VERIFY
