@@ -30,7 +30,7 @@ function Checked({ name, id, result }: { name: string; id: string; result: Verif
             : `${result.verdict.message} Its details are not shown.`}
         </p>
         <Link href={`/verify/${id}`} className="mt-1 inline-flex min-h-11 items-center text-[15px] text-accent">
-          Open {name.toLowerCase()}
+          Open {name.replace("Report", "report")}
         </Link>
       </div>
     </li>
