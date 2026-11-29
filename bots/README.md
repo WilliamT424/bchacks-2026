@@ -178,3 +178,39 @@ The worker stops after 5 failures in a row.
 calls (cyan) and tool output (yellow). It reads Cline's session files in `~/.cline/data/sessions` and changes
 nothing. Run it from your main repo, not the bot clone (the bot deletes untracked files there).
 `--all` starts from the beginning of the current task, `--list` lists recent sessions, and `<id>` prints one.
+
+## Local orchestrator (optional)
+
+`bots/local_orchestrator.py` does the routine orchestrator jobs with a local model, so workers don't sit idle:
+
+1. Returns tasks left in `tasks/doing/` for over `--stale-minutes` (default 120) to `tasks/todo/`. No model needed.
+2. While fewer than `--min-todo` (default 2) tasks are queued, reviews the oldest `tasks/proposed/` file
+   (accept into `todo/` with a Size line, or move to `tasks/rejected/` with a reason), or else writes one new task
+   from `GOALS.md` and `bots/orchestrator.md`.
+
+It only moves or adds files under `tasks/` and pushes to `overnight`. It shares the worker's model and takes turns
+with it: before asking the model, it waits until no Cline run is in progress on that machine. Run it from your main
+repo against its own clone:
+
+```powershell
+git clone -b overnight https://github.com/WilliamT424/bchacks-2026.git C:\Users\you\orch-clone
+type nul > C:\Users\you\orch-clone\.botclone
+python bots\local_orchestrator.py --repo C:\Users\you\orch-clone --dry-run --once   # preview one round
+python bots\local_orchestrator.py --repo C:\Users\you\orch-clone
+```
+
+Tell the Claude Code orchestrators when one is running, since both write to the same queue.
+
+## Ollama instead of LM Studio
+
+`bot.py` and `local_orchestrator.py` take any OpenAI-compatible endpoint, so Ollama works with
+`--url http://localhost:11434/v1`. In `cline auth`, choose Ollama with base URL `http://localhost:11434`.
+
+- Set the context in a model file instead of per request, and point Cline and both scripts at that name:
+  `FROM qwen3.8:27b` and `PARAMETER num_ctx 49152`, then `ollama create qwen3.8-worker -f Modelfile`.
+- Set these user environment variables and restart Ollama: `OLLAMA_FLASH_ATTENTION=1` and `OLLAMA_KV_CACHE_TYPE=q8_0`
+  (halves the context memory), and `OLLAMA_KEEP_ALIVE=30m` (keeps the model loaded through `npm run check`).
+  On a 32 GB GPU, the 27B at 49k context uses about 18 GB.
+- Ollama overestimates memory for this model and evicts a second model rather than share the GPU, so run the
+  orchestrator on the same model as the worker.
+- After restarting Ollama, check that no `llama-server` process from before the restart still holds VRAM.
