@@ -143,4 +143,15 @@ describe("edge cases", () => {
     const e = computeEstimate({ diagnosis: hero, parts: eur, settings: { ...settings, currency: "EUR" }, baseValue: 9000 });
     expect(e.tradeIn?.explanation[0]).toBe("P0420 repair (worn catalytic converter): about €820");
   });
+
+  it("falls back to an estimated base value, and an entered value wins over it (issue #17)", () => {
+    const valueEstimate = { base: 8000, low: 6800, high: 9200, currency: "USD", explanation: ["2014 VW Jetta, mainstream car", "12 years old, keeps 30%", "x", "y"] };
+    const e = computeEstimate({ diagnosis: hero, parts: heroParts, settings, valueEstimate });
+    expect(e.tradeIn).toMatchObject({ base: 8000, baseSource: "estimated", baseRange: { low: 6800, high: 9200 } });
+    expect(e.tradeIn!.suggested).toBe(8000 - e.totals.expected);
+    expect(e.tradeIn!.explanation[0]).toContain("rough estimate");
+    const entered = computeEstimate({ diagnosis: hero, parts: heroParts, settings, baseValue: 9000, valueEstimate });
+    expect(entered.tradeIn?.base).toBe(9000);
+    expect(entered.tradeIn?.baseSource).toBeUndefined();
+  });
 });

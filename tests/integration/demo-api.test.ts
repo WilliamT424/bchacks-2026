@@ -85,6 +85,23 @@ describe("POST /api/demo/appraisals", () => {
     expect(getAppraisal(id)?.estimate?.totals).toEqual({ low: 426.75, expected: 1135, high: 2143.75 });
   });
 
+  it("with no value entered, estimates one from the vehicle and keeps it off shared reports (issue #17)", async () => {
+    const { id } = await readBody<{ id: string }>(await demoAppraisalRoute(request("POST", "/api/demo/appraisals", { scenarioId: "cleared-jetta" }), noParams));
+    await diagnoseRoute(request("POST", `/api/appraisals/${id}/diagnose`), ctx({ id }));
+    await partsRoute(request("POST", `/api/appraisals/${id}/parts`), ctx({ id }));
+    const t = getAppraisal(id)?.estimate?.tradeIn;
+    expect(t?.baseSource).toBe("estimated");
+    expect(t?.base).toBeGreaterThan(1000);
+    expect(t?.baseRange!.low).toBeLessThan(t!.base);
+    expect(t?.explanation[0]).toContain("rough estimate");
+    // A value the dealer typed wins.
+    const typed = await readBody<{ id: string }>(await demoAppraisalRoute(request("POST", "/api/demo/appraisals", { scenarioId: "cleared-jetta", baseValueCents: 900000 }), noParams));
+    await diagnoseRoute(request("POST", `/api/appraisals/${typed.id}/diagnose`), ctx({ id: typed.id }));
+    await partsRoute(request("POST", `/api/appraisals/${typed.id}/parts`), ctx({ id: typed.id }));
+    expect(getAppraisal(typed.id)?.estimate?.tradeIn).toMatchObject({ base: 9000 });
+    expect(getAppraisal(typed.id)?.estimate?.tradeIn?.baseSource).toBeUndefined();
+  });
+
   it("an incomplete scan saves with no vehicle; unknown scenarios 404; bad bodies 400", async () => {
     const { id } = await readBody<{ id: string }>(await demoAppraisalRoute(request("POST", "/api/demo/appraisals", { scenarioId: "incomplete-scan" }), noParams));
     expect(getAppraisal(id)).toMatchObject({ status: "scanned", vehicle: null, scan: { complete: false } });

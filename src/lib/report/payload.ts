@@ -99,7 +99,8 @@ export function buildSignedPayload(appraisal: Appraisal, opts: PayloadOptions): 
     })),
     scanComplete: scan.complete,
   };
-  if (opts.showOffer && tradeIn && appraisal.estimate) {
+  // A guessed base value is never put on a signed or shared report: only a value the dealer entered.
+  if (opts.showOffer && tradeIn && tradeIn.baseSource !== "estimated" && appraisal.estimate) {
     payload.offer = {
       currency: appraisal.estimate.currency,
       base: tradeIn.base,

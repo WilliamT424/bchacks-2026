@@ -165,7 +165,10 @@ Errors: `404 not_found`, `409 diagnosis_required`.
 Body: `{ selectedCauses: ["P0420:worn-cat", ...], orderOverrides?: { [needKey]: { qty?, offerIndex? } }, laborRate?, includeReserve? }`.
 `includeReserve` omitted → the $300 uncertainty reserve applies when `RF-CLEARED-RECENT` or
 `RF-MONITORS-INCOMPLETE` fired (the hero: expected 1,135). Status becomes `estimated`.
-`200 { selection, estimate: Estimate, order: Order }` (`estimate.tradeIn` only when `baseValueCents` was given).
+`200 { selection, estimate: Estimate, order: Order }` (`estimate.tradeIn` appears when `baseValueCents` was given, or when the vehicle is known: with no value entered the
+server estimates a base value from the decoded VIN and odometer, and sets `tradeIn.baseSource: "estimated"`, `baseRange`
+and `baseNotes`; the first `explanation` line says it is a rough estimate. An estimated base value is never put on
+a shared or signed report. A typed value always wins and leaves `baseSource` unset).
 Errors: `400 unknown_cause`, `404 not_found`, `409 diagnosis_required`.
 
 ### GET /api/appraisals/:id/order.csv

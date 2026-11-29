@@ -145,7 +145,7 @@ export function buildReportData(token: string, now: Date = new Date(), db: Db = 
       "Codes are symptoms. A technician should confirm the cause before ordering parts.",
     ],
   };
-  if (check.share.showOffer && estimate?.tradeIn) {
+  if (check.share.showOffer && estimate?.tradeIn && estimate.tradeIn.baseSource !== "estimated") {
     const t = estimate.tradeIn;
     report.offer = { base: t.base, suggested: t.suggested, deduction: t.deduction, explanation: t.explanation };
   }
