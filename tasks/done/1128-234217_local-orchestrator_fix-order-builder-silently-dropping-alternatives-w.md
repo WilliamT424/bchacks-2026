@@ -38,3 +38,6 @@ Use the existing fixture shapes from `src/lib/ai/fixtures/diagnosis/cleared-jett
 
 ## Claimed
 By `desktop` at 2026-11-28 23:44.
+
+## Result
+Merged from `task/1128-234217_local-orchestrator_fix-order-builder-silently-dropping-alternatives-w_234404` by `desktop`.
