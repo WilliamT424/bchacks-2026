@@ -5,10 +5,12 @@
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
+import { speedText, tempText } from "@/components/format";
 import { ErrorState, Loading, PageShell, Panel, primaryButton, Stat } from "@/components/ui";
 import type { Appraisal } from "@/lib/db/appraisals";
 import { demoDriveForVin, recordDemoDrive } from "@/lib/drive/demoRun";
 import type { DriveRecording, DriveSample } from "@/lib/drive/types";
+import type { Units } from "@/lib/rules/types";
 import type { DemoDrive } from "@/lib/sim/drives";
 import { DriveResults } from "./DriveResults";
 
@@ -16,7 +18,7 @@ const SPEED = 30;
 
 const clockText = (ms: number) => `${Math.floor(ms / 60_000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
 
-function Recorder({ drive }: { drive: DemoDrive }) {
+function Recorder({ drive, units }: { drive: DemoDrive; units: Units }) {
   const [recording, setRecording] = useState(false);
   const [sample, setSample] = useState<DriveSample | null>(null);
   const [codes, setCodes] = useState<string[]>([]);
@@ -66,9 +68,9 @@ function Recorder({ drive }: { drive: DemoDrive }) {
               <span className="sr-only"> of drive time</span>
             </p>
             <dl className="mt-4 grid grid-cols-2 gap-3">
-              <Stat label="SPEED" value={reading(sample?.speedKph, "km/h")} />
+              <Stat label="SPEED" value={sample?.speedKph === undefined ? "—" : speedText(sample.speedKph, units)} />
               <Stat label="ENGINE" value={reading(sample?.rpm, "rpm")} />
-              <Stat label="COOLANT" value={reading(sample?.coolantC, "°C")} />
+              <Stat label="COOLANT" value={sample?.coolantC === undefined ? "—" : tempText(sample.coolantC, units)} />
               <Stat label="VOLTAGE" value={reading(sample?.moduleV, "V")} />
             </dl>
             <p className="mt-3 font-mono-code text-sm">Codes now: {codes.length ? codes.join(", ") : "none"}</p>
@@ -84,19 +86,19 @@ function Recorder({ drive }: { drive: DemoDrive }) {
       )}
 
       {failed && <p role="alert">The recording failed. Start it again.</p>}
-      {result && !recording && <DriveResults recording={result} />}
+      {result && !recording && <DriveResults recording={result} units={units} />}
     </>
   );
 }
 
 export default function DrivePage() {
   const { id } = useParams<{ id: string }>();
-  const [data, setData] = useState<Appraisal | null>(null);
+  const [data, setData] = useState<(Appraisal & { units: Units }) | null>(null);
   const [error, setError] = useState<ApiFailure | null>(null);
 
   const load = useCallback(() => {
     setError(null);
-    api<Appraisal>(`/appraisals/${id}`)
+    api<Appraisal & { units: Units }>(`/appraisals/${id}`)
       .then(setData)
       .catch((err) => setError(asFailure(err)));
   }, [id]);
@@ -112,7 +114,7 @@ export default function DrivePage() {
       ) : !data ? (
         <Loading label="LOADING..." />
       ) : drive ? (
-        <Recorder drive={drive} />
+        <Recorder drive={drive} units={data.units} />
       ) : (
         <p>
           There is no demo drive for this car. Recording a real drive isn&apos;t available yet. The demo cars with a drive are

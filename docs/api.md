@@ -307,6 +307,7 @@ Demo scans always use the VIN and recall fixtures.
 
 - **`GET /api/demo/scenarios`** → `200 { demo, notice, scenarios: [{ id, title, description, hero, vehicleLabel, userOdometerKm, expected }] }`,
   `expected = { outcome: "scan"|"failed", redFlags: RedFlagId[], confidence: "low"|"medium"|"high"|null, errorCode: string|null }`.
+  Distances in `description` are written in the configured `UNITS`.
 - **`GET /api/demo/scenarios/:id/scan`** → `200 { demo, notice, scenarioId, scan: ScanResult | null, failure: { step, error: { code, message, action } } | null }`.
   `scan` is stamped as finishing now; PUT it to `/api/appraisals/:id/scan` unchanged. For `failed-scan`, `scan`
   is null and `failure` is what the browser would report. Error: `404 scenario_not_found`.
