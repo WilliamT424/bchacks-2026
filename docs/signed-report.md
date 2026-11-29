@@ -37,6 +37,16 @@ public key (`GET /api/report-key`), and checks the signature itself. An edited c
   `./data/report-signing-key.pem` (gitignored); tests use a throwaway key. `kid` is the first 16 hex
   characters of SHA-256 over the public key (SPKI DER).
 
+## Live handover check
+
+A signed report can be forwarded or shown later. On the findings screen, **Live handover check** starts a 10-minute
+session: the scanning phone shows a QR code, and the buyer's phone opens `/handover/<sessionId>`. Both show the same
+6-digit check code, the VIN read from the car, the scan time and the self-test summary of the signed report. An ended
+or expired session shows neither code nor scan, and a screen that stops hearing from the server hides them.
+
+Matching screens confirm a shared session only. They do not prove which car is in front of anyone or its condition,
+and nothing is read from or sent to the car. No customer name is shown.
+
 ## What it proves, and what it doesn't
 
 - It proves the report hasn't changed since the server signed it, which happens right after the scan
