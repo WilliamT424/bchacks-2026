@@ -2,14 +2,16 @@
 // Shared by PUT /api/appraisals/:id/scan and the demo routes.
 import "server-only";
 import { updateAppraisal, type Appraisal } from "@/lib/db/appraisals";
-import { enrichScan } from "@/lib/enrich/enrich";
+import { checkedRecalls, enrichScan } from "@/lib/enrich/enrich";
 import type { EnrichOptions } from "@/lib/enrich/vpic";
 import type { ScanResult } from "@/lib/scan/types";
 import { evaluateRedFlags, scanVerdict } from "./redflags";
 
 export async function saveScan(appraisal: Appraisal, scan: ScanResult, opts: EnrichOptions = {}) {
-  const { vehicle, recalls, notices } = await enrichScan(scan, appraisal.vehicle, opts);
-  const redFlags = evaluateRedFlags(scan, vehicle, recalls);
+  const enriched = await enrichScan(scan, appraisal.vehicle, opts);
+  const { vehicle, notices } = enriched;
+  const redFlags = evaluateRedFlags(scan, vehicle, enriched.recalls);
+  const recalls = checkedRecalls(vehicle, enriched.recalls, notices);
 
   updateAppraisal(appraisal.id, {
     scan,

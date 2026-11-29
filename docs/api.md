@@ -108,7 +108,7 @@ Newest 50: `200 { appraisals: AppraisalSummary[] }`, each
 | `scenarioId` | `string \| null` | a demo scan |
 | `scan` | `ScanResult \| null` | PUT scan |
 | `vehicle` | `VehicleInfo \| null` | VIN decoded or typed in (stays null if the VIN can't be read) |
-| `recalls` | `Recall[] \| null` | a vehicle is known |
+| `recalls` | `Recall[] \| null` | recalls were looked up (`null`: not checked; `[]`: none listed) |
 | `redFlags` | `RedFlag[] \| null` | PUT scan (sorted high → info) |
 | `confidence` | `{ level: "low"\|"medium"\|"high", label, why: string[] (≤ 2) } \| null` | PUT scan |
 | `headline` | `{ dealer: string, customer: string } \| null` | PUT scan |
@@ -126,7 +126,7 @@ Body: a `ScanResult` ([scan-format.md](scan-format.md)). The server validates it
 recalls, runs the red-flag rules (its answer is the stored, authoritative one) and clears anything computed from
 an older scan (diagnosis, parts, selection, estimate, order, scanError). Status becomes `scanned`.
 
-`200 { redFlags: RedFlag[], confidence: TradeInConfidence, headline: { dealer, customer }, vehicle: VehicleInfo | null, recalls: Recall[], notices: string[] }`.
+`200 { redFlags: RedFlag[], confidence: TradeInConfidence, headline: { dealer, customer }, vehicle: VehicleInfo | null, recalls: Recall[] | null, notices: string[] }`.
 `notices` are user-facing lines such as "We couldn't read the VIN. Type it in, or enter the year, make and model."
 Errors: `400 invalid_request` (not a valid ScanResult), `404 not_found`.
 

@@ -188,7 +188,9 @@ export default function FindingsPage() {
       </Panel>
 
       <Panel title="Recalls">
-        {recalls === null ? (
+        {!vehicle ? (
+          <p className="text-[var(--text-muted)]">Recalls were not checked, because the vehicle isn&apos;t identified.</p>
+        ) : recalls === null ? (
           <p className="text-[var(--text-muted)]">Recalls were not checked.</p>
         ) : recalls.length === 0 ? (
           <p className="text-[var(--text-muted)]">No recalls listed for this model.</p>

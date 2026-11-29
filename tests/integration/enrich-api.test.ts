@@ -31,6 +31,16 @@ describe("PUT /api/appraisals/:id/scan enrichment", () => {
   });
 });
 
+describe("recalls that were never checked", () => {
+  it("are stored as null, not as an empty list", async () => {
+    const id = await newAppraisal();
+    const noVinScan = { ...heroScan, vin: { value: null, source: null, checkDigitValid: null } };
+    const res = await scanRoute(request("PUT", `/api/appraisals/${id}/scan`, noVinScan), ctx({ id }));
+    expect((await readBody<{ recalls: unknown }>(res)).recalls).toBeNull();
+    expect(getAppraisal(id)?.recalls).toBeNull();
+  });
+});
+
 describe("POST /api/vin", () => {
   it("returns the vehicle for a demo VIN (lowercase accepted)", async () => {
     const res = await vinRoute(request("POST", "/api/vin", { vin: "3vwd17aj9em359623" }), noParams);
