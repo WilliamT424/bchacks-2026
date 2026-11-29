@@ -5,3 +5,10 @@ export type DistanceUnit = "km" | "mi";
 
 // The server stores whole kilometres whatever the dealer typed.
 export const odometerToKm = (value: number, unit: DistanceUnit): number => Math.round(unit === "mi" ? value * KM_PER_MILE : value);
+
+const money = (amount: number, currency: string, digits: number) =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(
+    amount,
+  );
+
+export const formatPrice = (amount: number, currency: string): string => money(amount, currency, 2);

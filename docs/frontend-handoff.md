@@ -44,8 +44,8 @@ What stays: plug in, scan, red flags (the "codes cleared 9 miles ago" reveal ope
 
 - **App:** Next.js 15 App Router, TypeScript strict, Tailwind, zod, Vitest. `npm run check` runs typecheck, lint and tests; `npm run build` must pass.
 - **Design tokens:** `src/styles/tokens.css` (PLAN §16.2) and `src/styles/globals.css`. Fonts are self-hosted: Inter (UI), JetBrains Mono (codes, VIN, part numbers), Silkscreen (logo and hero numbers only).
-- **Pages that work (demo mode):** `/`, `/appraisal/new`, `/appraisal/[id]/{connect,scan,findings}` (the signed report and QR code are on findings), `/verify/[reportId]`, `/verify` (check a copy), `/settings` (device card only).
-- **Pages still empty placeholders:** `/appraisal/[id]/{diagnosis,estimate,order}` and `/r/[token]`.
+- **Pages that work (demo mode):** `/`, `/appraisal/new`, `/appraisal/[id]/{connect,scan,findings,diagnosis}` (the signed report and QR code are on findings), `/verify/[reportId]`, `/verify` (check a copy), `/settings` (device card only).
+- **Pages still empty placeholders:** `/appraisal/[id]/{estimate,order}` and `/r/[token]`.
 - **Shared components:** `src/components` (`api.ts` for calls and errors, `ui.tsx`, `format.ts`, `QrCode`, `ReportFacts`, `VerifyBanner`). Reuse them for new screens.
 - **Not built yet:** Bluetooth connection; Playwright tests.
 - **Helpers you can import:**
