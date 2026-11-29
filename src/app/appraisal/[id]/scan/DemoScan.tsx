@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
-import { ErrorState, PageShell, secondaryButton } from "@/components/ui";
+import { ErrorState, PageShell, tintedButton } from "@/components/ui";
 import { alertScanDone } from "@/components/scanAlert";
 import { useWakeLock } from "@/components/useWakeLock";
 import type { ScanResult } from "@/lib/scan/types";
@@ -102,7 +102,7 @@ export function DemoScan({ scenarioId }: { scenarioId: string }) {
     >
       {error && (
         <ErrorState error={error} onRetry={retry}>
-          <Link href={`/appraisal/${id}/connect`} className={secondaryButton}>
+          <Link href={`/appraisal/${id}/connect`} className={tintedButton}>
             Choose a demo car
           </Link>
         </ErrorState>

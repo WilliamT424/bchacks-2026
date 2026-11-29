@@ -13,8 +13,8 @@ const KINDS = [
 ] as const;
 
 const MONITOR_STATE = {
-  complete: { label: "Complete", Icon: CircleCheck, color: "var(--ok)" },
-  incomplete: { label: "Not finished", Icon: CircleDashed, color: "var(--warn)" },
+  complete: { label: "Complete", Icon: CircleCheck, className: "text-ok" },
+  incomplete: { label: "Not finished", Icon: CircleDashed, className: "text-warn" },
 } as const;
 
 export function ReportFacts({ report }: { report: SignedReportPayload }) {
@@ -32,14 +32,14 @@ export function ReportFacts({ report }: { report: SignedReportPayload }) {
 
       <Panel title={vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model} ${vehicle.trim ?? ""}`.trim() : "Vehicle not identified"} flush>
         {vehicle?.typedByHand && (
-          <div className="border-b border-separator p-3">
+          <div className="p-3 pb-0">
             <Notice tone="warn">Year, make and model were typed in by the appraiser, not read from the car.</Notice>
           </div>
         )}
-        <dl className="divide-y divide-separator">
+        <dl className="ios-rows">
           <Field label="VIN read from the car" value={report.vinFromEcu ? <VinDisplay vin={report.vinFromEcu} /> : "Not reported"} />
           {report.vinEnteredByUser && <Field label="VIN typed in (not from the car)" value={<VinDisplay vin={report.vinEnteredByUser} />} />}
-          <Field label="Scanned" value={new Date(report.scannedAt).toLocaleString()} />
+          <Field label="Scanned" value={new Date(report.scannedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} />
           <Field label="Odometer (typed in)" value={distance(report.odometer.userKm)} />
           <Field label="Odometer (from the car)" value={distance(report.odometer.pidKm)} />
           <Field label="Check-engine light" value={report.mil.on ? "On" : "Off"} />
@@ -47,22 +47,25 @@ export function ReportFacts({ report }: { report: SignedReportPayload }) {
         </dl>
       </Panel>
 
-      <Panel title="What stood out" flush={report.redFlags.length > 0}>
+      <Panel title="What stood out" aside={report.redFlags.length || undefined} flush={report.redFlags.length > 0}>
         {report.redFlags.length === 0 ? (
-          <p className="text-muted">No warnings from this scan.</p>
+          <p className="text-[17px] text-muted">No warnings from this scan.</p>
         ) : (
-          <ul className="divide-y divide-separator">
+          <ul className="ios-rows">
             {report.redFlags.map((flag) => (
-              <li key={flag.id} className="p-4">
-                <SeverityBadge severity={flag.severity} />
-                <p className="mt-2 font-semibold">{flag.title}</p>
-                <ul className="mt-1 space-y-0.5 text-[15px] text-muted">
+              <li key={flag.id} className="px-4 py-3.5">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="text-headline">{flag.title}</p>
+                  <SeverityBadge severity={flag.severity} />
+                </div>
+                <dl className="mt-1.5 space-y-0.5 text-[15px] leading-5">
                   {flag.evidence.map((e) => (
-                    <li key={e.label}>
-                      {e.label}: <span className="tnum font-medium text-fg">{e.value}</span>
-                    </li>
+                    <div key={e.label} className="flex justify-between gap-3">
+                      <dt className="text-muted">{e.label}</dt>
+                      <dd className="tnum shrink-0 text-right font-medium">{e.value}</dd>
+                    </div>
                   ))}
-                </ul>
+                </dl>
               </li>
             ))}
           </ul>
@@ -71,7 +74,7 @@ export function ReportFacts({ report }: { report: SignedReportPayload }) {
 
       <Panel title="Fault codes" aside={codes.length || undefined} flush={codes.length > 0}>
         {codes.length === 0 ? (
-          <p className="text-muted">No fault codes reported.</p>
+          <p className="text-[17px] text-muted">No fault codes reported.</p>
         ) : (
           <Rows>
             {codes.map(({ code, kind, label }) => (
@@ -87,7 +90,7 @@ export function ReportFacts({ report }: { report: SignedReportPayload }) {
       </Panel>
 
       <Panel title="Reset history" flush>
-        <dl className="divide-y divide-separator">
+        <dl className="ios-rows">
           <Field label="Distance since codes cleared" value={distance(reset.distanceSinceClearedKm)} />
           <Field label="Warm-ups since cleared" value={reset.warmupsSinceCleared?.toString() ?? "Not reported"} />
           <Field label="Distance with light on" value={distance(reset.distanceWithMilKm)} />
@@ -96,15 +99,15 @@ export function ReportFacts({ report }: { report: SignedReportPayload }) {
 
       <Panel title="Self-tests" flush={monitors.length > 0}>
         {monitors.length === 0 ? (
-          <p className="text-muted">This car did not report its self-tests.</p>
+          <p className="text-[17px] text-muted">This car did not report its self-tests.</p>
         ) : (
-          <ul className="divide-y divide-separator">
+          <ul className="ios-rows">
             {monitors.map(({ name, state }) => {
-              const { label, Icon, color } = MONITOR_STATE[state];
+              const { label, Icon, className } = MONITOR_STATE[state];
               return (
-                <li key={name} className="flex min-h-12 items-center justify-between gap-3 px-4 py-2.5">
-                  <span>{MONITOR_PLAIN[name].label}</span>
-                  <span className="flex items-center gap-1.5 whitespace-nowrap text-[15px]" style={{ color }}>
+                <li key={name} className="flex min-h-12 items-center justify-between gap-3 px-4 py-3">
+                  <span className="text-[17px] leading-[22px]">{MONITOR_PLAIN[name].label}</span>
+                  <span className={`flex items-center gap-1.5 whitespace-nowrap text-[15px] font-medium ${className}`}>
                     <Icon size={18} aria-hidden />
                     {label}
                   </span>

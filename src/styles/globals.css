@@ -1,6 +1,5 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource/jetbrains-mono";
-@import "@fontsource/silkscreen";
 
 @tailwind base;
 @tailwind components;
@@ -8,14 +7,20 @@
 
 @import "./tokens.css";
 
+/* SF Pro on Apple devices; Inter (bundled) on Android Chrome, tracked tighter so it reads like SF. */
 html {
-  font-family: "Inter Variable", system-ui, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Inter", system-ui, "Segoe UI", Roboto,
+    sans-serif;
+  font-feature-settings: "cv11", "ss01";
+  letter-spacing: -0.011em;
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
 }
 
-.report-light {
-  color-scheme: light;
+@media print {
+  html {
+    color-scheme: light;
+  }
 }
 
 body {
@@ -40,27 +45,20 @@ select {
   scroll-margin-top: 72px;
 }
 
-.app-background {
-  background:
-    radial-gradient(ellipse at 85% 0%, rgba(110, 91, 220, 0.3), transparent 42%),
-    radial-gradient(ellipse at 0% 25%, rgba(238, 106, 167, 0.12), transparent 35%),
-    radial-gradient(ellipse at 70% 75%, rgba(78, 91, 166, 0.18), transparent 45%),
-    linear-gradient(145deg, #1d2054 0%, #14163f 45%, #0d0f2b 100%);
+/* Large titles and hero numbers: SF Pro Display tracking. */
+.text-display {
+  letter-spacing: -0.022em;
 }
 
-/* Inter everywhere; kept so older class names still render. */
-.font-display {
-  font-family: "Inter Variable", system-ui, sans-serif;
-}
-
-/* Brand moments only: the wordmark, the scan counter, hero numbers. */
-.font-silkscreen {
-  font-family: "Silkscreen", monospace;
+/* Hero numbers (the cleared-codes distance, costs): SF Pro Rounded where the device has it. */
+.font-rounded {
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Inter Variable", system-ui, sans-serif;
 }
 
 /* Identifiers only: VIN, trouble codes, part numbers, links. */
 .font-mono-code {
-  font-family: "JetBrains Mono", monospace;
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, monospace;
+  letter-spacing: 0;
 }
 
 .tnum {
@@ -85,10 +83,10 @@ summary::-webkit-details-marker {
   left: 16px;
   top: -64px;
   z-index: 50;
-  border-radius: var(--r-sm);
-  background: var(--peach);
-  color: var(--on-peach);
-  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  padding: 10px 18px;
   font-weight: 600;
 }
 
@@ -110,6 +108,16 @@ summary::-webkit-details-marker {
   animation: appear 200ms ease-out 150ms both;
 }
 
+@keyframes ios-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ios-spinner {
+  animation: ios-spin 0.9s steps(8, end) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -120,9 +128,87 @@ summary::-webkit-details-marker {
   }
 }
 
-/* Translucent bars (top nav, bottom actions). */
+/* Liquid Glass, cheaply (iOS 27 regular glass): a dark veil, a small blur, a dark outer edge, a specular top
+   highlight and a faint rim. A small blur is closer to native and much cheaper on old phones.
+   Used for the floating nav buttons and toolbar only, never for content, and never glass on glass. */
 .glass {
-  background: color-mix(in srgb, var(--bg) 80%, transparent);
-  -webkit-backdrop-filter: saturate(180%) blur(16px);
-  backdrop-filter: saturate(180%) blur(16px);
+  background: rgba(28, 28, 30, 0.72);
+  -webkit-backdrop-filter: blur(8px) saturate(150%);
+  backdrop-filter: blur(8px) saturate(150%);
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.6),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.25),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.1),
+    0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* The scroll-edge effect behind the top and bottom bars: content fades and blurs as it slides under. */
+/* No position here: the bars are `sticky`, which already anchors the ::before layer. */
+.scroll-edge-top,
+.scroll-edge-bottom {
+  isolation: isolate;
+}
+
+.scroll-edge-top::before,
+.scroll-edge-bottom::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.scroll-edge-top::before {
+  bottom: -20px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 30%, rgba(0, 0, 0, 0));
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
+.scroll-edge-bottom::before {
+  top: -28px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.88) 40%, rgba(0, 0, 0, 0));
+  -webkit-mask-image: linear-gradient(to top, #000 60%, transparent);
+  mask-image: linear-gradient(to top, #000 60%, transparent);
+}
+
+/* Inset separators between list rows, starting at the text like iOS (16 px, or 60 px past an icon tile). */
+.ios-rows > li,
+.ios-rows > div {
+  position: relative;
+}
+
+.ios-rows > li + li::before,
+.ios-rows > div + div::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: var(--row-inset, 16px);
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.ios-rows-icons {
+  --row-inset: 60px;
+}
+
+/* Old Android phones: drop the blur when the device asks for less transparency. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media print {
+  .glass {
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }

@@ -17,6 +17,7 @@ export function QrCode({ text, label }: { text: string; label: string }) {
   }, [text]);
 
   if (!src) return null;
+  // `block` drops the inline-image gap, so the white tile around it has even padding.
   // eslint-disable-next-line @next/next/no-img-element -- a data URL generated on the device
-  return <img src={src} alt={label} width={240} height={240} className="bg-white" />;
+  return <img src={src} alt={label} width={240} height={240} className="block h-auto max-w-full bg-white" />;
 }

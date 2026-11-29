@@ -1,6 +1,6 @@
-# Trade-in Truth: Master Build Plan
+# Vouch: Master Build Plan
 
-> **Working name:** Trade-in Truth
+> **Name:** Vouch (renamed from the working name Trade-in Truth on 29 Nov 2026, issue #109)
 > **Event:** AFTERLIFE hackathon ("Give old tech a second life"), plus the bonus prize for the best automotive software for consumer or dealer customers
 > **Plan version:** 1.0 (28 Nov 2026)
 > **Status:** This file is the single source of truth for *what* we build and *how it should behave and look*. `TASKS.md` is the source of truth for *build order*.
@@ -65,7 +65,7 @@ Appendix D: Sources for pitch facts
 
 ## 1. The pitch in one breath
 
-> "Dig the old phone out of your drawer. Plug a $20 Bluetooth adapter into any car built since 2008. In about a minute, Trade-in Truth shows the dealer **and** the customer what's really going on with the car, including problems someone tried to hide by clearing the warning codes. Then AI works out the likely repair, finds the exact parts with part numbers, prices and links, and builds the parts order. Old phone, second life. Old car, honest story."
+> "Dig the old phone out of your drawer. Plug a $20 Bluetooth adapter into any car built since 2008. In about a minute, Vouch shows the dealer **and** the customer what's really going on with the car, including problems someone tried to hide by clearing the warning codes. Then AI works out the likely repair, finds the exact parts with part numbers, prices and links, and builds the parts order. Old phone, second life. Old car, honest story."
 
 ### The demo moment (everything we build serves this)
 
@@ -1019,6 +1019,11 @@ Rounding: compute in cents (integers). Display to whole currency units with `Int
 
 ## 16. UI/UX specification
 
+> **Visual design superseded (29 Nov 2026, #109).** The look is now Apple (iOS 26/27) dark mode: black background,
+> dark-grey inset cards, one blue accent, SF Pro / Inter, glass navigation. [docs/design.md](docs/design.md) replaces
+> §16.1–16.4 (direction, tokens, type, motion) and the peach, pink, pixel-font and pixel-car details in §16.6. Every
+> screen is dark, including the customer report; print is light. Screen contents and behaviour in §16.5–16.8 still apply.
+
 ### 16.1 Design direction
 
 **"Retro soul, pro tools."** A nod to the AFTERLIFE event branding (deep indigo night sky, peach and pink pixel lettering) in the **brand moments** (logo, scan animation, hero numbers), while the working screens stay clean, high-contrast and fast. It should feel like a confident diagnostic tool that happens to have a wink of 8-bit soul. Not a toy.
@@ -1144,7 +1149,7 @@ Every interactive element: ≥44×44 px, visible focus ring (`2px solid var(--fo
 - **What this means for the value** (only if the dealer enabled it): deduction bullets.
 - **What we couldn't check** (honesty section): unfinished self-tests, unsupported data, "this is not a full mechanical inspection".
 - **Parts & costs** (collapsible), plus QR code to this page, plus a "Print / Save as PDF" button.
-- Footer disclaimer and "Scanned with Trade-in Truth: an old phone, given a second life."
+- Footer disclaimer and "Scanned with Vouch: an old phone, given a second life."
 
 **S9 – Settings**
 - Device card: "This scanner is running on a {model} ({year if known}). Welcome to its afterlife." Use `navigator.userAgentData.getHighEntropyValues(['model'])` where available. If it isn't, let the user type the model.
@@ -1397,7 +1402,7 @@ Detailed tasks live in `TASKS.md`. Order rule: **build a thin vertical slice fir
 | 1:45 | Parts sheet: "Then it finds the actual parts, with OEM numbers, alternatives, prices and links. Every price has a source and a timestamp. Nothing is made up." |
 | 2:05 | Parts order → CSV. "The parts counter gets this. One order, done right." |
 | 2:20 | Customer report on a second phone via QR. "And the customer sees the same truth, in plain English. Trust on both sides of the desk." |
-| 2:40 | "Old phones get a second life as dealer tools. Old cars get an honest story and a fair afterlife. That's Trade-in Truth." |
+| 2:40 | "Old phones get a second life as dealer tools. Old cars get an honest story and a fair afterlife. That's Vouch." |
 
 Backup plan: if the real car or Bluetooth fails, say "Let me show you the recording from tonight's real scan" and switch to demo mode with the hero scenario. Have the hero scan pre-run in history as well.
 

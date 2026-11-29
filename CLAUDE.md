@@ -4,11 +4,14 @@ Guidance for Claude Code in this repository.
 
 ## Project
 
-Trade-in Truth: a read-only OBD-II car scanner web app for trade-in appraisals, run on an old Android phone.
+Vouch (formerly Trade-in Truth): a read-only OBD-II car scanner web app for used-car deals and trade-ins, run on an old
+Android phone. Its signed scan report lets a buyer check it wasn't changed. The name is `APP_NAME` in `src/lib/brand.ts`.
 
 - [PLAN.md](PLAN.md) is the source of truth for scope, behaviour and design. It is large; read only the sections you need.
 - [AGENTS.md](AGENTS.md) has the rules that must never be broken and the code boundaries. They apply to you too.
 - Stack: Next.js App Router, TypeScript strict, Tailwind, zod, SQLite with drizzle, Vitest, Playwright.
+- UI: Apple (iOS 26/27) dark mode. [docs/design.md](docs/design.md) is the design system; use its tokens and the
+  components in `src/components/ui.tsx`, not new hex colours.
 - Overnight loops are described in [bots/README.md](bots/README.md).
 
 ## Commands

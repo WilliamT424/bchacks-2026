@@ -1,6 +1,6 @@
 # BCHacks 2026
 
-> **Trade-in Truth:** old phone, honest cars. A retired Android phone becomes a read-only inspection tool for used-car trade-ins.
+> **Vouch:** car scans anyone can verify. A retired Android phone becomes a read-only car scanner whose signed report a buyer can check. (Renamed from Trade-in Truth in #109; the name lives in `src/lib/brand.ts`.)
 
 ## Overview
 
