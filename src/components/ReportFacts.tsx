@@ -3,6 +3,7 @@ import { CircleCheck, CircleDashed } from "lucide-react";
 import { CODE_STATUS } from "@/lib/rules/codeStatus";
 import { odometerText } from "@/lib/rules/format";
 import { MONITOR_PLAIN, plainForCode } from "@/lib/rules/plain";
+import { flaggedCodesUnread } from "@/lib/rules/unread";
 import type { SignedReportPayload } from "@/lib/report/payload";
 import { MONITOR_NAMES } from "@/lib/scan/types";
 import { CodeStatusKey } from "./CodeStatusKey";
@@ -21,6 +22,7 @@ const DOOR_MATCH = { true: "Match", false: "Different: check the paperwork", nul
 
 export function ReportFacts({ report }: { report: SignedReportPayload }) {
   const { units, vehicle, resetEvidence: reset } = report;
+  const unread = flaggedCodesUnread(report.redFlags);
   const distance = (km: number | null) => (km === null ? "Not reported" : odometerText(km, units));
   const codes = KINDS.flatMap((kind) => report.dtcs[kind].map((code) => ({ code, kind })));
   const monitors = MONITOR_NAMES.flatMap((name) => {
@@ -31,6 +33,7 @@ export function ReportFacts({ report }: { report: SignedReportPayload }) {
   return (
     <>
       {report.demo && <Notice tone="warn">Demo data: a synthetic scan of a demo car, not a real vehicle.</Notice>}
+      {unread && <Notice tone="warn">Some checks couldn&apos;t be read. Ask for a second scan.</Notice>}
       <ReadOnlyNote />
 
       <Panel title={vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model} ${vehicle.trim ?? ""}`.trim() : "Vehicle not identified"} flush>
@@ -51,8 +54,8 @@ export function ReportFacts({ report }: { report: SignedReportPayload }) {
           <Field label="Scanned" value={new Date(report.scannedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} />
           <Field label="Odometer (typed in)" value={distance(report.odometer.userKm)} />
           <Field label="Odometer (from the car)" value={distance(report.odometer.pidKm)} />
-          <Field label="Check-engine light" value={report.mil.on ? "On" : "Off"} />
-          <Field label="Scan" value={report.scanComplete ? "Complete" : "Incomplete: some checks did not run"} />
+          <Field label="Check-engine light" value={report.mil.on ? "On" : unread ? "Not confirmed" : "Off"} />
+          <Field label="Scan" value={!report.scanComplete ? "Incomplete: some checks did not run" : unread ? "Finished, but some checks couldn't be read" : "Complete"} />
         </dl>
       </Panel>
 
@@ -83,7 +86,7 @@ export function ReportFacts({ report }: { report: SignedReportPayload }) {
 
       <Panel title="Fault codes" aside={codes.length || undefined} flush={codes.length > 0}>
         {codes.length === 0 ? (
-          <p className="text-[17px] text-muted">No fault codes reported.</p>
+          <p className="text-[17px] text-muted">{unread ? "Fault codes weren't fully read." : "No fault codes reported."}</p>
         ) : (
           <Rows>
             {codes.map(({ code, kind }) => (
