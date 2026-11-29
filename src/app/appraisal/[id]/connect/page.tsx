@@ -1,11 +1,12 @@
 "use client";
 
-import { Bluetooth } from "lucide-react";
+import { Bluetooth, Car } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
-import { ErrorState, Loading, PageShell, Panel, primaryButton, Row, Rows } from "@/components/ui";
+import { AdapterHelp, ObdPortGuide } from "@/components/ObdPortGuide";
+import { ErrorState, IconTile, Loading, PageShell, Panel, primaryButton, Row, Rows } from "@/components/ui";
 import { UnsavedScanOffer } from "@/components/UnsavedScanOffer";
 
 type Scenario = { id: string; title: string; description: string; hero: boolean; vehicleLabel: string };
@@ -15,6 +16,13 @@ export default function ConnectPage() {
   const router = useRouter();
   const [demo, setDemo] = useState<{ notice: string; scenarios: Scenario[] } | null>(null);
   const [error, setError] = useState<ApiFailure | null>(null);
+  // "Scan again" comes from findings, so back should return there.
+  const [scanned, setScanned] = useState(false);
+  useEffect(() => {
+    api<{ scan: unknown }>(`/appraisals/${id}`)
+      .then((a) => setScanned(Boolean(a.scan)))
+      .catch(() => undefined);
+  }, [id]);
 
   const load = useCallback(() => {
     setError(null);
@@ -26,22 +34,26 @@ export default function ConnectPage() {
   useEffect(load, [load]);
 
   return (
-    <PageShell title="Connect the car" back={{ href: "/", label: "Home" }}>
-      <UnsavedScanOffer appraisalId={id} onUploaded={() => router.push(`/appraisal/${id}/findings`)} />
-      <Panel title="Bluetooth adapter">
-        <div className="flex gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-surface-2 text-info">
-            <Bluetooth size={22} aria-hidden />
-          </span>
-          <div className="space-y-2 text-[15px] leading-6 text-muted">
-            <p>The OBD port is under the dashboard, left of the steering column. Turn the ignition on; engine running is best.</p>
-            <p>No need to pair it in the phone&apos;s settings. Some adapters are listed as &ldquo;Dongle&rdquo; and a number.</p>
-          </div>
-        </div>
-        <Link href={`/appraisal/${id}/scan?adapter=bluetooth`} className={`${primaryButton} mt-4 w-full`}>
+    <PageShell
+      steps={{ appraisalId: id, current: "scan" }}
+      title="Connect the car"
+      back={scanned ? { href: `/appraisal/${id}/findings`, label: "Findings" } : { href: "/", label: "Home" }}
+      footer={
+        <Link href={`/appraisal/${id}/scan?adapter=bluetooth`} className={primaryButton}>
+          <Bluetooth size={20} aria-hidden />
           Connect adapter
         </Link>
-      </Panel>
+      }
+    >
+      <UnsavedScanOffer appraisalId={id} onUploaded={() => router.push(`/appraisal/${id}/findings`)} />
+      <div>
+        <Panel title="Bluetooth adapter">
+          <ObdPortGuide />
+        </Panel>
+        <div className="mt-6">
+          <AdapterHelp />
+        </div>
+      </div>
 
       {error ? (
         <ErrorState error={error} onRetry={load} />
@@ -49,19 +61,25 @@ export default function ConnectPage() {
         <Loading label="Loading demo cars…" />
       ) : (
         <Panel title="Use a demo car" note={demo.notice} flush>
-          <Rows>
+          <Rows icons>
             {demo.scenarios.map((s) => (
               <Row
                 key={s.id}
                 href={`/appraisal/${id}/scan?demo=${s.id}`}
+                icon={
+                  <IconTile color={s.hero ? "var(--accent-fill)" : "var(--surface-3)"}>
+                    <Car size={18} aria-hidden />
+                  </IconTile>
+                }
                 label={
                   <>
-                    {s.hero && <span className="font-silkscreen mb-1 block text-[11px] text-peach">LOOKS PERFECT… OR IS IT?</span>}
+                    {s.hero && <span className="mb-0.5 block text-[13px] font-semibold leading-[18px] text-accent">Looks perfect… or is it?</span>}
                     <span className="font-semibold">{s.vehicleLabel}</span>
-                    <span className="mt-0.5 block text-[15px] text-fg">{s.title}</span>
+                    <span className="mt-0.5 block text-[15px] leading-5">{s.title}</span>
                   </>
                 }
-                detail={s.description}
+                // The label already names the car.
+                detail={s.description.replace(`${s.vehicleLabel}. `, "")}
               />
             ))}
           </Rows>

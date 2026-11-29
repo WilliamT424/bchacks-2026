@@ -29,7 +29,8 @@ CREATE TABLE IF NOT EXISTS appraisals (
   order_json TEXT NULL,
   scenario_id TEXT NULL,
   scan_error_json TEXT NULL,
-  body_vin_json TEXT NULL
+  body_vin_json TEXT NULL,
+  recalls_checked_at TEXT NULL
 );
 CREATE INDEX IF NOT EXISTS appraisals_created_at ON appraisals (created_at);
 CREATE TABLE IF NOT EXISTS share_tokens (
@@ -48,6 +49,16 @@ CREATE TABLE IF NOT EXISTS signed_reports (
   kid TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS photos (
+  id TEXT PRIMARY KEY,
+  appraisal_id TEXT NOT NULL REFERENCES appraisals (id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  media_type TEXT NOT NULL,
+  label TEXT NULL,
+  sha256 TEXT NOT NULL,
+  data BLOB NOT NULL
+);
+CREATE INDEX IF NOT EXISTS photos_appraisal ON photos (appraisal_id);
 CREATE TABLE IF NOT EXISTS vin_cache (vin TEXT PRIMARY KEY, json TEXT NOT NULL, fetched_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS recall_cache (key TEXT PRIMARY KEY, json TEXT NOT NULL, fetched_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS ai_cache (
@@ -63,6 +74,7 @@ CREATE TABLE IF NOT EXISTS parts_cache (
 const ADDED_COLUMNS: Array<{ table: string; column: string; type: string }> = [
   { table: "appraisals", column: "scan_error_json", type: "TEXT NULL" },
   { table: "appraisals", column: "body_vin_json", type: "TEXT NULL" },
+  { table: "appraisals", column: "recalls_checked_at", type: "TEXT NULL" },
 ];
 
 function addMissingColumns(sqlite: Database.Database): void {

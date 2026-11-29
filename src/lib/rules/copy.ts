@@ -12,6 +12,7 @@ import type { Units } from "./types";
 export const BANNED_WORDS = ["tampered", "fraud", "hiding", "lied", "scam"] as const;
 
 export const COPY = {
+  codesUnread: "Some checks couldn't be read, so the warning light or trouble codes may be missing. Ask for a second scan.",
   cleanCar: "Good news: no fault codes, and every self-test has finished. This car's computer has nothing to hide.",
   aiUnavailable: "Smart diagnosis is offline right now. Showing standard code descriptions instead.",
   partsNoneFound: "We couldn't find a verified listing for this part. Use the search link, or ask the parts counter with the VIN.",
@@ -114,6 +115,11 @@ export const FLAG_COPY = {
         ? "There is 1 safety recall for this model and year. It may already have been fixed. Check with the manufacturer using the VIN."
         : `There are ${n} safety recalls for this model and year. They may already have been fixed. Check with the manufacturer using the VIN.`,
   },
+  codesUnread: {
+    title: () => "Some checks couldn't be read",
+    dealer: () => "The warning light or trouble codes weren't fully read. Scan the car again before relying on this result.",
+    customer: () => COPY.codesUnread,
+  },
   scanIncomplete: {
     title: () => "Scan incomplete",
     dealer: (problems: string[]) =>
@@ -131,6 +137,7 @@ export const CONFIDENCE_COPY = {
   allSelfTestsDone: "Every self-test has finished",
   storedCodes: (codes: string[]) => `${codes.length} stored trouble ${plural(codes.length, "code", "codes")}: ${codeList(codes)}`,
   scanIncomplete: "Scan incomplete, so some checks are missing",
+  codesUnread: "Some checks couldn't be read",
 } as const;
 
 // §16.7 "Cleared + permanent", dealer: "Codes cleared 9 mi ago. P0420 still in permanent memory, so the fault was likely not repaired."

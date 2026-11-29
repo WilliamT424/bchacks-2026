@@ -7,10 +7,14 @@ import { config } from "../config";
 import { causeKey } from "../estimate/estimate";
 import { formatMoney } from "../money";
 import { RECALL_LOOKUP_URL } from "../enrich/recalls";
+import { reportedStatuses } from "../rules/codeStatus";
 import { confidenceForScan } from "../rules/confidence";
+import { COPY } from "../rules/copy";
+import { emissionsReadiness, type EmissionsVerdict } from "../rules/emissions";
 import { MONITOR_PLAIN } from "../rules/plain";
 import { scanHeadline } from "../rules/redflags";
-import type { MonitorName } from "../scan/types";
+import { codesUnread } from "../rules/unread";
+import type { DtcKind, MonitorName } from "../scan/types";
 import { getAppraisal } from "./appraisals";
 import { getDb, type Db } from "./client";
 import { checkShareToken } from "./share";
@@ -41,6 +45,8 @@ export type ReportData = {
   findings: Array<{
     code: string;
     title: string;
+    // How the car's computer reported this code. Empty when the scan has no status for it.
+    statuses: DtcKind[];
     plainEnglish: string;
     likelyFix: string | null;
     urgency: Urgency;
@@ -48,6 +54,8 @@ export type ReportData = {
     driveableText: string;
     cost: Range | null;
   }>;
+  // Would it pass the OBD part of an emissions test today (issue #120)? Null without a scan.
+  emissions: { verdict: EmissionsVerdict; title: string; detail: string } | null;
   couldntCheck: { unfinishedSelfTests: string[]; notes: string[] };
   recalls: { count: number; items: Array<{ campaignNumber: string; component: string; summary: string }>; lookupUrl: string; note: string };
   costs: { totals: Range; lines: Array<{ label: string; low: number; expected: number; high: number; note?: string }> } | null;
@@ -66,6 +74,8 @@ export type ReportData = {
   notice: string | null;
   disclaimer: string[];
 };
+
+const pickEmissions = ({ verdict, title, detail }: ReturnType<typeof emissionsReadiness>) => ({ verdict, title, detail });
 
 export type ReportResult = { ok: true; report: ReportData } | { ok: false; reason: "not_found" | "expired" | "revoked" };
 
@@ -91,6 +101,7 @@ export function buildReportData(token: string, now: Date = new Date(), db: Db = 
     return {
       code: f.code,
       title: f.title,
+      statuses: reportedStatuses((scan?.dtcs ?? []).filter((d) => d.code === f.code).map((d) => d.kind)),
       plainEnglish: f.plainEnglish,
       likelyFix: fixes.join("; ") || null,
       urgency: f.urgency,
@@ -105,6 +116,7 @@ export function buildReportData(token: string, now: Date = new Date(), db: Db = 
     .map(([name]) => MONITOR_PLAIN[name as MonitorName]?.label ?? name);
   const notes = ["This is a read-only computer scan, not a full mechanical inspection."];
   if (scan && !scan.complete) notes.push("We couldn't finish every check during the scan.");
+  if (scan && codesUnread(scan)) notes.push(COPY.codesUnread);
   if (scan && scan.odometer.pidKm === null) notes.push("This car doesn't report its mileage to the scanner. That's normal for many models.");
   if (scan && scan.engineRunning === false) notes.push("The engine was off, so live data and charging checks were skipped.");
 
@@ -136,6 +148,7 @@ export function buildReportData(token: string, now: Date = new Date(), db: Db = 
     confidence: confidence ? { level: confidence.level, label: confidence.label } : null,
     redFlags: (a.redFlags ?? []).map((r) => ({ id: r.id, severity: r.severity, text: r.customerText })),
     findings,
+    emissions: scan ? pickEmissions(emissionsReadiness(scan, a.vehicle?.year ?? null)) : null,
     couldntCheck: { unfinishedSelfTests, notes },
     recalls: {
       count: (a.recalls ?? []).length,

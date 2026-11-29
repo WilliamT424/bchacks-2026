@@ -50,6 +50,9 @@ export const SignedReportPayloadSchema = z.strictObject({
   // The adapter log the scan carried (issue #47): its SHA-256 (hex, over the canonical JSON of the lines), how
   // many lines, and whether the decoded values matched it. Optional, so older reports still verify.
   rawLog: z.strictObject({ sha256: z.string(), lines: z.number(), check: z.enum(["consistent", "mismatch"]) }).optional(),
+  // Condition photos (issue #46): each photo's id and the SHA-256 (hex) of its stored bytes. Optional, so
+  // older reports still verify. The verify page fetches each photo and checks it against its hash.
+  photos: z.array(z.strictObject({ id: z.string(), sha256: z.string(), mediaType: z.string(), label: z.string().optional() })).optional(),
   offer: z
     .strictObject({ currency: z.string(), base: z.number(), suggested: z.number(), deduction: z.number(), explanation: z.array(z.string()) })
     .optional(),
@@ -64,6 +67,8 @@ export type PayloadOptions = {
   showOffer: boolean;
   // From issueSignedReport, which hashes the log on the server. Left out when the scan has no log.
   rawLog?: { sha256: string; lines: number; check: "consistent" | "mismatch" };
+  // From issueSignedReport, which reads the stored photos. Left out (or empty) when there are none.
+  photos?: Array<{ id: string; sha256: string; mediaType: string; label?: string }>;
 };
 
 const sortedUnique = (codes: string[]) => [...new Set(codes)].sort();
@@ -112,6 +117,7 @@ export function buildSignedPayload(appraisal: Appraisal, opts: PayloadOptions): 
     payload.bodyVin = { value: appraisal.bodyVin.value, source: appraisal.bodyVin.source, matchesEcu: ecu ? ecu === appraisal.bodyVin.value : null };
   }
   if (opts.rawLog) payload.rawLog = opts.rawLog;
+  if (opts.photos?.length) payload.photos = opts.photos;
   // A guessed base value is never put on a signed or shared report: only a value the dealer entered.
   if (opts.showOffer && tradeIn && tradeIn.baseSource !== "estimated" && appraisal.estimate) {
     payload.offer = {

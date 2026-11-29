@@ -2,6 +2,7 @@
 
 export type FilterableAppraisal = {
   status: string;
+  customerFirstName?: string | null;
   vehicle: { year: number; make: string; model: string; trim: string | null } | null;
   flagCounts: { high: number };
 };
@@ -14,16 +15,16 @@ export function isFiltering(f: AppraisalFilter): boolean {
   return f.query.trim() !== "" || f.status !== "all" || f.highOnly;
 }
 
-// Every word typed must appear in the year, make, model or trim, in any order ("2014 jetta", "vw se").
+// Every word typed must appear in the year, make, model, trim or the customer's first name, in any order
+// ("2014 jetta", "vw se", "priya").
 export function filterAppraisals<T extends FilterableAppraisal>(list: T[], f: AppraisalFilter): T[] {
   const words = f.query.toLowerCase().split(/\s+/).filter(Boolean);
   return list.filter((a) => {
     if (f.status !== "all" && a.status !== f.status) return false;
     if (f.highOnly && a.flagCounts.high === 0) return false;
     if (words.length === 0) return true;
-    if (!a.vehicle) return false;
     const v = a.vehicle;
-    const text = [v.year, v.make, v.model, v.trim ?? ""].join(" ").toLowerCase();
+    const text = [v?.year ?? "", v?.make ?? "", v?.model ?? "", v?.trim ?? "", a.customerFirstName ?? ""].join(" ").toLowerCase();
     return words.every((w) => text.includes(w));
   });
 }

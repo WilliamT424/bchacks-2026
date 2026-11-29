@@ -1,17 +1,15 @@
 "use client";
 
-import { PageShell, primaryButton } from "@/components/ui";
+import { ApiFailure } from "@/components/api";
+import { ErrorState, PageShell } from "@/components/ui";
+import { APP_NAME } from "@/lib/brand";
 import { errorEntry } from "@/lib/errors/catalog";
 
 export default function ReportError({ reset }: { reset: () => void }) {
+  const { message } = errorEntry("internal_error");
   return (
-    <PageShell eyebrow="TRADE-IN TRUTH" title="Report unavailable" light>
-      <p role="alert" className="text-lg font-semibold">
-        {errorEntry("internal_error").message}
-      </p>
-      <button type="button" onClick={reset} className={primaryButton}>
-        TRY AGAIN
-      </button>
+    <PageShell title="Report unavailable" subtitle={APP_NAME}>
+      <ErrorState error={new ApiFailure(message, "internal_error", null)} onRetry={reset} />
     </PageShell>
   );
 }

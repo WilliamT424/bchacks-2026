@@ -1,11 +1,11 @@
 "use client";
 
-// Share and Copy link buttons for a report link (#37). Share opens the phone's share menu (messages, email …)
+// Share and Copy link rows for a report link (#37). Share opens the phone's share menu (messages, email …)
 // through `navigator.share`; Copy link stays as the fallback. Both need a secure page (HTTPS or localhost), so over
 // plain HTTP on the LAN only Copy link shows, and when the clipboard is blocked too we say so: the link is on screen.
+// Renders list items: put it inside an inset list.
 import { Check, Copy, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { primaryButton, secondaryButton } from "./ui";
 
 type Status = "idle" | "copied" | "copy-failed";
 
@@ -17,13 +17,14 @@ export function ShareLinkButtons({
   url,
   title,
   text,
-  shareClassName = primaryButton,
+  rowClassName,
+  iconClassName,
 }: {
   url: string;
   title: string;
   text?: string;
-  /** The Share button's style: primary where sharing is the main action, secondary where another button is. */
-  shareClassName?: string;
+  rowClassName?: string;
+  iconClassName?: string;
 }) {
   // Checked after mounting, so the server render and the first client render match.
   const [canShare, setCanShare] = useState(false);
@@ -53,19 +54,29 @@ export function ShareLinkButtons({
   return (
     <>
       {canShare && (
-        <button type="button" onClick={share} className={shareClassName}>
-          <Share2 size={18} aria-hidden />
-          Share
-        </button>
+        <li>
+          <button type="button" onClick={share} className={rowClassName}>
+            <span className={iconClassName}>
+              <Share2 size={22} aria-hidden />
+            </span>
+            Share
+          </button>
+        </li>
       )}
-      <button type="button" onClick={copy} className={secondaryButton}>
-        {status === "copied" ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}
-        {status === "copied" ? "Copied" : "Copy link"}
-      </button>
-      <p className="col-span-full text-center text-[13px] text-muted empty:hidden" role="status" aria-live="polite">
-        {status === "copied" && <span className="sr-only">Link copied</span>}
-        {status === "copy-failed" && "Couldn't copy on this page. Press and hold the link above to copy it."}
-      </p>
+      <li>
+        <button type="button" onClick={copy} className={rowClassName}>
+          <span className={iconClassName}>{status === "copied" ? <Check size={22} aria-hidden /> : <Copy size={22} aria-hidden />}</span>
+          {status === "copied" ? "Copied" : "Copy link"}
+        </button>
+        {status === "copy-failed" && (
+          <p role="alert" className="px-4 pb-3 text-[13px] text-warn">
+            Couldn&apos;t copy on this page. Press and hold the link above to copy it.
+          </p>
+        )}
+        <p className="sr-only" aria-live="polite">
+          {status === "copied" ? "Link copied" : ""}
+        </p>
+      </li>
     </>
   );
 }

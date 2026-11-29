@@ -2,15 +2,15 @@
 
 Last updated 2026-11-29. This file is for the frontend team and any coding agent working on the UI. It summarises what has been decided, what already exists, and what to build next.
 
-Read in this order: `CLAUDE.md`, `AGENTS.md` (rules that must never be broken), this file, `docs/api.md` (every route, field and error code), `docs/scan-format.md`, `docs/signed-report.md`, then PLAN.md §16 (UI spec). PLAN.md is large: list its headings with `grep -n "^##" PLAN.md` and read only the sections you need.
+Read in this order: `CLAUDE.md`, `AGENTS.md` (rules that must never be broken), this file, `docs/api.md` (every route, field and error code), `docs/scan-format.md`, `docs/signed-report.md`, then `docs/design.md` (the Apple dark-mode design system, which replaces the visual design in PLAN.md §16) and PLAN.md §16 (screens and behaviour). PLAN.md is large: list its headings with `grep -n "^##" PLAN.md` and read only the sections you need.
 
 ## 1. What we're building now
 
-Trade-in Truth turns an old Android phone and a cheap Bluetooth OBD-II adapter into a read-only car scanner for used-car deals.
+Vouch (formerly Trade-in Truth) turns an old Android phone and a cheap Bluetooth OBD-II adapter into a read-only car scanner for used-car deals.
 
 **Direction changed on 28 Nov.** Free apps (RepairSolutions2, FIXD, BlueDriver) already explain codes and link parts, and BlueDriver MAX and AppraisalPRO already sell dealer trade-in scans. So we no longer lead with diagnosis. The pitch is:
 
-> "RepairSolutions2 helps you fix your own car. Trade-in Truth helps two strangers trust the same car."
+> "RepairSolutions2 helps you fix your own car. Vouch helps two strangers trust the same car."
 
 Build order for the product:
 
@@ -77,7 +77,7 @@ The main routes:
 | Fetch a signed report | `GET /api/reports/:reportId` → `{payload, signature, kid}` |
 | Public key | `GET /api/report-key` → `{kid, alg: "ES256", jwk}` |
 | Check an uploaded copy | `POST /api/reports/verify {payload, signature, kid}` → `{status, valid, reason}` |
-| **Verify by ID** (the QR page) | `GET /api/reports/:reportId/verify` → `{status, reason, message, report?}`, always HTTP 200 |
+| **Verify by ID** (the QR page) | `GET /api/reports/:reportId/verify` → `{status, reason, message, report?, questions}`, always HTTP 200 |
 | Scan progress | `PUT /api/appraisals/:id/scan-status {status: "scanning" \| "scan_failed", error?}` |
 | Demo scenarios | `GET /api/demo/scenarios`, `GET /api/demo/scenarios/:id/scan` → `{demo, notice, scan, failure}` |
 | Demo appraisal in one call | `POST /api/demo/appraisals {scenarioId}` → `{id}` |

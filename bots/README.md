@@ -12,6 +12,7 @@ orchestrator ─> tasks/todo/ ─> laptop A (9B + Cline, Size: S) ─┼─> tas
 ```
 
 - `main` is yours. Bots and the orchestrator only push `overnight` and `task/*`. Merge `overnight` into `main` when you're happy.
+  Workers started with `--base main` open pull requests into `main` instead (see "Working on main" below).
 - A worker **claims** a task by moving it from `tasks/todo/` to `tasks/doing/` and pushing. The first push wins, so
   several workers never take the same task.
 - When the queue is empty, workers **wait** and check again every minute (`--poll`). They don't invent tasks
@@ -21,6 +22,44 @@ orchestrator ─> tasks/todo/ ─> laptop A (9B + Cline, Size: S) ─┼─> tas
 - A coder's follow-up ideas go to `tasks/proposed/`. The orchestrator reviews them; they never enter the queue directly.
 - `tasks/backlog/` holds work the orchestrator has not handed out yet. The current plan is in `bots/orchestrator.md`.
 - If a worker dies mid-task, its task stays in `tasks/doing/`. The orchestrator moves stale ones back to `todo/`.
+
+## Working on main (pull requests)
+
+`--base main` makes a worker take tasks from `tasks/todo/` on `main` instead, for work that has to start from the
+current `main` (for example UI tasks for GitHub issues). `main` stays the humans' branch: the bot never pushes it.
+
+```powershell
+git checkout main; git pull        # this bot.py version is on main; an older copy doesn't know --base
+python bots/bot.py work --base main --name laptop-a --max-size S --hours 8
+```
+
+- A worker **claims** a task by pushing a new `task/<task file name>` branch holding a claim commit. The first push
+  wins. A task with a `task/...` branch is taken, so workers skip it.
+- When the coder finishes, the worker runs `bots/check.py` and opens a **pull request into `main`** with the GitHub
+  CLI. The pull request moves the task file to `tasks/done/`, so merging it also updates the queue.
+- The task's "GitHub issue #N" lines become `Closes #N` in the pull request. If the check fails, the pull request
+  is a draft that only says "Related to #N", with the task moved to `tasks/failed/` and the check output.
+- To retry a task, close its pull request and delete its `task/...` branch. A worker that dies mid-task also leaves
+  its branch behind, so delete that branch to free the task.
+- Needs `gh` installed and logged in (`gh auth login`) on that machine.
+- Pull requests aren't merged by the bots. Review each one, then merge it on GitHub.
+
+The task writers fill `main`'s queue the same way: `local_orchestrator.py --base main` and `bot.py plan --base main`
+(or `work --base main --self-plan`).
+
+```powershell
+python bots/local_orchestrator.py --repo C:\Users\Anthony\orch-clone --base main --hours 30
+```
+
+- Each new task, and each proposal the orchestrator accepts, first gets a **GitHub issue** labelled `bot-task`.
+  The task file then says "GitHub issue #N", so the worker's pull request closes that issue.
+- The writers push the task file **straight to `main`**. That push is refused unless every changed file is under
+  `tasks/`, so code still only reaches `main` through a reviewed pull request. If the push fails, the new issue is
+  closed again.
+- The orchestrator counts a task as taken while it has a `task/...` branch. A claim branch with no pull request and
+  no commit for `--stale-minutes` (default 120) is deleted, which frees the task.
+- With `--min-todo 3` the orchestrator keeps three unclaimed tasks on `main`. Every task it writes is also an
+  issue, so lower it or stop the orchestrator if the issue list fills up.
 
 ## Switching from the old planners
 
@@ -171,3 +210,61 @@ default L), seconds between queue checks while idle (`--poll`, default 60), plan
 time per task (`--minutes`, default 30), and LM Studio address (`--url`). The planner settings (`--focus`,
 `--max-todo`, `--wait`, `--max-tokens`) apply to `bot.py plan` and `--self-plan`.
 The worker stops after 5 failures in a row.
+
+## Watching the model
+
+`python bots/watch.py` follows what the model is doing inside Cline: its thinking (dim), replies (green), tool
+calls (cyan) and tool output (yellow). It reads Cline's session files in `~/.cline/data/sessions` and changes
+nothing. Run it from your main repo, not the bot clone (the bot deletes untracked files there).
+`--all` starts from the beginning of the current task, `--list` lists recent sessions, and `<id>` prints one.
+
+## Local orchestrator (optional)
+
+`bots/local_orchestrator.py` does the routine orchestrator jobs with a local model, so workers don't sit idle:
+
+1. Returns tasks that any worker claimed and abandoned to `tasks/todo/`: no activity for `--stale-minutes`
+   (default 120), counting commits that touched the task on `overnight` and pushes to its `task/<name>_*` branch.
+   No model needed.
+2. When fewer than `--min-todo` (default 3) tasks are available, it takes a turn and refills the queue to 3.
+   It first reviews proposals in `tasks/proposed/` (accept into `todo/` with a Size line, or move to
+   `tasks/rejected/` with a reason). Then it writes new tasks, each from a different angle in turn:
+   - **review**: reads one source file and finds a bug, a missed edge case or missing error handling
+   - **untested**: picks a source file no test imports and asks for its unit tests
+   - **improve**: reads one file and finds a general improvement (clarity, robustness, accessibility, copy)
+   - **plan**: moves `bots/orchestrator.md`'s plan forward
+
+   It skips files that queued or recent tasks already name, and makes at most `--max-per-round` (6) model calls
+   per refill.
+
+It only moves or adds files under `tasks/` and pushes to `overnight`. It shares the worker's model and takes turns
+with it: before asking the model, it waits until no Cline run is in progress on that machine. Run it from your main
+repo against its own clone:
+
+```powershell
+git clone -b overnight https://github.com/WilliamT424/bchacks-2026.git C:\Users\you\orch-clone
+type nul > C:\Users\you\orch-clone\.botclone
+python bots\local_orchestrator.py --repo C:\Users\you\orch-clone --dry-run --once   # preview one round
+python bots\local_orchestrator.py --repo C:\Users\you\orch-clone
+```
+
+Tell the Claude Code orchestrators when one is running, since both write to the same queue.
+
+## Ollama instead of LM Studio
+
+`bot.py` and `local_orchestrator.py` take any OpenAI-compatible endpoint, so Ollama works with
+`--url http://localhost:11434/v1`. In `cline auth`, choose Ollama with base URL `http://localhost:11434`.
+
+- Make a named model with the context you want, and point Cline and both scripts at that name:
+  `FROM qwen3.8:27b` and `PARAMETER num_ctx 196608`, then `ollama create qwen3.8-worker -f Modelfile`.
+- Cline sends its own context size to Ollama (32768 unless told otherwise), which overrides the model file. Set it
+  in `~/.cline/data/settings/providers.json`: add `"contextWindow": 196608` next to `"model"` under
+  `providers.ollama.settings`, then restart the worker. (`models.json` has a `contextWindow` field too, but Cline
+  ignores it for Ollama.)
+  `local_orchestrator.py` asks for whatever size is already loaded, so taking turns never reloads the model.
+- Set these user environment variables and restart Ollama: `OLLAMA_FLASH_ATTENTION=1` and `OLLAMA_KV_CACHE_TYPE=q8_0`
+  (halves the context memory), and `OLLAMA_KEEP_ALIVE=30m` (keeps the model loaded through `npm run check`).
+  With 8-bit context, the 27B (Q4_K_M) needs about 16.3 GB plus about 37 MB per 1k tokens of context: measured at 28.0 GB
+  of 32.6 GB in use at 192k context with a desktop session open.
+- Ollama overestimates memory for this model and evicts a second model rather than share the GPU, so run the
+  orchestrator on the same model as the worker.
+- After restarting Ollama, check that no `llama-server` process from before the restart still holds VRAM.

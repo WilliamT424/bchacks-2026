@@ -5,7 +5,8 @@ import packageJson from "../../../package.json";
 import { config } from "../config";
 import type { Appraisal } from "../db/appraisals";
 import { newShareToken } from "../db/ids";
-import { saveSignedReport } from "../db/signedReports";
+import { listPhotos } from "../db/photos";
+import { getSignedReport, latestSignedReportId, saveSignedReport } from "../db/signedReports";
 import { canonicalize } from "./canonical";
 import { buildSignedPayload, type SignedReportPayload } from "./payload";
 import { checkRawLog } from "./rawLogCheck";
@@ -27,10 +28,29 @@ export function issueSignedReport(appraisal: Appraisal, opts: { showOffer: boole
     units: config.UNITS,
     showOffer: opts.showOffer,
     rawLog: rawLogEvidence(appraisal),
+    // Every condition photo stored for the appraisal right now, oldest first (issue #46).
+    photos: listPhotos(appraisal.id).map((p) => ({ id: p.id, sha256: p.sha256, mediaType: p.mediaType, ...(p.label ? { label: p.label } : {}) })),
   });
   const { canonical, signature, kid } = signPayload(payload);
   saveSignedReport({ reportId, appraisalId: appraisal.id, canonical, signature, kid, createdAt: issuedAt });
   return { reportId, payload, signature, kid };
+}
+
+/** The newest signed report, if it still describes the appraisal: a re-scan or a corrected odometer or vehicle
+ *  makes an earlier one out of date. */
+export function currentSignedReport(appraisal: Appraisal): IssuedReport | null {
+  const reportId = latestSignedReportId(appraisal.id);
+  if (!reportId || !appraisal.scan) return null;
+  const stored = getSignedReport(reportId);
+  if (!stored) return null;
+  const { payload, signature, kid } = stored;
+  const same =
+    payload.scannedAt === appraisal.scan.finishedAt &&
+    payload.odometer.userKm === appraisal.userOdometerKm &&
+    payload.vehicle?.year === appraisal.vehicle?.year &&
+    payload.vehicle?.make === appraisal.vehicle?.make &&
+    payload.vehicle?.model === appraisal.vehicle?.model;
+  return same ? { reportId, payload, signature, kid } : null;
 }
 
 // Hash of the adapter log and the result of re-deriving the scan from it (issue #47). Left out without a log.

@@ -42,32 +42,44 @@ export function mapRecalls(body: unknown, source: Recall["source"]): Recall[] {
   return recalls;
 }
 
+export type RecallLookup = { recalls: Recall[]; checkedAt: string };
+type RecallOptions = EnrichOptions & { now?: Date };
+
+export async function getRecalls(q: RecallQuery, opts: RecallOptions = {}): Promise<Recall[]> {
+  return (await getRecallLookup(q, opts)).recalls;
+}
+
 // Throws LookupUnavailableError in live mode when the API can't be reached and nothing is cached.
-// A stale cache entry is better than nothing, so it's used when the API is down.
-export async function getRecalls(q: RecallQuery, opts: EnrichOptions & { now?: Date } = {}): Promise<Recall[]> {
+// A stale cache entry is better than nothing, so it's used when the API is down. `checkedAt` is when the
+// list was fetched from the source, so a cached list keeps its original time.
+export async function getRecallLookup(q: RecallQuery, opts: RecallOptions = {}): Promise<RecallLookup> {
   const mode = opts.mode ?? config.NET_MODE;
+  const now = opts.now ?? new Date();
   if (mode === "mock") {
     const fixture = recallFixtureFor(q.make, q.model, q.year);
     // Mock mode only knows the demo cars. An empty list here would claim a real car has no recalls.
     if (!fixture) throw new LookupUnavailableError("No recall data for this vehicle in mock mode");
-    return mapRecalls(fixture, "fixture");
+    return { recalls: mapRecalls(fixture, "fixture"), checkedAt: now.toISOString() };
   }
 
   const db = opts.db ?? getDb();
-  const now = opts.now ?? new Date();
   const key = recallKey(q.make, q.model, q.year);
   const cachedRow = db.select().from(recallCache).where(eq(recallCache.key, key)).get();
   const cached = cachedRow ? decodeJsonLenient(RecallListSchema, cachedRow.json, `recall_cache(${key})`) : null;
-  if (cachedRow && cached && now.getTime() - Date.parse(cachedRow.fetchedAt) < RECALL_TTL_MS) return cached;
+  if (cachedRow && cached && now.getTime() - Date.parse(cachedRow.fetchedAt) < RECALL_TTL_MS) return { recalls: cached, checkedAt: cachedRow.fetchedAt };
 
   const params = new URLSearchParams({ make: q.make, model: q.model, modelYear: String(q.year) });
   try {
-    const recalls = mapRecalls(await fetchJson(`https://api.nhtsa.gov/recalls/recallsByVehicle?${params}`), "nhtsa");
+    const body = await fetchJson(`https://api.nhtsa.gov/recalls/recallsByVehicle?${params}`);
+    if (!body || typeof body !== "object" || !Array.isArray((body as Record<string, unknown>).results)) {
+      throw new LookupUnavailableError("NHTSA recalls API returned an unexpected response shape");
+    }
+    const recalls = mapRecalls(body, "nhtsa");
     const row = { key, json: encodeJson(RecallListSchema, recalls), fetchedAt: now.toISOString() };
     db.insert(recallCache).values(row).onConflictDoUpdate({ target: recallCache.key, set: row }).run();
-    return recalls;
+    return { recalls, checkedAt: row.fetchedAt };
   } catch (err) {
-    if (err instanceof LookupUnavailableError && cached) return cached;
+    if (err instanceof LookupUnavailableError && cachedRow && cached) return { recalls: cached, checkedAt: cachedRow.fetchedAt };
     throw err;
   }
 }

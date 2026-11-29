@@ -55,6 +55,8 @@ export type Appraisal = {
   scan: ScanResult | null;
   redFlags: RedFlag[] | null;
   recalls: Recall[] | null;
+  // When the recall list was fetched from its source. Null when not checked, or stored before this was kept.
+  recallsCheckedAt: string | null;
   diagnosis: DiagnosisResult | null;
   parts: PartsResult[] | null;
   selection: Selection | null;
@@ -70,6 +72,8 @@ export type AppraisalSummary = {
   createdAt: string;
   updatedAt: string;
   status: AppraisalStatus;
+  // For the dealer's own list only (issue #29). Never on the customer report, the signed report or the AI request.
+  customerFirstName: string | null;
   userOdometerKm: number;
   scenarioId: string | null;
   vehicle: Pick<VehicleInfo, "year" | "make" | "model" | "trim"> | null;
@@ -93,7 +97,7 @@ export type AppraisalEdit = z.infer<typeof AppraisalEditSchema>;
 export type AppraisalPatch = Partial<
   Pick<
     Appraisal,
-    "userOdometerKm" | "customerFirstName" | "baseValueCents" | "status" | "scenarioId" | "vehicle" | "scan" | "redFlags" | "recalls" | "diagnosis" | "parts" | "selection" | "estimate" | "order" | "scanError" | "bodyVin"
+    "userOdometerKm" | "customerFirstName" | "baseValueCents" | "status" | "scenarioId" | "vehicle" | "scan" | "redFlags" | "recalls" | "recallsCheckedAt" | "diagnosis" | "parts" | "selection" | "estimate" | "order" | "scanError" | "bodyVin"
   >
 >;
 
@@ -115,6 +119,7 @@ function rowToAppraisal(row: Row): Appraisal {
     scan: decodeJsonLenient(ScanResultSchema, row.scanJson, label("scan_json")),
     redFlags: decodeJsonLenient(RedFlagListSchema, row.redflagsJson, label("redflags_json")),
     recalls: decodeJsonLenient(RecallListSchema, row.recallsJson, label("recalls_json")),
+    recallsCheckedAt: row.recallsCheckedAt,
     diagnosis: decodeJsonLenient(DiagnosisResultSchema, row.diagnosisJson, label("diagnosis_json")),
     parts: decodeJsonLenient(PartsResultListSchema, row.partsJson, label("parts_json")),
     selection: decodeJsonLenient(SelectionSchema, row.selectedCausesJson, label("selected_causes_json")),
@@ -144,6 +149,7 @@ export function createAppraisal(input: NewAppraisal, defaultRegion: string, db: 
     scanJson: null,
     redflagsJson: null,
     recallsJson: null,
+    recallsCheckedAt: null,
     diagnosisJson: null,
     partsJson: null,
     estimateJson: null,
@@ -173,6 +179,7 @@ export function listAppraisals(limit = 50, db: Db = getDb()): AppraisalSummary[]
       createdAt: a.createdAt,
       updatedAt: a.updatedAt,
       status: a.status,
+      customerFirstName: a.customerFirstName,
       userOdometerKm: a.userOdometerKm,
       scenarioId: a.scenarioId,
       vehicle: a.vehicle
@@ -197,6 +204,7 @@ export function updateAppraisal(id: string, patch: AppraisalPatch, db: Db = getD
   if (patch.scan !== undefined) set.scanJson = encodeOrNull(ScanResultSchema, patch.scan);
   if (patch.redFlags !== undefined) set.redflagsJson = encodeOrNull(RedFlagListSchema, patch.redFlags);
   if (patch.recalls !== undefined) set.recallsJson = encodeOrNull(RecallListSchema, patch.recalls);
+  if (patch.recallsCheckedAt !== undefined) set.recallsCheckedAt = patch.recallsCheckedAt;
   if (patch.diagnosis !== undefined) set.diagnosisJson = encodeOrNull(DiagnosisResultSchema, patch.diagnosis);
   if (patch.parts !== undefined) set.partsJson = encodeOrNull(PartsResultListSchema, patch.parts);
   if (patch.selection !== undefined) set.selectedCausesJson = encodeOrNull(SelectionSchema, patch.selection);

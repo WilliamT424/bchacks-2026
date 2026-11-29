@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
-import { ErrorState, PageShell, secondaryButton } from "@/components/ui";
+import { ErrorState, PageShell, tintedButton } from "@/components/ui";
+import { alertScanDone } from "@/components/scanAlert";
 import { useWakeLock } from "@/components/useWakeLock";
 import type { ScanResult } from "@/lib/scan/types";
 import { StepList, STEPS, type StepState } from "./StepList";
@@ -46,12 +47,15 @@ export function DemoScan({ scenarioId }: { scenarioId: string }) {
 
   useEffect(() => {
     let cancelled = false;
+    // True between "scanning" and a result: leaving then must not leave the appraisal saying Scanning (#134).
+    let unfinished = false;
 
     async function run() {
       const appraisal = await api<{ userOdometerKm: number }>(`/appraisals/${id}`);
       const result = await api<DemoScan>(`/demo/scenarios/${scenarioId}/scan`);
       if (cancelled) return;
       setDemo(result);
+      unfinished = true;
       await api(`/appraisals/${id}/scan-status`, "PUT", { status: "scanning" });
 
       for (let i = 0; i < STEPS.length - 1; i++) {
@@ -64,6 +68,7 @@ export function DemoScan({ scenarioId }: { scenarioId: string }) {
 
       if (!result.scan) {
         const failure = result.failure!;
+        unfinished = false;
         await api(`/appraisals/${id}/scan-status`, "PUT", {
           status: "scan_failed",
           error: { ...failure.error, step: failure.step },
@@ -73,30 +78,37 @@ export function DemoScan({ scenarioId }: { scenarioId: string }) {
 
       // The odometer is what this dealer typed in, not the demo car's.
       const scan = { ...result.scan, odometer: { ...result.scan.odometer, userKm: appraisal.userOdometerKm } };
+      unfinished = false;
       await api(`/appraisals/${id}/scan`, "PUT", scan);
       if (cancelled) return;
       setDone(STEPS.length);
+      alertScanDone("success"); // issue #34
       await wait(600);
       if (!cancelled) router.replace(`/appraisal/${id}/findings`);
     }
 
-    run().catch((err) => !cancelled && setError(asFailure(err)));
+    run().catch((err) => {
+      if (cancelled) return;
+      alertScanDone("failure");
+      setError(asFailure(err));
+    });
     return () => {
       cancelled = true;
+      if (unfinished) void api(`/appraisals/${id}/scan-status`, "PUT", { status: "cancelled" }).catch(() => undefined);
     };
   }, [id, scenarioId, router, attempt]);
 
   const states: StepState[] = STEPS.map((_, i) => (i < done ? "done" : i === done ? (error ? "failed" : "running") : "waiting"));
 
   return (
-    <PageShell
+    <PageShell steps={{ appraisalId: id, current: "scan" }}
       title={done === STEPS.length ? "Scan complete" : error ? "Scan stopped" : "Scanning…"}
       subtitle={demo?.notice}
       back={{ href: `/appraisal/${id}/connect`, label: "Cancel" }}
     >
       {error && (
         <ErrorState error={error} onRetry={retry}>
-          <Link href={`/appraisal/${id}/connect`} className={secondaryButton}>
+          <Link href={`/appraisal/${id}/connect`} className={tintedButton}>
             Choose a demo car
           </Link>
         </ErrorState>

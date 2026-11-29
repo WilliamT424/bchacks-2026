@@ -1,0 +1,30 @@
+// Drive recording as CSV, so the team can look at a real drive in a spreadsheet (team update, idea 2).
+import { describe, it, expect } from "vitest";
+import { driveToCsv } from "@/lib/drive/csv";
+import type { DriveRecording, DriveSample } from "@/lib/drive/types";
+
+const drive = (samples: DriveSample[]): DriveRecording => ({
+  schemaVersion: 1,
+  startedAt: "2026-11-28T20:00:00.000Z",
+  durationMs: 0,
+  samples,
+  dtcChecks: [],
+});
+const HEADER = "seconds,speedKph,rpm,coolantC,moduleV,loadPct,throttlePct,stftPct,ltftPct,mafGs";
+
+describe("driveToCsv", () => {
+  it("gives only the header for an empty recording", () => {
+    expect(driveToCsv(drive([]))).toBe(`${HEADER}\n`);
+  });
+
+  it("writes one row per sample in column order", () => {
+    const full: DriveSample = { t: 1_500, mafGs: 3, speedKph: 50, rpm: 1800, coolantC: 90, moduleV: 14.1, loadPct: 30, throttlePct: 15, stftPct: -1.5, ltftPct: 2 };
+    expect(driveToCsv(drive([full]))).toBe(`${HEADER}\n1.5,50,1800,90,14.1,30,15,-1.5,2,3\n`);
+  });
+
+  it("leaves missing readings empty and keeps zeros", () => {
+    expect(driveToCsv(drive([{ t: 0, speedKph: 0 }, { t: 60_000, coolantC: 0 }]))).toBe(
+      `${HEADER}\n0.0,0,,,,,,,,\n60.0,,,0,,,,,,\n`,
+    );
+  });
+});

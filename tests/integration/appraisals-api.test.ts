@@ -52,9 +52,12 @@ describe("GET /api/appraisals", () => {
     const a = await createAppraisal();
     const b = await createAppraisal({ userOdometerKm: 1000 });
     const res = await listRoute(request("GET", "/api/appraisals"), noParams);
-    const body = await readBody<{ appraisals: Array<{ id: string; customerFirstName?: string }> }>(res);
+    const body = await readBody<{ appraisals: Array<{ id: string; customerFirstName: string | null }> }>(res);
     expect(body.appraisals.map((x) => x.id).sort()).toEqual([a, b].sort());
-    expect(body.appraisals[0]).not.toHaveProperty("customerFirstName");
+    // The dealer's own list (PIN-gated) shows the first name, so it is useful (issue #29).
+    const byId = new Map(body.appraisals.map((x) => [x.id, x.customerFirstName]));
+    expect(byId.get(a)).toBe("Priya");
+    expect(byId.get(b)).toBeNull();
   });
 });
 

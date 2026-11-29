@@ -1,7 +1,7 @@
 // signed_reports repository. The payload is stored as the exact canonical string that was signed and
 // is validated with zod on write and read (it carries its own schemaVersion).
 import "server-only";
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { canonicalize } from "../report/canonical";
 import { SignedReportPayloadSchema, type SignedReportPayload } from "../report/payload";
 import { getDb, type Db } from "./client";
@@ -52,4 +52,31 @@ export function getSignedReport(reportId: string, db: Db = getDb()): StoredSigne
     kid: row.kid,
     createdAt: row.createdAt,
   };
+}
+
+/** Every stored report id, newest first. A dealership's phone holds few enough to check them all. */
+export function signedReportIds(db: Db = getDb()): string[] {
+  return db.select({ id: signedReports.id }).from(signedReports).orderBy(desc(signedReports.createdAt)).all().map((r) => r.id);
+}
+
+/** Every report id signed for one appraisal, newest first. */
+export function appraisalReportIds(appraisalId: string, db: Db = getDb()): string[] {
+  return db
+    .select({ id: signedReports.id })
+    .from(signedReports)
+    .where(eq(signedReports.appraisalId, appraisalId))
+    .orderBy(desc(signedReports.createdAt))
+    .all()
+    .map((r) => r.id);
+}
+
+/** The id of the newest report signed for an appraisal, or null if none was. */
+export function latestSignedReportId(appraisalId: string, db: Db = getDb()): string | null {
+  const row = db
+    .select({ id: signedReports.id })
+    .from(signedReports)
+    .where(eq(signedReports.appraisalId, appraisalId))
+    .orderBy(desc(signedReports.createdAt))
+    .get();
+  return row?.id ?? null;
 }

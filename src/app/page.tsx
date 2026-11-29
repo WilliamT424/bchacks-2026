@@ -1,18 +1,23 @@
 "use client";
 
-import { Car, Plus, Search } from "lucide-react";
-import Image from "next/image";
+import { Car, ChevronsUpDown, CircleCheck, Lock, OctagonAlert, Plus, ScanLine, Search, Settings, ShieldCheck, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
+import { appraisalDate } from "@/components/appraisalDate";
 import { filterAppraisals, isFiltering, NO_FILTER, statusesIn, type AppraisalFilter } from "@/components/appraisalFilter";
+import { useKiosk } from "@/components/kiosk";
+import { KioskHome } from "@/components/KioskHome";
+import { NavBar, PAGE_TITLE_ID } from "@/components/NavBar";
 import {
   ErrorState,
-  ghostButton,
+  IconTile,
   inputClass,
   labelClass,
   Loading,
+  navButton,
+  navIconButton,
   Panel,
   Pill,
   primaryButton,
@@ -20,8 +25,10 @@ import {
   Rows,
   secondaryButton,
   Spinner,
+  TILE,
   type Tone,
 } from "@/components/ui";
+import { APP_NAME, APP_TAGLINE } from "@/lib/brand";
 import { odometerText } from "@/lib/rules/format";
 import type { Units } from "@/lib/rules/types";
 
@@ -30,6 +37,7 @@ type AppraisalSummary = {
   createdAt: string;
   updatedAt: string;
   status: string;
+  customerFirstName: string | null;
   userOdometerKm: number;
   scenarioId: string | null;
   vehicle: {
@@ -58,34 +66,25 @@ function statusOf(status: string) {
   return STATUS[status] ?? { label: label.charAt(0).toUpperCase() + label.slice(1), tone: "neutral" as const };
 }
 
-function formatDate(date: string) {
-  return new Date(date).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+// The leading icon says the state in shape as well as colour (severity is never colour alone).
+function stateTile(appraisal: AppraisalSummary) {
+  if (appraisal.flagCounts.high > 0) return { color: TILE.red, Icon: OctagonAlert };
+  if (appraisal.dtcCount > 0) return { color: TILE.orange, Icon: TriangleAlert };
+  if (appraisal.status === "scanned") return { color: TILE.green, Icon: CircleCheck };
+  return { color: TILE.gray, Icon: Car };
 }
 
-function PixelCar({ priority = false, className = "" }: { priority?: boolean; className?: string }) {
-  return (
-    <Image
-      src="/images/hero-car-transparent.png"
-      alt="Yellow retro pixel-art sports car with pink graphics"
-      width={1573}
-      height={565}
-      priority={priority}
-      className={`h-auto w-full object-contain ${className}`}
-    />
-  );
-}
-
-function PixelLogo() {
-  return (
-    <p className="font-silkscreen text-xl leading-[1.4] text-peach [text-shadow:3px_3px_0_var(--pink)]">
-      TRADE-IN
-      <br />
-      TRUTH
-    </p>
-  );
-}
+const chip =
+  "inline-flex min-h-11 items-center gap-2 rounded-full bg-fill px-4 text-[15px] font-medium text-fg transition-colors hover:bg-fill-strong";
 
 export default function Home() {
+  const kiosk = useKiosk();
+  // Nothing until the device says which it is: history must not flash up on a kiosk.
+  if (kiosk === null) return <div className="min-h-screen bg-bg" />;
+  return kiosk ? <KioskHome /> : <Dashboard />;
+}
+
+function Dashboard() {
   const router = useRouter();
   const [startingDemo, setStartingDemo] = useState(false);
   const [demoError, setDemoError] = useState("");
@@ -180,26 +179,40 @@ export default function Home() {
   }
 
   return (
-    <div className="app-background min-h-screen">
-      <main id="main" className="mx-auto max-w-[720px] px-4 pb-12 pt-[max(24px,env(safe-area-inset-top))] sm:px-6">
-        <header className="flex items-start justify-between gap-4">
-          <div>
-            <PixelLogo />
-            <p className="mt-2 text-[15px] text-muted">Old phone. Honest cars.</p>
-          </div>
-          <nav className="-mr-2 flex items-center" aria-label="Main">
-            <Link href="/verify" className={ghostButton}>
+    <div className="min-h-screen bg-bg">
+      <NavBar
+        title={APP_NAME}
+        action={
+          <nav aria-label="Main" className="flex items-center gap-2">
+            <Link href="/verify" className={navButton}>
+              <ShieldCheck size={18} aria-hidden />
               Check a report
             </Link>
+            <Link href="/settings" aria-label="Settings" title="Settings" className={navIconButton}>
+              <Settings size={20} aria-hidden />
+            </Link>
           </nav>
+        }
+      />
+      <main id="main" className="mx-auto max-w-[720px] px-4 pb-16 pt-2 sm:px-5">
+        <header>
+          <h1 id={PAGE_TITLE_ID} className="text-large-title text-display">
+            {APP_NAME}
+          </h1>
+          <p className="mt-1 text-[17px] leading-[22px] text-muted">{APP_TAGLINE}</p>
         </header>
 
         {pinRequired ? (
-          <section className="mx-auto mt-12 max-w-md">
-            <h1 className="text-[28px] font-bold tracking-tight">Dealer access</h1>
-            <p className="mt-1 text-[15px] text-muted">Enter your PIN to open appraisal records.</p>
+          <section className="mx-auto mt-10 max-w-md">
+            <div className="flex flex-col items-center text-center">
+              <IconTile color={TILE.gray}>
+                <Lock size={18} aria-hidden />
+              </IconTile>
+              <h2 className="mt-3 text-title2">Dealer access</h2>
+              <p className="mt-1 text-[15px] text-muted">Enter your PIN to open appraisal records.</p>
+            </div>
             <form
-              className="mt-6 rounded-md border border-separator bg-surface p-4 shadow-card"
+              className="mt-6 rounded-lg bg-surface p-4"
               onSubmit={(event) => {
                 event.preventDefault();
                 unlock();
@@ -220,7 +233,7 @@ export default function Home() {
                 aria-describedby="pin-error"
                 className={`${inputClass} tnum tracking-[0.3em]`}
               />
-              <p id="pin-error" aria-live="polite" className="mt-2 min-h-5 text-[15px] text-bad">
+              <p id="pin-error" aria-live="polite" className="mt-2 min-h-5 px-1 text-[15px] text-bad">
                 {pinError}
               </p>
               <button type="submit" disabled={unlocking} className={`${primaryButton} mt-2 w-full`}>
@@ -230,22 +243,28 @@ export default function Home() {
             </form>
           </section>
         ) : (
-          <div className="mt-8 space-y-10">
-            <section className="overflow-hidden rounded-lg border border-separator bg-surface shadow-card">
-              <div className="grid items-center gap-4 p-5 sm:grid-cols-[1fr_auto] sm:p-6">
-                <div>
-                  <h1 className="text-[28px] font-bold leading-tight tracking-tight sm:text-[32px]">
-                    Know what&apos;s <span className="text-peach">under the hood.</span>
-                  </h1>
-                  <p className="mt-2 max-w-sm text-[15px] leading-6 text-muted">
-                    Scan the car&apos;s computer, see what it remembers, and price the trade-in with evidence.
+          <div className="mt-7 space-y-9">
+            <section aria-labelledby="start-heading" className="overflow-hidden rounded-lg bg-surface">
+              <div className="flex items-start gap-4 p-5">
+                <span
+                  aria-hidden
+                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[16px] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.3)]"
+                  style={{ background: "linear-gradient(160deg, #2997FF 0%, #0060DF 55%, #3634A3 100%)" }}
+                >
+                  <ScanLine size={28} strokeWidth={2} />
+                </span>
+                <div className="min-w-0">
+                  <h2 id="start-heading" className="text-title3">
+                    Scan a car
+                  </h2>
+                  <p className="mt-1 text-[15px] leading-5 text-muted">
+                    Read what the car&apos;s computer remembers, price the repairs, and sign a report a buyer can check.
                   </p>
                 </div>
-                <PixelCar priority className="mx-auto max-w-[300px] sm:w-[240px]" />
               </div>
-              <div className="grid gap-3 border-t border-separator p-4 sm:grid-cols-2 sm:px-6">
+              <div className="grid gap-3 px-5 pb-5 sm:grid-cols-2">
                 <Link href="/appraisal/new" className={primaryButton}>
-                  <Plus size={20} aria-hidden />
+                  <Plus size={20} strokeWidth={2.5} aria-hidden />
                   New appraisal
                 </Link>
                 <button type="button" onClick={startDemo} disabled={startingDemo} className={secondaryButton}>
@@ -265,18 +284,20 @@ export default function Home() {
             ) : error ? (
               <ErrorState error={new ApiFailure(error, "load_failed", null)} onRetry={loadAppraisals} />
             ) : appraisals.length === 0 ? (
-              <Panel title="Recent appraisals">
-                <div className="flex flex-col items-center py-4 text-center">
-                  <PixelCar className="max-w-[180px] opacity-80" />
-                  <p className="mt-4 font-semibold">No appraisals yet.</p>
+              <Panel title="Recent">
+                <div className="flex flex-col items-center py-6 text-center">
+                  <IconTile color={TILE.gray}>
+                    <Car size={18} aria-hidden />
+                  </IconTile>
+                  <p className="mt-3 text-[17px] font-semibold">No appraisals yet</p>
                   <p className="mt-1 max-w-xs text-[15px] text-muted">
-                    Start one and pick a demo car on the connect step to see how it works.
+                    Start one, or try the demo car to see a scan with recently cleared codes.
                   </p>
                 </div>
               </Panel>
             ) : (
               <section>
-                <div role="search" className="mb-3 space-y-3">
+                <div role="search" className="mb-5 space-y-3">
                   <label className="relative block">
                     <span className="sr-only">Search appraisals</span>
                     <Search size={18} aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-faint" />
@@ -284,8 +305,8 @@ export default function Home() {
                       type="search"
                       value={filter.query}
                       onChange={(event) => setFilter({ ...filter, query: event.target.value })}
-                      placeholder="Search year, make or model…"
-                      className={`${inputClass} rounded-[12px] border-separator bg-surface pl-10`}
+                      placeholder="Search year, make, model or name"
+                      className={`${inputClass} min-h-11 pl-10`}
                     />
                   </label>
                   <div className="flex flex-wrap items-center gap-2">
@@ -294,7 +315,7 @@ export default function Home() {
                       <select
                         value={filter.status}
                         onChange={(event) => setFilter({ ...filter, status: event.target.value })}
-                        className="min-h-11 rounded-full border border-separator bg-surface px-4 text-[15px] text-fg"
+                        className={`${chip} appearance-none pr-10`}
                       >
                         <option value="all">All statuses</option>
                         {statuses.map((status) => (
@@ -303,70 +324,86 @@ export default function Home() {
                           </option>
                         ))}
                       </select>
+                      <ChevronsUpDown size={16} aria-hidden className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-muted" />
                     </label>
-                    <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-separator bg-surface px-4 text-[15px]">
+                    <label
+                      className={`${chip} cursor-pointer has-[:checked]:bg-accent-soft has-[:checked]:text-accent has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--focus-ring)]`}
+                    >
                       <input
                         type="checkbox"
                         checked={filter.highOnly}
                         onChange={(event) => setFilter({ ...filter, highOnly: event.target.checked })}
-                        className="h-4 w-4 accent-[var(--peach)]"
+                        className="sr-only"
                       />
+                      <OctagonAlert size={16} aria-hidden />
                       High flags only
                     </label>
                   </div>
                 </div>
                 {shown.length === 0 ? (
-                  <Panel title="Recent appraisals">
-                    <p className="font-semibold">No matches.</p>
+                  <Panel title="Recent">
+                    <p className="font-semibold">No matches</p>
                     <p className="mt-1 text-[15px] text-muted">No appraisals match this search and filter.</p>
                     <button type="button" onClick={() => setFilter(NO_FILTER)} className={`${secondaryButton} mt-4`}>
                       Clear search
                     </button>
                   </Panel>
                 ) : (
-              <Panel title="Recent appraisals" aside={isFiltering(filter) ? `${shown.length} of ${appraisals.length}` : appraisals.length} flush>
-                <Rows>
-                  {shown.map((appraisal) => {
-                    const status = statusOf(appraisal.status);
-                    const high = appraisal.flagCounts.high;
-                    return (
-                      <Row
-                        key={appraisal.id}
-                        href={`/appraisal/${appraisal.id}/findings`}
-                        label={
-                          <span className="font-semibold">
-                            {appraisal.vehicle
-                              ? `${appraisal.vehicle.year} ${appraisal.vehicle.make} ${appraisal.vehicle.model}`
-                              : "Vehicle details pending"}
-                          </span>
-                        }
-                        detail={
-                          <span className="tnum">
-                            {odometerText(appraisal.userOdometerKm, units)} · {formatDate(appraisal.createdAt)}
-                          </span>
-                        }
-                        value={
-                          <span className="flex flex-col items-end gap-1">
-                            <Pill tone={status.tone}>{status.label}</Pill>
-                            {high > 0 ? (
-                              <Pill tone="bad">{high} high</Pill>
-                            ) : (
-                              appraisal.dtcCount > 0 && (
-                                <Pill tone="warn">
-                                  {appraisal.dtcCount} code{appraisal.dtcCount === 1 ? "" : "s"}
-                                </Pill>
-                              )
-                            )}
-                          </span>
-                        }
-                      />
-                    );
-                  })}
-                </Rows>
-              </Panel>
+                  <Panel title="Recent" aside={isFiltering(filter) ? `${shown.length} of ${appraisals.length}` : appraisals.length} flush>
+                    <Rows icons>
+                      {shown.map((appraisal) => {
+                        const status = statusOf(appraisal.status);
+                        const high = appraisal.flagCounts.high;
+                        const { color, Icon } = stateTile(appraisal);
+                        return (
+                          <Row
+                            key={appraisal.id}
+                            href={`/appraisal/${appraisal.id}/findings`}
+                            icon={
+                              <IconTile color={color}>
+                                <Icon size={18} aria-hidden />
+                              </IconTile>
+                            }
+                            label={
+                              <span className="font-semibold">
+                                {appraisal.vehicle
+                                  ? `${appraisal.vehicle.year} ${appraisal.vehicle.make} ${appraisal.vehicle.model}`
+                                  : "Vehicle details pending"}
+                              </span>
+                            }
+                            detail={
+                              <span className="tnum">
+                                {appraisal.customerFirstName && `${appraisal.customerFirstName} · `}
+                                {odometerText(appraisal.userOdometerKm, units)} · {appraisalDate(appraisal.createdAt)}
+                              </span>
+                            }
+                            value={
+                              <span className="flex flex-col items-end gap-1">
+                                <Pill tone={status.tone}>{status.label}</Pill>
+                                {high > 0 ? (
+                                  <Pill tone="bad">{high} high</Pill>
+                                ) : (
+                                  appraisal.dtcCount > 0 && (
+                                    <Pill tone="warn">
+                                      {appraisal.dtcCount} code{appraisal.dtcCount === 1 ? "" : "s"}
+                                    </Pill>
+                                  )
+                                )}
+                              </span>
+                            }
+                          />
+                        );
+                      })}
+                    </Rows>
+                  </Panel>
                 )}
               </section>
             )}
+
+            <p className="flex items-start justify-center gap-2 px-4 text-center text-[13px] leading-[18px] text-muted">
+              <Lock size={14} aria-hidden className="mt-0.5 shrink-0" />
+              {APP_NAME} only reads from the car. It can never clear codes or change settings.
+            </p>
           </div>
         )}
       </main>

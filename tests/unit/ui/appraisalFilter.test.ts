@@ -40,4 +40,13 @@ describe("filterAppraisals (#38)", () => {
   it("lists the statuses present", () => {
     expect(statusesIn(all)).toEqual(["scanned", "draft"]);
   });
+
+  it("also matches the customer's first name, even before the vehicle is known (#29)", () => {
+    const priya = { ...pending, customerFirstName: "Priya" };
+    const sam = { ...jetta, customerFirstName: "Sam" };
+    const list = [priya, sam, civic];
+    expect(filterAppraisals(list, { ...NO_FILTER, query: "priya" })).toEqual([priya]);
+    expect(filterAppraisals(list, { ...NO_FILTER, query: "sam jetta" })).toEqual([sam]);
+    expect(filterAppraisals(list, { ...NO_FILTER, query: "civic sam" })).toEqual([]);
+  });
 });

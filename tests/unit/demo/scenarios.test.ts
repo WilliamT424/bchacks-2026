@@ -29,7 +29,7 @@ function vinCheckDigitValid(vin: string): boolean {
 }
 
 describe("demo scenario fixtures", () => {
-  it("has the six scenarios, in order, with the hero first", () => {
+  it("has the seven scenarios, in order, with the hero first", () => {
     expect(listDemoScenarios().map((s) => s.id)).toEqual([...DEMO_SCENARIO_IDS]);
     expect(listDemoScenarios().filter((s) => s.hero).map((s) => s.id)).toEqual(["cleared-jetta"]);
   });

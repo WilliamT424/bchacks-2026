@@ -9,6 +9,7 @@
 //                     after a key rotation or from another server) or the signature itself is damaged or
 //                     truncated (malformed_signature). Not proof of an edit, and not a pass either.
 
+import { APP_NAME } from "../brand";
 import { ERROR_CATALOG, type ErrorCode } from "../errors/catalog";
 
 export const VERIFY_STATUSES = ["verified", "modified", "not_found", "unable_to_verify"] as const;
@@ -39,7 +40,7 @@ export const VERIFY_MESSAGES: Record<VerifyReason | "verified" | "not_found", st
   not_found: ERROR_CATALOG.report_not_found.message,
   unknown_key: "This report was signed with a key this server doesn't know.",
   malformed_signature: "The signature isn't in the expected format.",
-  invalid_payload: "The report data isn't a valid Trade-in Truth report.",
+  invalid_payload: `The report data isn't a valid ${APP_NAME} report.`,
   signature_mismatch: "The report was changed after it was signed, or the signature doesn't belong to it.",
 };
 
