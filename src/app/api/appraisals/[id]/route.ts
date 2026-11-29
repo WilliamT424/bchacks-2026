@@ -5,7 +5,7 @@
 // DELETE /api/appraisals/:id → 204; share links and signed reports for it stop working.
 import { config } from "@/lib/config";
 import { AppraisalEditSchema, deleteAppraisal, getAppraisal, updateAppraisal, type AppraisalPatch } from "@/lib/db/appraisals";
-import { MONITOR_HINT_NOTE, MONITOR_HINT_SOURCES, monitorHintsForScan } from "@/lib/rules/monitorHints";
+import { drivingGuidance } from "@/lib/rules/monitorHints";
 import { checkBodyVin } from "@/lib/report/bodyVin";
 import { checkRawLog } from "@/lib/report/rawLogCheck";
 import { handler, json, notFound, readJson, requirePin } from "../../_lib/http";
@@ -19,9 +19,8 @@ export const GET = handler<{ id: string }>(async (req, { id }) => {
   const appraisal = getAppraisal(id);
   if (!appraisal) throw notFound();
   const verdict = scanVerdict(appraisal.scan, appraisal.redFlags);
-  // How to finish the unfinished self-tests (issue #49); null before a scan or when all are finished.
-  const hints = appraisal.scan ? monitorHintsForScan(appraisal.scan) : [];
-  const monitorHints = hints.length ? { hints, note: MONITOR_HINT_NOTE, sources: MONITOR_HINT_SOURCES } : null;
+  // Driving guidance for unfinished self-tests (issues #49, #168); null before a scan or when all are finished.
+  const monitorHints = appraisal.scan ? drivingGuidance(appraisal.scan, appraisal.vehicle) : null;
   // Door-jamb VIN compared with the VIN from the car's computer (issue #42); null until one is entered.
   const ecuVin = appraisal.scan?.vin.source === "obd" ? appraisal.scan.vin.value : null;
   const bodyVinCheck = appraisal.bodyVin ? checkBodyVin(appraisal.bodyVin.value, ecuVin) : null;

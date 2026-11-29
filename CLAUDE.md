@@ -19,6 +19,8 @@ Android phone. Its signed scan report lets a buyer check it wasn't changed. The 
 `npm install`, `npm run dev`, `npm run check` (typecheck, lint, test), `npm run build`, `npm run db:reset` (deletes
 `./data/app.db` only). `npm run test:e2e` builds the app, starts it on port 3123 in mock modes and walks the demo
 path in `tests/e2e` (needs `npx playwright install chromium` once; not part of `check`).
+`npm run dev:ca` starts the dev server trusting Windows' certificates (antivirus HTTPS scanning breaks live AI otherwise).
+`npm run demo:prewarm` warms the live AI cache against a running app before a demo.
 `npm run eval:ai` is the LIVE AI eval (PLAN.md §13.7): human-run only, needs Anthropic credentials, never run it in tests.
 
 Backend layout: route handlers in `src/app/api/**` (shared helpers in `src/app/api/_lib`, public demo routes in

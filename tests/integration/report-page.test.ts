@@ -40,6 +40,13 @@ describe("customer report page", () => {
     for (const word of BANNED_WORDS) expect(html.toLowerCase()).not.toMatch(new RegExp(`\\b${word}\\b`));
   });
 
+  it("gives the status of each code and explains it", async () => {
+    const html = await render(share(await hero(), false));
+    expect(html).toContain("Code status: Permanent");
+    expect(html).toContain("a scan tool can&#x27;t erase");
+    expect(html).not.toContain("has not confirmed it");
+  });
+
   it("names the repair the dealer chose, not just the top cause", async () => {
     const id = await hero();
     await selectionRoute(request("PUT", `/api/appraisals/${id}/selection`, { selectedCauses: ["P0420:o2-downstream"] }), ctx({ id }));
