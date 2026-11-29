@@ -1,9 +1,10 @@
 "use client";
 
 import { ChevronRight, FileCheck2, FilePen, Upload } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
-import { ErrorState, IconTile, labelClass, PageShell, Panel, primaryButton, Spinner } from "@/components/ui";
+import { ErrorState, IconTile, labelClass, PageShell, Panel, primaryButton, secondaryButton, Spinner } from "@/components/ui";
 import { VerifyBanner, type Verdict } from "@/components/VerifyBanner";
 import { reveal, TryToCheat } from "./TryToCheat";
 
@@ -152,6 +153,10 @@ export default function CheckCopyPage() {
           </>
         )}
       </div>
+
+      <Link href="/verify/compare" className={`${secondaryButton} w-full`}>
+        Compare two reports
+      </Link>
 
       <TryToCheat />
     </PageShell>

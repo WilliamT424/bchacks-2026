@@ -86,6 +86,14 @@ was no recent reset (`src/lib/report/repairProof.ts`). A link without `?before` 
 
 Demo: sign the cleared Jetta, then run the "Jetta after the repair" demo car, sign it and tap **Compare with …**.
 
+## Comparing two cars
+
+`/verify/compare` takes two verify links (or `?a=<reportId>&b=<reportId>`) and lists them side by side: vehicle and
+VIN, scan time, fault codes by status, reset history, warnings and self-tests (`src/lib/report/sideBySide.ts`). Each
+report is checked first, the same way as on its verify page; one that does not pass shows its result and none of its
+values. Missing values say so, and an empty code list from an incomplete scan is not shown as clean. The page never
+scores or ranks the cars. A verified report's page links to it, and so does `/verify`. Nothing new is stored or signed.
+
 ## Inspection packet
 
 `/appraisal/<id>/handoff` (dealer screen, linked from findings) puts one scan on a page a mechanic can be handed as a
