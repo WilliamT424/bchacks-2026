@@ -9,7 +9,7 @@
 - **Tech stack:** Next.js, TypeScript, Tailwind, SQLite, Claude API, Web Bluetooth (see [PLAN.md](PLAN.md))
 - **Event:** AFTERLIFE hackathon, "Give old tech a second life"
 - **Demo:** _link to video or deployed app_
-- **Status:** backend API working in demo mode (appraisals, scan storage, red flags and trade-in confidence, VIN and recalls, AI diagnosis, parts, estimate, parts order CSV, share links, signed scan reports); demo flow works from the home demo button or new appraisal through scan, findings, diagnosis, estimate, parts order, customer report link, signed report QR code and verify page; Bluetooth scanning works on one real car (dropping and reconnecting tested against a fake adapter only)
+- **Status:** backend API working in demo mode (appraisals, scan storage, red flags and trade-in confidence, VIN and recalls, AI diagnosis, parts, estimate, parts order CSV, share links, signed scan reports); demo flow works from the home demo button or new appraisal through scan, findings, diagnosis, estimate, parts order, customer report link, signed report QR code and verify page; Bluetooth scanning works on one real car (dropping and reconnecting tested against a fake adapter only); a Bluetooth scan that fails to upload is kept on the phone and offered again
 - **Test drive:** from the findings screen, the Jetta and Civic demo cars play a scripted drive and show what it found; real cars are not supported yet
 
 ## Getting started
@@ -48,7 +48,7 @@ likely to set:
 | `AI_MODE` | `mock` | `live` calls the Anthropic API for diagnosis and parts search (needs `ANTHROPIC_API_KEY`) |
 | `NET_MODE` | `mock` | `live` uses the real NHTSA VIN and recall services (demo cars always use fixtures) |
 | `ANTHROPIC_API_KEY` | (empty) | Your key, for `AI_MODE=live` and `npm run eval:ai` |
-| `UNITS`, `CURRENCY`, `REGION` | `imperial`, `USD`, `US` | e.g. `metric`, `CAD`, `CA-BC` for a Canadian demo |
+| `UNITS`, `CURRENCY`, `REGION` | `imperial`, `USD`, `US` | e.g. `metric`, `CAD`, `CA-BC` for a Canadian demo; `REGION` preselects the new-appraisal list |
 | `APP_PIN` | (empty) | If set, dealer screens and routes need this PIN |
 | `REPORT_SIGNING_KEY` | (generated) | ECDSA P-256 PKCS8 PEM for signed reports; keep it stable and secret |
 | `DATABASE_PATH` | `./data/app.db` | SQLite file (`db:reset` only deletes the default path) |

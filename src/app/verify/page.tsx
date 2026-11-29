@@ -100,7 +100,7 @@ export default function CheckCopyPage() {
 
       <Panel title="Try it with demo data">
         <p className="text-[15px] leading-6 text-muted">
-          Two signed reports of a demo car. In the edited copy, the odometer was rolled back 40,000 km after signing.
+          Two signed reports of a demo car. In the edited copy, the odometer was rolled back after signing.
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <button type="button" disabled={busy} onClick={() => run("Demo report, original", example("valid"))} className={secondaryButton}>

@@ -2,15 +2,17 @@
 
 import { Bluetooth } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
 import { ErrorState, Loading, PageShell, Panel, primaryButton, Row, Rows } from "@/components/ui";
+import { UnsavedScanOffer } from "@/components/UnsavedScanOffer";
 
 type Scenario = { id: string; title: string; description: string; hero: boolean; vehicleLabel: string };
 
 export default function ConnectPage() {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
   const [demo, setDemo] = useState<{ notice: string; scenarios: Scenario[] } | null>(null);
   const [error, setError] = useState<ApiFailure | null>(null);
 
@@ -25,6 +27,7 @@ export default function ConnectPage() {
 
   return (
     <PageShell title="Connect the car" back={{ href: "/", label: "Home" }}>
+      <UnsavedScanOffer appraisalId={id} onUploaded={() => router.push(`/appraisal/${id}/findings`)} />
       <Panel title="Bluetooth adapter">
         <div className="flex gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-surface-2 text-info">

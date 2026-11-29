@@ -22,6 +22,8 @@ import {
   Spinner,
   type Tone,
 } from "@/components/ui";
+import { odometerText } from "@/lib/rules/format";
+import type { Units } from "@/lib/rules/types";
 
 type AppraisalSummary = {
   id: string;
@@ -88,6 +90,7 @@ export default function Home() {
   const [startingDemo, setStartingDemo] = useState(false);
   const [demoError, setDemoError] = useState("");
   const [appraisals, setAppraisals] = useState<AppraisalSummary[]>([]);
+  const [units, setUnits] = useState<Units>("metric");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [pinRequired, setPinRequired] = useState(false);
@@ -116,6 +119,9 @@ export default function Home() {
       }
 
       const data = await response.json();
+      // The odometer is stored in km; show it the way the other screens do.
+      const settings = await api<{ units: Units }>("/config").catch(() => null);
+      if (settings) setUnits(settings.units);
       setAppraisals(data.appraisals);
     } catch {
       setError("Couldn't load your appraisals. Please try again.");
@@ -339,7 +345,7 @@ export default function Home() {
                         }
                         detail={
                           <span className="tnum">
-                            {Math.round(appraisal.userOdometerKm).toLocaleString()}&nbsp;km · {formatDate(appraisal.createdAt)}
+                            {odometerText(appraisal.userOdometerKm, units)} · {formatDate(appraisal.createdAt)}
                           </span>
                         }
                         value={
