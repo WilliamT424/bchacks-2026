@@ -109,3 +109,37 @@ describe("checkCodesDuringDrive", () => {
 
 ## Claimed
 By `laptop-a` at 2026-11-28 18:47.
+
+## Result
+Code is on `task/2000-090_orch_drive-rule-codes_184722`. Worker: `laptop-a`.
+
+```
+
+up to date in 2s
+
+> trade-in-truth@0.1.0 check
+> npm run typecheck && npm run lint && npm run test
+
+
+> trade-in-truth@0.1.0 typecheck
+> tsc --noEmit
+
+tests/unit/drive/codes.test.ts(3,39): error TS2307: Cannot find module '@/lib/drive/rules/codes' or its corresponding type declarations.
+check failed: npm run check
+
+```
+
+End of the Cline output:
+
+```
+Recurse -Include *.ts,*.tsx | Select-Object FullName
+   [90m⎿ [0m[2mFullName                                                             
+ ------...[0m
+[2m[thinking] [0m[2mI[0m[2m need[0m[2m to[0m[2m explore[0m[2m the[0m[2m entire[0m[2m workspace[0m[2m directory[0m[2m structure[0m[2m including[0m[2m hidden[0m[2m files[0m[2m and[0m[2m directories[0m[2m to[0m[2m find[0m[2m where[0m[2m tests[0m[2m are[0m[2m located[0m[2m.[0m
+[36m[run_commands][0m Get-ChildItem "C:\Users\William\Desktop\bchacks-2026" -Recurse -Include *.ts,*.tsx | Select-Object FullName
+   [90m⎿ [0m[2mFullName                                                             
+ ------...[0m
+[2m[thinking] [0m[2mI[0m[2m need[0m[2m to[0m[2m explore[0m[2m the[0m[2m entire[0m[2m workspace[0m[2m directory[0m[2m structure[0m[2m including[0m[2m hidden[0m[2m files[0m[2m and[0m[2m directories[0m[2m to[0m[2m find[0m[2m where[0m[2m tests[0m[2m are[0m[2m located[0m[2m.[0m
+[36m[run_commands][0m Get-ChildItem "C:\Users\William\Desktop\bchacks-2026" -Recurse -Include *.ts,*.tsx | Select-Object FullName
+[2m[abort] aborted by another client[0m
+```
