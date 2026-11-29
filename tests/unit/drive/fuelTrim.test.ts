@@ -1,36 +1,3 @@
-# Check the fuel mixture at highway speed
-Size: S
-
-## Why
-The team's idea 2: the old phone rides along on a test drive and turns the recording into plain findings. This rule
-finds one of them: Fuel mixture lean or rich at highway speed. Each rule is a small pure function; the orchestrator combines them.
-
-## Read first
-- `src/lib/drive/types.ts`: `DriveRecording`, `DriveSample`, `DriveFinding`. Read it; don't change it.
-- The fixed test file below. It checks every title, detail and label character for character, including `°`, `–` and `−`.
-  You don't need PLAN.md.
-
-## What to change
-Create `src/lib/drive/rules/fuelTrim.ts` exporting:
-
-```ts
-export function checkFuelTrim(recording: DriveRecording): DriveFinding | null
-```
-
-1. `highway` = samples with `(speedKph ?? 0) >= 80` that have both `stftPct` and `ltftPct`. If fewer than 20, return `null`.
-2. `avg` = mean of `stftPct + ltftPct` over those samples.
-3. Evidence (one row): label "Average fuel trim at highway speed", value `` `${avg > 0 ? "+" : ""}${avg.toFixed(1)} %` ``.
-4. `avg > 10` → **medium** `DRIVE-FUEL-TRIM` "Fuel mixture lean at highway speed" (detail uses `avg.toFixed(1)`).
-   `avg < -10` → **medium** `DRIVE-FUEL-TRIM` "Fuel mixture rich at highway speed" (detail uses `Math.abs(avg).toFixed(1)`).
-   Otherwise `null`.
-
-Rules for the code:
-- Start with `import type { DriveFinding, DriveRecording } from "../types";`. No other imports.
-- Pure function: no React, DOM or Node APIs, no `Date.now()`, no randomness.
-- Copy the text of titles, details, likely causes and evidence labels exactly from the test.
-
-## Fixed file `tests/unit/drive/fuelTrim.test.ts`
-```ts
 // Drive rule: fuel mixture at highway speed (team update, idea 2).
 import { describe, it, expect } from "vitest";
 import { checkFuelTrim } from "@/lib/drive/rules/fuelTrim";
@@ -94,11 +61,3 @@ describe("checkFuelTrim", () => {
     );
   });
 });
-```
-
-## Done when
-- `npm run check` passes, including the fixed test above (already written for you; don't edit it).
-- The only new file you write is `src/lib/drive/rules/fuelTrim.ts`.
-
-## Claimed
-By `laptop-b` at 2026-11-28 17:46.
