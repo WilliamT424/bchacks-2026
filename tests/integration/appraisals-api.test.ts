@@ -96,6 +96,11 @@ describe("PUT /api/appraisals/:id/scan", () => {
     const saved = await readBody<Verdict>(await getRoute(request("GET", `/api/appraisals/${id}`), ctx({ id })));
     expect(saved.redFlags).toEqual(body.redFlags);
     expect(saved.confidence).toEqual(body.confidence);
+    // Hints for the hero car's unfinished self-tests (issue #49).
+    const hints = (saved as unknown as { monitorHints: { hints: Array<{ monitor: string; hint: string }>; note: string; sources: unknown[] } }).monitorHints;
+    expect(hints.hints.map((h) => h.monitor)).toContain("catalyst");
+    expect(hints.note).toMatch(/General guidance/);
+    expect(hints.sources.length).toBeGreaterThan(0);
     const list = await readBody<{ appraisals: Array<{ id: string; flagCounts: object; confidence: { level: string } }> }>(
       await listRoute(request("GET", "/api/appraisals"), noParams),
     );
@@ -104,7 +109,7 @@ describe("PUT /api/appraisals/:id/scan", () => {
 
   it("a draft has no confidence yet", async () => {
     const id = await createAppraisal();
-    expect(await readBody(await getRoute(request("GET", `/api/appraisals/${id}`), ctx({ id })))).toMatchObject({ confidence: null, headline: null, redFlags: null });
+    expect(await readBody(await getRoute(request("GET", `/api/appraisals/${id}`), ctx({ id })))).toMatchObject({ confidence: null, headline: null, redFlags: null, monitorHints: null });
   });
 
   it("rejects an invalid scan", async () => {

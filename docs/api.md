@@ -99,7 +99,12 @@ Newest 50: `200 { appraisals: AppraisalSummary[] }`, each
 
 ### GET /api/appraisals/:id
 
-`200 Appraisal & { confidence, headline, units }` (`units` is `imperial` or `metric`, from `UNITS`):
+`200 Appraisal & { confidence, headline, units, monitorHints }` (`units` is `imperial` or `metric`, from `UNITS`).
+`monitorHints` is `{ hints: [{ monitor, label, hint }], note, sources: [{ title, url }] } | null`: how to finish each
+unfinished self-test (general guidance, with the public sources it is based on). It is `null` before a scan or when every
+self-test has finished. Show `note` with the hints.
+
+
 
 | Field | Type | Null until |
 |---|---|---|
