@@ -150,3 +150,6 @@ describe("checkIdle", () => {
 
 ## Claimed
 By `DESKTOP-2GPTU6O` at 2026-11-28 22:53.
+
+## Result
+Merged from `task/2000-100_orch_drive-rule-idle_225330` by `DESKTOP-2GPTU6O`.
