@@ -87,10 +87,13 @@ describe("ShareReport", () => {
   it("offers Share for the customer report link once it is created", async () => {
     const share = vi.fn().mockResolvedValue(undefined);
     setNavigator("share", share);
-    globalThis.fetch = async () =>
-      Response.json({ url: URL, token: "abc123", expiresAt: "2026-12-29T00:00:00.000Z" }, { status: 201 });
+    // The panel first asks for a link that is already open, then makes one.
+    globalThis.fetch = async (_input, init) =>
+      init?.method === "POST"
+        ? Response.json({ url: URL, token: "abc123", expiresAt: "2026-12-29T00:00:00.000Z" }, { status: 201 })
+        : Response.json({ share: null });
     render(<ShareReport appraisalId="a1" />);
-    fireEvent.click(screen.getByRole("button", { name: "Share with customer" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Share with customer" }));
     fireEvent.click(await screen.findByRole("button", { name: "Share" }));
     await waitFor(() => expect(share).toHaveBeenCalledWith(expect.objectContaining({ url: URL })));
     expect(screen.getByRole("button", { name: "Copy link" })).toBeTruthy();
