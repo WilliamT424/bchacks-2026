@@ -27,7 +27,9 @@ Node crypto start with `// @vitest-environment node`. The API is documented in [
 
 ## Branches and ownership
 
-- `main` is the humans' branch. The bots push only to `overnight` and `task/*` (see bots/README.md).
+- `main` is the humans' branch. The bots push only to `overnight` and `task/*` (see bots/README.md), with one
+  exception: with `--base main`, the task writers push new task files (only files under `tasks/`) to `main` and open a
+  GitHub issue for each, and workers open pull requests into `main` that close those issues. A human merges them.
 - Improvement pull requests (including `/improve`) branch from `overnight` and target `overnight`, never `main`.
 - The human frontend developer owns the UI: pages and layouts in `src/app` (except `src/app/api`),
   `src/components`, `src/styles` and the Playwright tests. The UI backlog is `tasks/frontend/`.
