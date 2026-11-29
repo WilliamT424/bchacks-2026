@@ -83,6 +83,7 @@ A scan that fails at `connect` or `handshake` has no ScanResult: send
 | RF-ODO-MISMATCH | `odometer.pidKm` vs `odometer.userKm` |
 | RF-BATTERY | `live.moduleV` (else `adapter.voltage`) and `engineRunning` |
 | RF-SCAN-INCOMPLETE | `complete`, `errors` |
+| RF-CODES-UNREAD | `complete`, and an `errors` entry with step `mil` |
 | RF-RECALLS | the server's recalls for the decoded vehicle |
 
 ## Sample: the hero car (cleared-jetta)

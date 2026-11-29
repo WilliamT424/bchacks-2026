@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb } from "@/lib/db/client";
 import { enrichScan, NOTICES } from "@/lib/enrich/enrich";
-import { getRecalls } from "@/lib/enrich/recalls";
+import { getRecallLookup, getRecalls } from "@/lib/enrich/recalls";
 import { decodeVin, mapVpicResult } from "@/lib/enrich/vpic";
 import { ScanResultSchema } from "@/lib/scan/types";
 import heroScanJson from "../../fixtures/scans/cleared-jetta.json";
@@ -136,6 +136,9 @@ describe("live mode with a stubbed fetch", () => {
     globalThis.fetch = (async () => new Response("down", { status: 503 })) as unknown as typeof fetch;
     const stale = await getRecalls(q, { mode: "live", db: handle.db, now: new Date("2026-11-30T00:00:00Z") });
     expect(stale).toEqual(first);
+    // A cached list keeps the time it was fetched from the source.
+    const later = await getRecallLookup(q, { mode: "live", db: handle.db, now: new Date("2026-11-30T00:00:00Z") });
+    expect(later.checkedAt).toBe(t0.toISOString());
   });
 
   it("reports recalls offline as a notice, not an error", async () => {
@@ -144,5 +147,6 @@ describe("live mode with a stubbed fetch", () => {
     const result = await enrichScan(heroScan, manual, { mode: "live", db: handle.db });
     expect(result.notices).toEqual([NOTICES.recallsOffline]);
     expect(result.recalls).toEqual([]);
+    expect(result.recallsCheckedAt).toBeUndefined();
   });
 });

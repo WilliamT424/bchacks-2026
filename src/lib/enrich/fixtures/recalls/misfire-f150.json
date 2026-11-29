@@ -9,7 +9,7 @@
     {
       "NHTSACampaignNumber": "FIXTURE-0002",
       "Component": "EXAMPLE COMPONENT (FIXTURE)",
-      "Summary": "Example recall used by the demo. This is fixture data, not a real recall.",
+      "Summary": "Example recall used by the demo. Its text mentions an engine misfire. This is fixture data, not a real recall.",
       "Consequence": "Example consequence text for the demo.",
       "Remedy": "Example remedy text for the demo.",
       "ReportReceivedDate": "01/02/2026"
