@@ -1,6 +1,6 @@
 "use client";
 
-import { Bluetooth, Lock, ShieldCheck, Smartphone } from "lucide-react";
+import { Bluetooth, BookOpen, Lock, ShieldCheck, Smartphone } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useKiosk } from "@/components/kiosk";
 import { KioskSettings } from "@/components/KioskSettings";
@@ -128,6 +128,21 @@ export default function SettingsPage() {
       </Panel>
 
       <KioskSettings />
+
+      <Panel title="Reference" flush>
+        <Rows icons>
+          <Row
+            href="/reference"
+            icon={
+              <IconTile color="var(--surface-3)">
+                <BookOpen size={18} aria-hidden />
+              </IconTile>
+            }
+            label="Fault code reference"
+            detail="Codes and self-tests. Opens without a connection once saved."
+          />
+        </Rows>
+      </Panel>
 
       <Panel title="Reports" flush>
         <Rows icons>

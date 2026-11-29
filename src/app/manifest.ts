@@ -1,6 +1,6 @@
 // Web app manifest (issue #39): lets Chrome on Android add the app to the home screen and open it
 // full screen, so the old phone feels like a dedicated scanner (PLAN.md §4). Installing needs HTTPS (#5).
-// Offline support is out of scope.
+// Offline use is limited to the fault code reference (public/sw.js).
 import type { MetadataRoute } from "next";
 import { APP_DESCRIPTION, APP_NAME } from "@/lib/brand";
 
