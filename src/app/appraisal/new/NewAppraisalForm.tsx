@@ -4,6 +4,7 @@ import { OctagonAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { type DistanceUnit, odometerToKm } from "@/components/format";
+import { REGION_GROUPS, regionDefault } from "@/components/regions";
 import { inputClass, labelClass, PageShell, Panel, primaryButton, Spinner } from "@/components/ui";
 
 function currencySymbol(currency: string): string {
@@ -23,7 +24,8 @@ export function NewAppraisalForm({ defaultUnit, currency, defaultRegion }: Props
   const [consent, setConsent] = useState(false);
   const [customerFirstName, setCustomerFirstName] = useState("");
   const [baseValue, setBaseValue] = useState("");
-  const [region, setRegion] = useState("");
+  const preset = regionDefault(defaultRegion);
+  const [region, setRegion] = useState(preset.value);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -43,9 +45,7 @@ export function NewAppraisalForm({ defaultUnit, currency, defaultRegion }: Props
         ...(baseValue !== "" && {
           baseValueCents: Math.round(Number(baseValue) * 100),
         }),
-        ...(region.trim() && {
-          region: region.trim(),
-        }),
+        ...(region && { region }),
       };
 
       const response = await fetch("/api/appraisals", {
@@ -165,21 +165,21 @@ export function NewAppraisalForm({ defaultUnit, currency, defaultRegion }: Props
 
             <div className="p-4">
               <label htmlFor="region" className={labelClass}>
-                Region{optional}
+                Region
               </label>
-              <input
-                id="region"
-                name="region"
-                type="text"
-                minLength={2}
-                maxLength={10}
-                autoComplete="off"
-                spellCheck={false}
-                value={region}
-                onChange={(event) => setRegion(event.target.value)}
-                placeholder={defaultRegion ? `Default ${defaultRegion}` : undefined}
-                className={inputClass}
-              />
+              <select id="region" name="region" value={region} onChange={(event) => setRegion(event.target.value)} className={inputClass}>
+                {preset.custom && <option value={preset.value}>{preset.value || "Not set"}</option>}
+                {REGION_GROUPS.map((group) => (
+                  <optgroup key={group.country} label={group.country}>
+                    {group.regions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+              <p className="mt-2 text-[13px] text-muted">Used to find parts that are legal where the car will be sold.</p>
             </div>
 
             <label className="flex min-h-14 cursor-pointer items-start gap-3 p-4 text-[15px] leading-6">

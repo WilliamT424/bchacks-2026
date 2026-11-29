@@ -1,6 +1,7 @@
 // Display and form formatting for client pages. Pure: no server config, so units and currency are passed in.
-import { formatInt, KM_PER_MILE } from "@/lib/rules/format";
-import type { Units } from "@/lib/rules/types";
+import { KM_PER_MILE } from "@/lib/rules/format";
+
+export { speedText, tempText } from "@/lib/rules/format";
 
 export type DistanceUnit = "km" | "mi";
 
@@ -15,9 +16,3 @@ const money = (amount: number, currency: string, digits: number) =>
 export const formatPrice = (amount: number, currency: string): string => money(amount, currency, 2);
 // Estimates are shown in whole currency units (PLAN.md §15.4).
 export const formatWholeMoney = (amount: number, currency: string): string => money(amount, currency, 0);
-
-export const speedText = (kph: number, units: Units): string =>
-  units === "imperial" ? `${formatInt(kph / KM_PER_MILE)} mph` : `${formatInt(kph)} km/h`;
-
-export const tempText = (celsius: number, units: Units): string =>
-  units === "imperial" ? `${formatInt((celsius * 9) / 5 + 32)} °F` : `${formatInt(celsius)} °C`;

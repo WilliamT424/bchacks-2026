@@ -25,6 +25,7 @@ import {
   StatTile,
   VinDisplay,
 } from "@/components/ui";
+import { UnsavedScanOffer } from "@/components/UnsavedScanOffer";
 import type { Appraisal } from "@/lib/db/appraisals";
 import type { TradeInConfidence } from "@/lib/rules/confidence";
 import { distanceText, odometerText, voltsText } from "@/lib/rules/format";
@@ -117,6 +118,8 @@ export default function FindingsPage() {
 
   const { scan, vehicle, redFlags, confidence, recalls, units, scanError } = data;
 
+  const unsaved = <UnsavedScanOffer appraisalId={id} onUploaded={load} />;
+
   if (!scan) {
     return (
       <PageShell title="No scan yet" back={home}>
@@ -125,6 +128,7 @@ export default function FindingsPage() {
             The last scan failed: {scanError.message} {scanError.action}
           </Notice>
         )}
+        {unsaved}
         <Link href={`/appraisal/${id}/connect`} className={`${primaryButton} w-full`}>
           Scan the car
         </Link>
@@ -195,6 +199,8 @@ export default function FindingsPage() {
         )
       }
     >
+      {unsaved}
+
       {(scan.transport === "mock" || !scan.complete) && (
         <div className="space-y-2">
           {scan.transport === "mock" && <Notice tone="warn">Demo data, not a real vehicle.</Notice>}
