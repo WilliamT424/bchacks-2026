@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
+import { dropScan, keepScan } from "@/components/unsavedScan";
+import { UnsavedScanOffer } from "@/components/UnsavedScanOffer";
 import { ErrorState, Loading, PageShell, Panel, primaryButton, secondaryButton } from "@/components/ui";
 import { useWakeLock } from "@/components/useWakeLock";
 import { ERROR_CATALOG, scanErrorFor } from "@/lib/errors/catalog";
@@ -59,7 +61,9 @@ export function BluetoothScan({ extraServices }: { extraServices: Array<number |
   async function save(result: ScanResult) {
     setStep("enrich", "running");
     unsavedRef.current = true;
+    keepScan(id, result); // survives a reload until the server has it (#35)
     await api(`/appraisals/${id}/scan`, "PUT", result);
+    dropScan(id);
     unsavedRef.current = false;
     setStep("enrich", "done");
     if (!mounted.current) return;
@@ -91,6 +95,7 @@ export function BluetoothScan({ extraServices }: { extraServices: Array<number |
       const result = await runScan({ transport, userOdometerKm: odometerKm, resume, onEvent });
       resultRef.current = result;
       if (mounted.current) await save(result);
+      else if (result.complete) keepScan(id, result); // the page was left just as the scan finished
     } catch (err) {
       if (!mounted.current) return;
       await showFailure(err);
@@ -145,6 +150,9 @@ export function BluetoothScan({ extraServices }: { extraServices: Array<number |
             <ErrorState error={error} onRetry={odometerKm === null ? undefined : retry}>
               {demoCars}
             </ErrorState>
+          )}
+          {phase === "ready" && !error && (
+            <UnsavedScanOffer appraisalId={id} onUploaded={() => router.replace(`/appraisal/${id}/findings`)} />
           )}
           {phase === "ready" && !error && (
             <Panel>
