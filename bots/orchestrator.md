@@ -22,22 +22,34 @@ The cleared-codes reveal still opens the demo. AI diagnosis and parts are suppor
 The orchestrator merges the frontend branch into `overnight` whenever it moves. It never pushes to that branch or to `main`.
 
 ## Orchestrator builds (critical path; the bots failed these on short specs)
-- [ ] `obd/parse.ts`: ISO-TP reassembly and response parsing, 11- and 29-bit headers, spaces on/off (§8.5, B.4)
-- [ ] `obd/pids.ts`: decoders and supported-PID discovery (§8.6)
-- [ ] `obd/dtc.ts`, `obd/monitors.ts`, `obd/vin.ts` (§8.7–8.9)
-- [ ] `obd/elm327.ts`: serial queue, prompt framing, normalization, error mapping, timeouts and retries (§8.2, §8.10)
-- [ ] `sim/`: scenario format, `MockEcu` encoder, mock transport, hero `cleared-jetta` (§9)
-- [ ] `scan/orchestrator.ts`: steps, progress events, ScanResult, partial results (§10)
-- [ ] Golden-transcript replay test: Appendix B.1 through session + orchestrator gives the B.1 decode
-- [ ] Remaining scenarios and round-trip tests, `no-connect`, `drop-mid-scan` with resume
-- [ ] Test-drive recorder analysis (Idea 2) and scan comparison (Idea 3)
+- [x] `obd/isotp.ts`, `obd/parse.ts`: ISO-TP reassembly and response parsing, 11- and 29-bit headers, spaces on/off (§8.5, B.4)
+- [x] `obd/pids.ts`: decoders and supported-PID discovery (§8.6)
+- [x] `obd/dtc.ts`, `obd/monitors.ts`, `obd/vin.ts` (§8.7–8.9), `obd/adapterInfo.ts` (§8.4; taken back from task 030)
+- [x] `obd/elm327.ts`: serial queue, prompt framing, normalisation, error mapping, timeouts and retries (§8.2, §8.10)
+- [x] `sim/`: scenario format, `MockEcu` encoder, the seven §9.2 scenarios; `obd/transports/mock.ts`
+- [x] `scan/orchestrator.ts`: steps, events, ScanResult, partial results, resume after a drop (§10)
+- [x] Golden-transcript replay: Appendix B.1 through session + orchestrator gives the B.1 decode
+- [x] Every scenario round-trips; `no-connect`, `drop-mid-scan` + resume tested
+- [x] `drive/types.ts` (idea 2)
+- [ ] `drive/recorder.ts`: poll PIDs and codes during a drive over the same connection as the scan
+- [ ] `drive/analyze.ts`: run the rules (after the workers land them), sort findings
+- [ ] `sim/drives.ts`: a synthetic demo drive (stuck-open thermostat + a code that comes back) until the team records a real one
+- [ ] Scan comparison (idea 3): `compare/compareScans.ts`
+- [ ] Wire the backend's red-flag seam to the rules engine when `backend/handoff` lands
 
 ## Worker queue
 | Task | Size | Status |
 |---|---|---|
 | 2000-010 Web Bluetooth transport | L | queued |
 | 2000-020 Parse extra BLE service UUIDs | S | queued |
-| 2000-030 Parse adapter version, protocol, voltage | S | queued |
+| 2000-030 Parse adapter version, protocol, voltage | S | withdrawn: the orchestrator needed it now |
+| 2000-040 Test-drive PID decoders (06 07 0B 0E 10 11) | S | queued |
+| 2000-050 Drive rule: never warmed up | S | queued |
+| 2000-060 Drive rule: ran hot | S | queued |
+| 2000-070 Drive rule: charging voltage | S | queued |
+| 2000-080 Drive rule: fuel trim at highway speed | S | queued |
+| 2000-090 Drive rule: codes came back | S | queued |
+| 2000-100 Drive rule: unsteady idle | S | queued |
 
 ## How tasks are written
 - One task touches one or two new files. It names the files to read, the exact signatures, and the expected values.
@@ -48,3 +60,6 @@ The orchestrator merges the frontend branch into `overnight` whenever it moves. 
 ## Log
 - 2026-11-28 17:50 MST: merged the backend branch into `overnight`, retired the planners, cleaned the queue,
   added claiming, waiting, sizes and fixed files to `bot.py`, queued the first three tasks.
+- 2026-11-28 18:20 MST: the OBD core, mock car and scan orchestrator are on `overnight` (405 tests). The old planners
+  were still running and kept queueing UI tasks; swept to `tasks/frontend/` each time. Queued the PID decoders and
+  six test-drive rules as S tasks with fixed tests.
