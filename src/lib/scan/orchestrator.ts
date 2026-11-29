@@ -17,8 +17,8 @@ import {
   NoDataError,
   ObdError,
   UnsupportedProtocolError,
-  obdErrorCode,
 } from "../obd/errors";
+import { codeForError, ERROR_CATALOG, type ErrorCode } from "../errors/catalog";
 import { decodeMonitorStatus } from "../obd/monitors";
 import { parseResponse, primaryEcu, responseLines } from "../obd/parse";
 import {
@@ -55,16 +55,22 @@ export type ScanEvent = {
   detail?: string;
 };
 
-/** A fatal failure in `connect` or `handshake`. `code` is from `obdErrorCode`; the message is safe to show. */
+/**
+ * A fatal failure in `connect` or `handshake`. `code` is an error-catalog code (src/lib/errors/catalog.ts);
+ * the message and action are safe to show.
+ */
 export class ScanFailedError extends Error {
+  readonly action: string;
+
   constructor(
     readonly step: ScanStep,
-    readonly code: string,
+    readonly code: ErrorCode,
     message: string,
     readonly partial: ScanResult,
   ) {
     super(message);
     this.name = "ScanFailedError";
+    this.action = ERROR_CATALOG[code].action;
   }
 }
 
@@ -87,12 +93,12 @@ export const SCAN_CEILING_MS = 90_000;
 const RAW_LOG_LINES = 300;
 const LIVE_PIDS = [0x04, 0x05, 0x0c, 0x0d, 0x1f, 0x2f, 0x42, 0xa6] as const;
 const FREEZE_PIDS = [0x04, 0x05, 0x0c, 0x0d] as const;
-const STOP_CODES = new Set(["DISCONNECTED", "SCAN_TIMEOUT"]);
+const STOP_CODES: ReadonlySet<string> = new Set<ErrorCode>(["disconnected", "scan_incomplete"]);
 
 /** Stops the scan early: the link dropped or the ceiling was hit. */
 class StopScan extends Error {
   constructor(
-    readonly code: string,
+    readonly code: ErrorCode,
     message: string,
   ) {
     super(message);
@@ -166,11 +172,11 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
 
   /** Send through the session, honouring the ceiling and turning a dropped link into a stop. */
   const send = async (command: string): Promise<string> => {
-    if (now() > deadline) throw new StopScan("SCAN_TIMEOUT", "The scan hit its 90-second limit. Showing what we have.");
+    if (now() > deadline) throw new StopScan("scan_incomplete", "The scan hit its 90-second limit. Showing what we have.");
     try {
       return await session.send(command);
     } catch (error) {
-      if (error instanceof DisconnectedError) throw new StopScan("DISCONNECTED", error.message);
+      if (error instanceof DisconnectedError) throw new StopScan("disconnected", error.message);
       throw error;
     }
   };
@@ -207,7 +213,7 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
   const fatal = (step: ScanStep, error: unknown): never => {
     emit(step, "failed");
     finish(false);
-    const code = error instanceof StopScan ? error.code : obdErrorCode(error);
+    const code = error instanceof StopScan ? error.code : codeForError(error);
     const message =
       error instanceof ObdError || error instanceof StopScan ? error.message : "Something went wrong talking to the car.";
     throw new ScanFailedError(step, code, message, result);
@@ -396,11 +402,9 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
         finish(false);
         return result;
       }
-      result.errors.push({
-        step,
-        code: obdErrorCode(error),
-        message: error instanceof Error ? error.message : String(error),
-      });
+      // Catalog codes and messages (docs/scan-format.md). A VIN that can't be read asks for it to be typed.
+      const code: ErrorCode = step === "vin" ? "vin_unreadable" : codeForError(error);
+      result.errors.push({ step, code, message: ERROR_CATALOG[code].message });
       emit(step, "failed");
     }
   }

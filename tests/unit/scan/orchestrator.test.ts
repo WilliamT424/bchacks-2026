@@ -145,8 +145,9 @@ describe("failures", () => {
   it("fails the handshake when the ignition is off", async () => {
     const error = await scan(getScenario("no-connect")!).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ScanFailedError);
-    expect(error).toMatchObject({ step: "handshake", code: "CAR_NOT_RESPONDING" });
+    expect(error).toMatchObject({ step: "handshake", code: "car_not_responding" });
     expect((error as ScanFailedError).message).toMatch(/ignition ON/);
+    expect((error as ScanFailedError).action).toBe("Turn the ignition ON (engine running is best) and try again.");
     expect((error as ScanFailedError).partial.adapter.version).toBe("ELM327 v1.5");
   });
 
@@ -156,7 +157,7 @@ describe("failures", () => {
       adapter: { version: "ELM327 v1.5", protocol: "6", voltage: 12, behavior: { failInit: "NO_ADAPTER" } },
     };
     const error = await scan(silent, { commandTimeoutMs: 10 }).catch((e: unknown) => e);
-    expect(error).toMatchObject({ step: "connect", code: "ADAPTER_NOT_FOUND" });
+    expect(error).toMatchObject({ step: "connect", code: "adapter_not_found" });
   });
 
   it("stops on an older (non-CAN) protocol with a clear message", async () => {
@@ -167,7 +168,7 @@ describe("failures", () => {
       return "OK\r\r>";
     });
     const error = await runScan({ transport, userOdometerKm: 1 }).catch((e: unknown) => e);
-    expect(error).toMatchObject({ step: "handshake", code: "UNSUPPORTED_PROTOCOL" });
+    expect(error).toMatchObject({ step: "handshake", code: "unsupported_protocol" });
     expect((error as Error).message).toMatch(/Older car protocol/);
   });
 
@@ -181,7 +182,7 @@ describe("failures", () => {
     );
     const result = await runScan({ transport, userOdometerKm: 1 });
     expect(result.complete).toBe(true);
-    expect(result.errors).toEqual([{ step: "vin", code: "MALFORMED_RESPONSE", message: expect.any(String) }]);
+    expect(result.errors).toEqual([{ step: "vin", code: "vin_unreadable", message: "The car didn't report its VIN." }]);
     expect(result.vin.value).toBeNull();
     expect(result.dtcs.map((d) => d.code)).toEqual(["P0420"]);
   });
@@ -190,7 +191,7 @@ describe("failures", () => {
     let clock = 0;
     const result = await scan(getScenario("cleared-jetta")!, { now: () => (clock += 6000) }); // 6 s per command crosses 90 s
     expect(result.complete).toBe(false);
-    expect(result.errors.at(-1)).toMatchObject({ code: "SCAN_TIMEOUT" });
+    expect(result.errors.at(-1)).toMatchObject({ code: "scan_incomplete" });
   });
 });
 
@@ -203,7 +204,7 @@ describe("drop mid-scan and resume (§10.3)", () => {
     // 7 setup + 3 handshake + 2 discovery commands, then the link drops on the VIN request.
     const stop = stoppedAt(partial);
     expect(stop).toBe("vin");
-    expect(partial.errors).toEqual([{ step: stop, code: "DISCONNECTED", message: expect.stringMatching(/Bluetooth/) }]);
+    expect(partial.errors).toEqual([{ step: stop, code: "disconnected", message: expect.stringMatching(/Bluetooth/) }]);
     expect(events.some((e) => e.status === "skipped")).toBe(true);
     expect(partial.vin.value).toBeNull();
     expect(partial.supportedPids["7E8"]).toContain("4E");
