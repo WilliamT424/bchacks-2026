@@ -142,3 +142,6 @@ describe("Elm327Session with a write that fails after its command timed out", ()
 
 ## Claimed
 By `desktop` at 2026-11-29 00:06.
+
+## Result
+Merged from `task/2100-040_audit_elm327-late-write-failure_000608` by `desktop`.
