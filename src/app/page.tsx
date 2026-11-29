@@ -185,9 +185,6 @@ export default function Home() {
             <Link href="/verify" className="flex min-h-11 items-center text-[var(--text-muted)] hover:text-[var(--peach)]">
               CHECK A REPORT
             </Link>
-            <Link href="/settings" className="flex min-h-11 items-center text-[var(--text-muted)] hover:text-[var(--peach)]">
-              DEVICE
-            </Link>
           </nav>
         </header>
 

@@ -89,11 +89,21 @@ export function ReportFacts({ report }: { report: SignedReportPayload }) {
       </Panel>
 
       <Panel title="Self-tests">
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className="grid gap-x-8 sm:grid-cols-2">
           {monitors.map(({ name, state }) => (
-            <li key={name} className="flex justify-between gap-3 border-b border-[var(--border)] py-2 text-sm">
-              <span>{MONITOR_PLAIN[name].label}</span>
-              <span className="whitespace-nowrap font-mono-code text-xs">{STATE_LABEL[state]}</span>
+            <li key={name} className="flex items-center justify-between gap-4 border-b border-[var(--border)] py-3">
+              <span className="text-sm leading-5">{MONITOR_PLAIN[name].label}</span>
+              <span
+                className={`shrink-0 rounded-full px-2.5 py-1 font-mono-code text-[11px] ${
+                  state === "complete"
+                    ? "bg-[color:var(--ok)]/10 text-[var(--ok)]"
+                    : state === "incomplete"
+                      ? "bg-[color:var(--warn)]/10 text-[var(--warn)]"
+                      : "bg-[var(--surface-2)] text-[var(--text-faint)]"
+                }`}
+              >
+                {state === "complete" ? "Complete" : state === "incomplete" ? "Incomplete" : "Unsupported"}
+              </span>
             </li>
           ))}
         </ul>

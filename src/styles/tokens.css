@@ -46,3 +46,13 @@
   --bad: #C8243A;
   --info: #1F6FC2;
 }
+
+.report-check-surface {
+  --bg: #F0F0FA;
+  --surface: #E6E7F5;
+  --surface-2: #DCDFF0;
+  --border: #C7CBE5;
+  --text: #15173A;
+  --text-muted: #4D5080;
+  --text-faint: #7377A8;
+}
