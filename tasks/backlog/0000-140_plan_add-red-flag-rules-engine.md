@@ -9,3 +9,6 @@ src/app/api/_lib/redflags.ts, which returns an empty list until the engine exist
 
 ## Done when
 Each rule is tested under, at and over its threshold.
+
+## Orchestrator note
+The backend session says it is building this on branch `backend/handoff` (docs/frontend-handoff.md §5). Held here; check that branch before handing it to a bot.
