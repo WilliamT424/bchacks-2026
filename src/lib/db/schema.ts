@@ -20,6 +20,8 @@ export const appraisals = sqliteTable("appraisals", {
   scanJson: text("scan_json"),
   redflagsJson: text("redflags_json"),
   recallsJson: text("recalls_json"),
+  // When the stored recall list was fetched from its source; null when recalls weren't checked.
+  recallsCheckedAt: text("recalls_checked_at"),
   diagnosisJson: text("diagnosis_json"),
   partsJson: text("parts_json"),
   estimateJson: text("estimate_json"),

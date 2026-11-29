@@ -702,6 +702,8 @@ type RedFlag = { id: string; severity: Severity; title: string; dealerText: stri
 
 ### 12.2 Recalls: NHTSA recalls API
 
+- The findings screen shows the source and when the list was fetched. It cross-references a recall with a code only when the notice's own text names the code or uses the same specific term (`src/lib/rules/recallLinks.ts`), quotes that sentence, and never says the recall caused or fixes the code. With no match it says no supported link was found.
+
 - `GET https://api.nhtsa.gov/recalls/recallsByVehicle?make={make}&model={model}&modelYear={year}` (free, no key)
 - Map: `NHTSACampaignNumber, Component, Summary, Consequence, Remedy, ReportReceivedDate`.
 - **Important:** results are per make/model/year, **not per VIN**, so they may already be repaired. The copy MUST say so, and link the user to the official VIN recall lookup at nhtsa.gov.

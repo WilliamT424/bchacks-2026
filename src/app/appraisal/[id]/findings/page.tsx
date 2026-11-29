@@ -19,6 +19,7 @@ import { api, ApiFailure, asFailure } from "@/components/api";
 import { CodeStatusKey } from "@/components/CodeStatusKey";
 import { speedText, tempText } from "@/components/format";
 import { EmissionsReadiness } from "@/components/EmissionsReadiness";
+import { codeAnchor, recallAnchor, RecallLinks, recallLookupText } from "@/components/RecallLinks";
 import { ShareReport } from "@/components/ShareReport";
 import {
   CodeChip,
@@ -368,7 +369,11 @@ export default function FindingsPage() {
               <Row
                 key={`${dtc.kind}-${dtc.ecu}-${dtc.code}`}
                 icon={<CodeChip code={dtc.code} />}
-                label={<span className="block first-letter:uppercase">{plainForCode(dtc.code).title}</span>}
+                label={
+                  <span id={codeAnchor(dtc.code)} className="block scroll-mt-24 first-letter:uppercase">
+                    {plainForCode(dtc.code).title}
+                  </span>
+                }
                 value={<Pill tone={KIND_TONE[dtc.kind]}>{CODE_STATUS[dtc.kind].label}</Pill>}
               />
             ))
@@ -444,6 +449,7 @@ export default function FindingsPage() {
         flush={!!vehicle && !!recalls && recalls.length > 0}
         note={
           <>
+            {vehicle && recalls && <span className="mb-1 block">{recallLookupText(recalls, data.recallsCheckedAt)}</span>}
             {vehicle && recalls && recalls.length > 0 && (
               <span className="mb-1 block">
                 These are listed for this vehicle&apos;s model and year. They may already have been repaired and are not confirmed for
@@ -473,7 +479,11 @@ export default function FindingsPage() {
             {recalls.map((recall) => (
               <Row
                 key={recall.campaignNumber}
-                label={<span className="font-semibold">{recall.component}</span>}
+                label={
+                  <span id={recallAnchor(recall.campaignNumber)} className="block scroll-mt-24 font-semibold">
+                    {recall.component}
+                  </span>
+                }
                 detail={
                   <>
                     <span translate="no" className="font-mono-code text-[13px]">
@@ -500,6 +510,8 @@ export default function FindingsPage() {
           </Rows>
         )}
       </Panel>
+
+      {vehicle && <RecallLinks recalls={recalls} codes={scan.dtcs} checkedAt={data.recallsCheckedAt} />}
 
       {/* With fault codes, sharing is on the estimate screen, after the repairs are costed. */}
       {!hasCodes && <ShareReport appraisalId={id} />}
