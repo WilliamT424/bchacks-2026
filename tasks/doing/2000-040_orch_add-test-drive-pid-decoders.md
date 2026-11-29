@@ -76,3 +76,6 @@ describe("test-drive PIDs", () => {
 - `npm run check` passes, including the fixed test above (already written for you; don't edit it) and the existing
   `tests/unit/obd/pids.test.ts`.
 - The only file you change is `src/lib/obd/pids.ts`.
+
+## Claimed
+By `laptop-b` at 2026-11-28 17:33.
