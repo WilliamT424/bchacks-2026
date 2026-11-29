@@ -12,3 +12,5 @@ const money = (amount: number, currency: string, digits: number) =>
   );
 
 export const formatPrice = (amount: number, currency: string): string => money(amount, currency, 2);
+// Estimates are shown in whole currency units (PLAN.md §15.4).
+export const formatWholeMoney = (amount: number, currency: string): string => money(amount, currency, 0);
