@@ -1,11 +1,12 @@
 "use client";
 
 // Makes the customer's link (PLAN.md §16.6 S6 and S8). The offer math stays private unless ticked.
-import { Check, Copy, ExternalLink, Link2Off, Share2, Users } from "lucide-react";
+import { ExternalLink, Link2Off, Share2, Users } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "./api";
 import { handedOver } from "./kiosk";
 import { QrCode } from "./QrCode";
+import { ShareLinkButtons } from "./ShareLinkButtons";
 import { ErrorState, IconTile, Loading, Notice, Panel, secondaryButton, Spinner, tintedButton } from "./ui";
 
 // An action row in an inset list: label with its icon, like the actions on an iOS contact card.
@@ -20,7 +21,6 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
   // undefined until the server has said whether a link is already open.
   const [share, setShare] = useState<Share | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [error, setError] = useState<ApiFailure | null>(null);
   // Turning a link off can't be undone, so it takes a second tap (#104).
   const [confirming, setConfirming] = useState(false);
@@ -51,7 +51,6 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
 
   const create = () =>
     run(async () => {
-      setCopied(false);
       setRevoked(false);
       const offer = canShareOffer && showOffer;
       const created = await api<Share>(`/appraisals/${appraisalId}/share`, "POST", { showOffer: offer });
@@ -67,18 +66,6 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
       // An older link may still be open: show it, so it can be turned off too.
       await load();
     });
-
-  const [copyFailed, setCopyFailed] = useState(false);
-
-  async function copy(url: string) {
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setCopyFailed(false);
-    } catch {
-      setCopyFailed(true); // no clipboard over plain http; the link is on screen to copy by hand
-    }
-  }
 
   return (
     <Panel
@@ -155,17 +142,13 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
                 Open report
               </a>
             </li>
-            <li>
-              <button type="button" onClick={() => copy(share.url)} className={`${actionRow} text-accent`}>
-                <span className={actionIcon}>{copied ? <Check size={22} aria-hidden /> : <Copy size={22} aria-hidden />}</span>
-                {copied ? "Copied" : "Copy link"}
-              </button>
-              {copyFailed && (
-                <p role="alert" className="px-4 pb-3 text-[13px] text-warn">
-                  Couldn&apos;t copy here. Press and hold the link above to copy it.
-                </p>
-              )}
-            </li>
+            <ShareLinkButtons
+              url={share.url}
+              title="Your car's scan report"
+              text="Here is the scan report for your car:"
+              rowClassName={`${actionRow} text-accent`}
+              iconClassName={actionIcon}
+            />
             <li>
               {confirming ? (
                 <div className="px-4 py-3">
@@ -190,9 +173,6 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
               )}
             </li>
           </ul>
-          <p className="sr-only" aria-live="polite">
-            {copied ? "Link copied" : ""}
-          </p>
         </>
       )}
     </Panel>

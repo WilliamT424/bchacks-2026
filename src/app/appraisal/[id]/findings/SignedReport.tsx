@@ -1,10 +1,10 @@
 "use client";
 
-import { Check, ChevronRight, Copy, FileJson, FileText, PenLine, Radio, RotateCcw, ShieldCheck, Sticker } from "lucide-react";
+import { ChevronRight, FileJson, FileText, PenLine, Radio, RotateCcw, ShieldCheck, Sticker } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
 import { QrCode } from "@/components/QrCode";
 import { ReadOnlyNote } from "@/components/ReadOnlyNote";
+import { ShareLinkButtons } from "@/components/ShareLinkButtons";
 import { ErrorState, IconTile, Loading, Notice, Panel, Spinner, tintedButton } from "@/components/ui";
 import { ListingCopy } from "./ListingCopy";
 import type { Issued, SignedReportState } from "./useSignedReport";
@@ -16,19 +16,6 @@ const actionIcon = "flex w-[30px] shrink-0 justify-center";
 
 export function SignedReport({ state }: { state: SignedReportState }) {
   const { appraisalId, report, busy, error, create } = state;
-  const [copied, setCopied] = useState(false);
-  const [copyFailed, setCopyFailed] = useState(false);
-
-  async function copy(url: string) {
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setCopyFailed(false);
-    } catch {
-      setCopyFailed(true); // no clipboard over plain http; the link is on screen to copy by hand
-    }
-  }
-
   function download(issued: Issued) {
     const { payload, signature, kid } = issued;
     const blob = new Blob([JSON.stringify({ payload, signature, kid }, null, 2)], { type: "application/json" });
@@ -115,17 +102,13 @@ export function SignedReport({ state }: { state: SignedReportState }) {
                 <ChevronRight size={18} strokeWidth={2.5} aria-hidden className="-mr-1 shrink-0 text-faint opacity-70" />
               </Link>
             </li>
-            <li>
-              <button type="button" onClick={() => copy(report.url)} className={actionRow}>
-                <span className={actionIcon}>{copied ? <Check size={22} aria-hidden /> : <Copy size={22} aria-hidden />}</span>
-                {copied ? "Copied" : "Copy link"}
-              </button>
-              {copyFailed && (
-                <p role="alert" className="px-4 pb-3 text-[13px] text-warn">
-                  Couldn&apos;t copy here. Press and hold the link above to copy it.
-                </p>
-              )}
-            </li>
+            <ShareLinkButtons
+              url={report.url}
+              title="Signed scan report"
+              text="Check this car's signed scan report:"
+              rowClassName={actionRow}
+              iconClassName={actionIcon}
+            />
             <li>
               <ListingCopy key={report.reportId} payload={report.payload} url={report.url} className={actionRow} iconClassName={actionIcon} />
             </li>
@@ -160,9 +143,6 @@ export function SignedReport({ state }: { state: SignedReportState }) {
               </button>
             </li>
           </ul>
-          <p className="sr-only" aria-live="polite">
-            {copied ? "Link copied" : ""}
-          </p>
         </>
       )}
     </Panel>
