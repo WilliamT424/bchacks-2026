@@ -40,3 +40,6 @@ Do **not** modify `src/lib/report/issue.ts` or any other source file.
 
 ## Done when
 `npx vitest run tests/unit/report/issue.test.ts` passes (all 5 cases green) and `npm run check` (typecheck + lint + full test suite) exits 0.
+
+## Claimed
+By `desktop` at 2026-11-29 00:17.
