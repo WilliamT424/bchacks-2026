@@ -50,7 +50,11 @@ export default function VerifyPage() {
   useEffect(load, [load]);
 
   return (
-    <PageShell title="Report check" subtitle="Trade-in Truth signed scan report" light>
+    <PageShell
+      title="Report check"
+      subtitle="A public verification page for this vehicle scan. Check whether the report is unchanged since it was signed."
+    >
+      <section className="report-light report-check-surface space-y-6 rounded-lg bg-bg p-4 text-fg shadow-[0_18px_48px_rgba(0,0,0,0.28)] sm:p-6">
       {error && <ErrorState error={error} onRetry={load} />}
       {!result && !error && <Loading label="Checking the signature…" />}
       {result && (
@@ -78,6 +82,7 @@ export default function VerifyPage() {
           {result.report && <ReportFacts report={result.report} />}
         </>
       )}
+      </section>
     </PageShell>
   );
 }

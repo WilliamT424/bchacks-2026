@@ -348,15 +348,23 @@ export default function FindingsPage() {
         aside={recalls?.length || undefined}
         flush={!!vehicle && !!recalls && recalls.length > 0}
         note={
-          vehicle && recalls && recalls.length > 0 ? (
-            <>
-              These may already be fixed.{" "}
-              <a className="font-medium text-peach underline underline-offset-2" href="https://www.nhtsa.gov/recalls" target="_blank" rel="noreferrer">
-                Check the VIN with NHTSA
-              </a>
-              .
-            </>
-          ) : undefined
+          <>
+            {vehicle && recalls && recalls.length > 0 && (
+              <span className="mb-1 block">
+                These are listed for this vehicle&apos;s model and year. They may already have been repaired and are not confirmed for
+                this specific VIN.
+              </span>
+            )}
+            Verify recalls through the official Canadian database:{" "}
+            <a
+              className="font-medium text-peach underline underline-offset-2"
+              href="https://recalls-rappels.canada.ca/en"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Transport Canada recalls
+            </a>
+          </>
         }
       >
         {!vehicle ? (
@@ -364,7 +372,7 @@ export default function FindingsPage() {
         ) : recalls === null ? (
           <p className="text-muted">Recalls were not checked.</p>
         ) : recalls.length === 0 ? (
-          <p className="text-muted">No recalls listed for this model.</p>
+          <p className="text-muted">No recalls listed for this model in the available data.</p>
         ) : (
           <Rows>
             {recalls.map((recall) => (
@@ -378,6 +386,18 @@ export default function FindingsPage() {
                     </span>
                     {recall.source === "fixture" && " · Demo data"}
                     <span className="mt-1 block text-[15px] leading-6">{recall.summary}</span>
+                    {recall.consequence && (
+                      <span className="mt-1 block text-[15px] leading-6 text-fg">
+                        <span className="font-semibold">Risk: </span>
+                        {recall.consequence}
+                      </span>
+                    )}
+                    {recall.remedy && (
+                      <span className="mt-1 block text-[15px] leading-6 text-fg">
+                        <span className="font-semibold">Remedy: </span>
+                        {recall.remedy}
+                      </span>
+                    )}
                   </>
                 }
               />

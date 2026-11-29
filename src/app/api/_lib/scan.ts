@@ -15,6 +15,7 @@ export async function saveScan(appraisal: Appraisal, scan: ScanResult, opts: Enr
   const recalls = checkedRecalls(vehicle, enriched.recalls, notices);
 
   updateAppraisal(appraisal.id, {
+    ...(scan.transport === "mock" ? { userOdometerKm: scan.odometer.userKm } : {}),
     scan,
     vehicle,
     recalls,

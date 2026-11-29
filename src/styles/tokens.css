@@ -62,3 +62,16 @@
   --focus-ring: var(--info);
   --shadow-card: 0 1px 2px rgba(21, 23, 58, 0.06), 0 4px 16px rgba(21, 23, 58, 0.05);
 }
+
+/* The report card on the public report-check page: light, slightly tinted so it sits on the dark page. */
+.report-check-surface {
+  --bg: #F0F0FA;
+  --surface: #E6E7F5;
+  --surface-2: #DCDFF0;
+  --border: #C7CBE5;
+  --separator: rgba(21, 23, 58, 0.12);
+  --text: #15173A;
+  --text-muted: #4D5080;
+  --text-faint: #5C5F8C;
+  --ok: #08663F;
+}

@@ -37,55 +37,65 @@ export default function CheckCopyPage() {
     return examples[which];
   };
 
+  function reset() {
+    setResult(null);
+    setError(null);
+  }
+
   return (
     <PageShell
-      title="Check a copy"
-      subtitle="See whether a Trade-in Truth report changed after it was signed."
+      title="Verify a report"
+      subtitle="Check whether a signed vehicle report is authentic or has been changed since it was created."
       back={{ href: "/", label: "Home" }}
-      light
     >
-      <div aria-live="polite" className="empty:hidden">
-        {error && <ErrorState error={error} />}
-        {result && (
-          <>
-            <p className="mb-2 px-1 text-[13px] font-medium text-muted">{result.source}</p>
-            <VerifyBanner verdict={result} />
-          </>
-        )}
-      </div>
-
-      <Panel title="Upload or paste a report">
-        <span className={labelClass}>Report file (.json)</span>
+      <Panel title="Upload a report" aside={<span className="font-mono-code text-[13px] text-peach">.json</span>}>
+        <p className="mb-3 text-[15px] text-muted">Select the original JSON file downloaded with the report.</p>
         <label
           htmlFor="file"
-          className="flex min-h-14 cursor-pointer items-center gap-3 rounded-sm border border-dashed border-line bg-bg px-4 text-[15px] transition-colors hover:border-info"
+          className="flex min-h-16 cursor-pointer items-center gap-3 rounded-sm border border-dashed border-line bg-bg px-4 py-3 transition-colors focus-within:border-peach hover:border-peach"
         >
-          <Upload size={20} aria-hidden className="shrink-0 text-info" />
-          <span className="min-w-0 truncate">{fileName || "Choose a file…"}</span>
+          <Upload size={20} aria-hidden className="shrink-0 text-peach" />
+          <span className="min-w-0">
+            <span className="block truncate font-semibold">{fileName || "Choose report file…"}</span>
+            <span className="block text-[13px] text-muted">{fileName ? "File selected. You can choose another." : "JSON files only"}</span>
+          </span>
+          <input
+            id="file"
+            type="file"
+            accept="application/json,.json"
+            className="sr-only"
+            onChange={async (event) => {
+              const file = event.target.files?.[0];
+              if (file) {
+                setText(await file.text());
+                setFileName(file.name);
+                reset();
+              }
+            }}
+          />
         </label>
-        <input
-          id="file"
-          type="file"
-          accept="application/json,.json"
-          className="sr-only"
-          onChange={async (event) => {
-            const file = event.target.files?.[0];
-            if (file) {
-              setFileName(file.name);
-              setText(await file.text());
-            }
-          }}
-        />
-        <label className={`${labelClass} mt-5`} htmlFor="copy">
-          Or paste its contents
+
+        <div className="my-5 flex items-center gap-3 text-[13px] text-muted">
+          <div className="h-px flex-1 bg-separator" />
+          or paste JSON
+          <div className="h-px flex-1 bg-separator" />
+        </div>
+
+        <label className={labelClass} htmlFor="copy">
+          Report contents
         </label>
         <textarea
           id="copy"
-          rows={6}
+          rows={5}
           value={text}
           spellCheck={false}
-          onChange={(event) => setText(event.target.value)}
-          className="w-full rounded-sm border border-line bg-bg p-3 font-mono-code text-[13px] transition-colors focus:border-info"
+          onChange={(event) => {
+            setText(event.target.value);
+            setFileName("");
+            reset();
+          }}
+          placeholder="Paste the contents of your signed report here…"
+          className="w-full resize-y rounded-sm border border-line bg-bg p-3 font-mono-code text-[13px] leading-6 text-fg transition-colors placeholder:text-faint focus:border-peach"
         />
         <button
           type="button"
@@ -94,23 +104,31 @@ export default function CheckCopyPage() {
           className={`${primaryButton} mt-3 w-full`}
         >
           {busy && <Spinner />}
-          {busy ? "Checking…" : "Check this copy"}
+          {busy ? "Checking report…" : "Verify report"}
         </button>
       </Panel>
 
-      <Panel title="Try it with demo data">
-        <p className="text-[15px] leading-6 text-muted">
-          Two signed reports of a demo car. In the edited copy, the odometer was rolled back after signing.
-        </p>
+      <Panel title="Try a sample" aside={<span className="text-[13px] text-muted">Demo</span>}>
+        <p className="text-[15px] leading-6 text-muted">See how verification reacts to a genuine report and one that has been altered.</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <button type="button" disabled={busy} onClick={() => run("Demo report, original", example("valid"))} className={secondaryButton}>
-            Check the original
+          <button type="button" disabled={busy} onClick={() => run("Demo report · original", example("valid"))} className={secondaryButton}>
+            Check original
           </button>
-          <button type="button" disabled={busy} onClick={() => run("Demo report, an edited copy", example("tampered"))} className={secondaryButton}>
-            Check an edited copy
+          <button type="button" disabled={busy} onClick={() => run("Demo report · edited copy", example("tampered"))} className={secondaryButton}>
+            Check altered copy
           </button>
         </div>
       </Panel>
+
+      <div aria-live="polite" className="space-y-2 empty:hidden">
+        {error && <ErrorState error={error} />}
+        {result && (
+          <>
+            <p className="px-1 text-[13px] font-medium text-muted">{result.source}</p>
+            <VerifyBanner verdict={result} />
+          </>
+        )}
+      </div>
 
       <TryToCheat />
     </PageShell>

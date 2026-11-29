@@ -1,6 +1,6 @@
 "use client";
 
-import { Car, Plus, Search, Settings } from "lucide-react";
+import { Car, Plus, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -190,9 +190,6 @@ export default function Home() {
           <nav className="-mr-2 flex items-center" aria-label="Main">
             <Link href="/verify" className={ghostButton}>
               Check a report
-            </Link>
-            <Link href="/settings" aria-label="Settings" className={`${ghostButton} w-11`}>
-              <Settings size={22} aria-hidden />
             </Link>
           </nav>
         </header>
