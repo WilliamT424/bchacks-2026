@@ -7,8 +7,8 @@ test("demo car through to a verified signed report", async ({ page }) => {
 
   await page.goto("/");
   // The record list loads from an effect, so once this is gone the buttons respond to clicks.
-  await expect(page.getByText("LOADING RECORDS...")).toBeHidden();
-  await page.getByRole("button", { name: "TRY DEMO CAR" }).click();
+  await expect(page.getByText("Loading appraisals…")).toBeHidden();
+  await page.getByRole("button", { name: "Try the demo car" }).click();
 
   // Findings
   await expect(page).toHaveURL(/\/appraisal\/[^/]+\/findings$/);
@@ -18,22 +18,22 @@ test("demo car through to a verified signed report", async ({ page }) => {
   await expect(page.getByText("P0420").first()).toBeVisible();
 
   // Likely repairs
-  await page.getByRole("link", { name: /SEE LIKELY REPAIRS/ }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "LIKELY REPAIRS" })).toBeVisible();
+  await page.getByRole("link", { name: "Repairs & parts" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Likely repairs" })).toBeVisible();
   await expect(page.getByText(/catalytic/i).first()).toBeVisible();
 
   // Estimate
-  await page.getByRole("link", { name: /REVIEW ESTIMATE/ }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "REPAIR ESTIMATE" })).toBeVisible();
-  await expect(page.getByText("EXPECTED REPAIR COST")).toBeVisible();
-  await expect(page.getByText(/^Range .*\d.* – .*\d/)).toBeVisible();
+  await page.getByRole("link", { name: "Review estimate" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Repair estimate" })).toBeVisible();
+  const cost = page.getByRole("region", { name: "Expected repair cost" });
+  await expect(cost.getByText(/^Low .*\d/)).toBeVisible();
+  await expect(cost.getByText(/^High .*\d/)).toBeVisible();
 
-  // Signed report
-  await page.getByRole("link", { name: /DIAGNOSIS/ }).click();
-  await page.getByRole("link", { name: /FINDINGS/ }).click();
-  await page.getByRole("button", { name: "CREATE SIGNED REPORT" }).click();
+  // Signed report, back on findings by way of the step bar
+  await page.getByRole("navigation", { name: "Appraisal steps" }).getByRole("link", { name: /Findings/ }).click();
+  await page.getByRole("button", { name: "Create signed report" }).click();
   await expect(page.getByRole("img", { name: /QR code/ })).toBeVisible();
-  await page.getByRole("link", { name: "OPEN VERIFY PAGE" }).click();
+  await page.getByRole("link", { name: "Open verify page" }).click();
 
   // Verify
   await expect(page).toHaveURL(/\/verify\/[^/]+$/);
