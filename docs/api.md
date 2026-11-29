@@ -36,7 +36,7 @@ If `APP_PIN` is set in the server's environment, **dealer routes** need the PIN;
 - Or send the header `x-app-pin: <pin>` on each request.
 - Without it a dealer route answers `401 pin_required`: send the user to the PIN screen.
 
-Public (no PIN): `/api/pin`, `/api/report/:token`, `/api/reports/**`, `/api/report-key`, `/api/demo/**` (except `POST /api/demo/reset`, which deletes data).
+Public (no PIN): `/api/pin`, `/api/report/:token`, `/api/reports/**`, `/api/handover/:sessionId`, `/api/report-key`, `/api/demo/**` (except `POST /api/demo/reset`, which deletes data).
 
 ## Types to import
 
@@ -102,9 +102,11 @@ AI request.
 ### GET /api/appraisals/:id
 
 `200 Appraisal & { confidence, headline, units, monitorHints }` (`units` is `imperial` or `metric`, from `UNITS`).
-`monitorHints` is `{ hints: [{ monitor, label, hint }], note, sources: [{ title, url }] } | null`: how to finish each
-unfinished self-test (general guidance, with the public sources it is based on). It is `null` before a scan or when every
-self-test has finished. Show `note` with the hints.
+`monitorHints` is `{ status: "guidance"|"unknown", scope: "general", vehicleNote, hints: [{ monitor, label, hint }],
+driveCycle, tipsNote, note, sources: [{ title, url }] } | null`: driving that may finish the unfinished self-tests.
+Null before a scan or when every supported self-test has finished; `unknown` when the car reported none. It is always
+general guidance (there is no vehicle-specific data) and never promises a distance or time. `driveCycle` follows the
+New York DMV page; the per-test `hint`s are not taken from a cited page.
 
 
 
@@ -116,6 +118,7 @@ self-test has finished. Show `note` with the hints.
 | `scan` | `ScanResult \| null` | PUT scan |
 | `vehicle` | `VehicleInfo \| null` | VIN decoded or typed in (stays null if the VIN can't be read) |
 | `recalls` | `Recall[] \| null` | recalls were looked up (`null`: not checked; `[]`: none listed) |
+| `recallsCheckedAt` | `string \| null` | when the list was fetched from its source (a cached list keeps that time); null if not checked, or stored before this was kept |
 | `redFlags` | `RedFlag[] \| null` | PUT scan (sorted high → info) |
 | `confidence` | `{ level: "low"\|"medium"\|"high", label, why: string[] (≤ 2) } \| null` | PUT scan |
 | `headline` | `{ dealer: string, customer: string } \| null` | PUT scan |
@@ -159,10 +162,11 @@ Errors: `400 invalid_request` (not a valid ScanResult), `404 not_found`.
 
 ### PUT /api/appraisals/:id/scan-status
 
-Body: `{ status: "scanning" | "scan_failed", error?: { code, message, step?, action? } }`. Call it with
+Body: `{ status: "scanning" | "scan_failed" | "cancelled", error?: { code, message, step?, action? } }`. Call it with
 `scanning` when a Bluetooth scan starts and with `scan_failed` when it fails before there is a result. Use a
 catalog code (`scanErrorFor(err)` builds `{ code, message, action }` from a thrown error). `scanning` clears a
 stored error; `scan_failed` without `error` stores the generic `scan_failed` one. Earlier scan data is kept.
+Send `cancelled` when the user leaves mid-scan: the status goes back to what the stored data shows (`draft` with no scan).
 
 `200 { id, status, scanError: { code, message, step?, action?, at } | null }`. Errors: `400 invalid_request`, `404 not_found`.
 
@@ -228,16 +232,33 @@ Errors: `400 unknown_cause`, `404 not_found`, `409 diagnosis_required`.
 The parts order as a CSV download (UTF-8 BOM, CRLF, `Content-Disposition: attachment`). A plain `<a href>`
 works behind the PIN because the gate accepts the `app_pin` cookie. Errors: `404 not_found`, `409 diagnosis_required`.
 
-### POST /api/appraisals/:id/share · DELETE /api/share/:token
+### GET · POST /api/appraisals/:id/share · DELETE /api/share/:token
 
 `POST` body `{ showOffer?: boolean }` (default false) → `201 { url, token, expiresAt }`; `url` is the customer
 report page `/r/<token>`. Status becomes `shared`. `DELETE /api/share/:token` → `204` (revoke); `404 not_found`.
+`GET` → `200 { share: { url, token, expiresAt, showOffer } | null }`: the newest link that is not revoked or expired.
 
-### POST /api/appraisals/:id/report
+### GET · POST /api/appraisals/:id/report
 
 Issues a signed scan report. Body (optional): `{ showOffer?: boolean }`.
 `201 { reportId, url, payload: SignedReportPayload, signature, kid }`; `url` is the QR target `/verify/<reportId>`.
 Errors: `404 not_found`, `409 scan_required`, `500 report_generation_failed`.
+`GET` → `200 { report: { reportId, url, payload, signature, kid } | null }`: the newest report, only while its scan,
+odometer and vehicle still match the appraisal.
+
+### GET /api/appraisals/:id/earlier-reports
+
+`200 { reports: [{ reportId, scannedAt, codeCount }], handover: { reportId, scannedAt } | null }`.
+`reports`: up to 3 earlier signed reports of the same car (same VIN read from the car) as the appraisal's current
+signed report, newest first; `[]` when this scan is not signed. `handover`: the newest report this appraisal signed
+from a scan before its current one, for `POST /api/reports/:reportId/compare`; `null` if there is none.
+
+### POST · DELETE /api/appraisals/:id/handover-session
+
+Live handover check. `POST` → `201 { sessionId, url }` for the newest signed report; `url` is the QR target
+`/handover/<sessionId>`. A session already running for that report is returned unchanged; one for an older report
+ends. Errors: `404 not_found`, `409 signed_report_required`, `500 report_generation_failed`.
+`DELETE` → `204`, ends the appraisal's session.
 
 ### POST /api/vin · POST /api/recalls
 
@@ -270,6 +291,13 @@ Customer report data for `/r/[token]` (server components can call `buildReportDa
 `offer.repairChoice` (`{ low, high, deduction, note }`) puts the shop repair range next to the offer deduction, so the
 seller can choose between repairing first and taking the deduction. `note` is a neutral sentence that promises no
 particular value. Show it next to the offer.
+Each of `findings` has `statuses`: how the car reported that code (`stored`, `pending`, `permanent`), taken from the
+scan and empty when the scan has none for it. The page explains each status it shows.
+
+`emissions` (`{ verdict, title, detail }`, null without a scan) says whether the car would pass the OBD part of an
+emissions test today (#120): `verdict` is `ready`, `not_ready`, `fail` (check-engine light on) or `unknown`. Show
+`EMISSIONS_NOTE` from `@/lib/rules/emissions` with it, since rules vary by province and state.
+
 `?lang=fr` (issue #53) returns `lang: "fr"` with the fixed text, red flags, headline, confidence label, urgency and
 self-test names in French. A red flag or headline that can't be matched to its stored English stays in English
 with `inEnglish: true` / `headlineInEnglish: true`. Text the AI or the dealer wrote (summary, explanations, repairs,
@@ -280,6 +308,15 @@ Errors: `404 not_found`, `410 expired`, `410 revoked`.
 
 `GET /api/reports/:reportId` → `200 { payload, signature, kid }`; `404 report_not_found`.
 `GET /api/report-key` → `200 { kid, alg: "ES256", jwk }` for checking in the browser.
+
+### GET /api/handover/:sessionId
+
+Public, always `200`: `{ state: "ended" | "expired" | "not_found" }`, or for a running session
+`{ state: "live", code, secondsLeft, reportId, summary: { vehicle, vin, scannedAt, demo, scanComplete, selfTests: { complete, total, notFinished } } }`.
+`code` is the 6-digit session check code both phones show. `summary` comes from the signed report, and only while it
+verifies; `vin` is the one read from the car. Sessions last 10 minutes and live in server memory, so a restart ends
+them. Poll every few seconds and hide the code when answers stop (`handoverScreen()` in
+`src/lib/report/handoverView.ts`).
 
 ### Verify: the four states
 
@@ -318,6 +355,12 @@ condition photo the signed report lists, checked against the hash it was signed 
 `[{ id, sha256, mediaType, label?, status: "match" | "changed" | "missing", url: string | null }]`. Photos are only
 checked when the report itself verifies; otherwise `photos` is `[]`. `GET /api/photos/:photoId` serves the stored
 bytes (public; the id is a 128-bit random token).
+
+**`GET /api/reports/:reportId/repair-proof?before=<reportId>`** (before and after a repair, public, nothing stored) →
+`200 { proof, message }`. `proof` is `{ beforeScannedAt, proven, demo, goneCodes, newCodes, lines: string[] }`, or
+`null` with the reason in `message` unless both reports verify, have the same VIN read from the car, are both demo or
+both real, and `before` is the earlier scan. The verify page shows it at `/verify/<reportId>?before=<reportId>`.
+`proven` needs codes gone, none left or new, every self-test finished, a complete scan and no recent reset.
 
 **On the device:** `checkReportInBrowser({ payload, signature, kid }, await (await fetch("/api/report-key")).json())`
 gives the same `{ status, reason, message, action }` with WebCrypto (needs HTTPS), so the buyer's own browser
@@ -358,7 +401,7 @@ means the browser raises it (scan, Bluetooth, verify outcomes) and the API never
 | `invalid_json`, `invalid_request`, `unknown_cause` | 400 | `bluetooth_unsupported`, `insecure_context`, `picker_cancelled` | — |
 | `pin_required`, `pin_invalid` | 401 | `adapter_not_found`, `car_not_responding`, `bus_error` | — |
 | `not_found`, `scenario_not_found`, `vin_not_decoded`, `report_not_found` | 404 | `unsupported_protocol`, `disconnected`, `scan_timeout` | — |
-| `scan_required`, `diagnosis_required` | 409 | `vin_unreadable`, `data_unsupported`, `scan_incomplete` | — |
+| `scan_required`, `diagnosis_required`, `signed_report_required` | 409 | `vin_unreadable`, `data_unsupported`, `scan_incomplete` | — |
 | `expired`, `revoked` (share links) | 410 | `scan_failed`, `command_blocked` | — |
 | `stored_data_invalid`, `internal_error`, `report_generation_failed`, `report_verification_failed` | 500 | `report_modified`, `report_unverifiable` | — |
 | `lookup_unavailable` | 503 | | |

@@ -38,6 +38,16 @@ function everything(): ScanResult {
   return hero;
 }
 
+// A scan that finished although the warning light and codes weren't all read (#155). It can't be part of the
+// car above, which is unfinished.
+function unreadCodes(): ScanResult {
+  const car = structuredClone(demoScans[0]);
+  car.dtcs = [];
+  car.complete = true;
+  car.errors = [{ step: "mil", code: "timeout", message: "No answer" }];
+  return car;
+}
+
 describe("plainForCodeFr", () => {
   it.each(kb.codes.map((c) => c.code))("%s has a specific French name", (code) => {
     const { title, area } = plainForCodeFr(code);
@@ -56,7 +66,7 @@ describe("French red flags", () => {
   for (const units of ["metric", "imperial"] as Units[]) {
     it(`translates every flag and headline the demo cars and an all-rules car produce (${units})`, () => {
       const seen = new Set<string>();
-      for (const scan of [...demoScans, everything()]) {
+      for (const scan of [...demoScans, everything(), unreadCodes()]) {
         const flags = evaluate(scan, { units, recalls: RECALLS });
         for (const flag of flags) {
           seen.add(flag.id);

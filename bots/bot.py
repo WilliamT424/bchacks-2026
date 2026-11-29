@@ -9,6 +9,13 @@
   bot.py plan  asks the local model for one task and pushes it (optional; the
                orchestrator normally writes the tasks).
 
+  --base main  works from main's tasks/todo/ instead. Code never goes to main directly:
+               each task becomes a pull request into main (a draft if the check failed)
+               that closes the GitHub issues the task names, and pushing the task's
+               branch is the claim. The planner opens a GitHub issue for each new task
+               and pushes the task file to main; only files under tasks/ may be pushed
+               there. Needs the gh CLI, logged in.
+
 This script does all the git work. The models only write plans and code.
 """
 import argparse
@@ -26,7 +33,9 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BRANCH = "overnight"  # bots never touch main
+BRANCH = "overnight"  # the branch the bot works from; --base main sets it to main, which it never pushes
+HUMAN_BRANCH = "main"
+ISSUE_REF = re.compile(r"\bissues?\s+((?:#\d+[,\s]*(?:and\s+)?)+)", re.I)  # "GitHub issue #101", "issues #4 and #5"
 TODO, DOING, DONE, FAILED, PROPOSED = (
     ROOT / "tasks" / n for n in ("todo", "doing", "done", "failed", "proposed"))
 IDEA = ROOT / ".bot-new-task.md"  # the coder leaves a follow-up task here
@@ -97,13 +106,55 @@ def sync():
     git("clean", "-qfd")
 
 
+def only_task_files():
+    """True if every file this clone would push to main is under tasks/. Code reaches main only by pull request."""
+    changed = git("diff", "--name-only", f"origin/{BRANCH}", "HEAD").stdout.split()
+    return all(path.startswith("tasks/") for path in changed)
+
+
 def push():
     for _ in range(5):
+        if BRANCH == HUMAN_BRANCH and not only_task_files():
+            raise RuntimeError(f"refusing to push {HUMAN_BRANCH}: only files under tasks/ may go there directly")
         if not git("push", "-q", "origin", BRANCH, check=False).returncode:
             return
         git("fetch", "-q", "origin")
         git("rebase", "-q", "--rebase-merges", f"origin/{BRANCH}")
     raise RuntimeError("push failed 5 times")
+
+
+ISSUE_LABEL = "bot-task"
+
+
+def open_issue(title, body):
+    """Open a GitHub issue for a new task on main. Return its number, or None if gh failed."""
+    run(["gh", "label", "create", ISSUE_LABEL, "--color", "C5DEF5", "--force",
+         "--description", "Written by a bot; a bot worker opens a pull request for it"], timeout=60)
+    r = run(["gh", "issue", "create", "--title", title, "--body", body, "--label", ISSUE_LABEL], timeout=120)
+    match = re.search(r"/issues/(\d+)", r.stdout)
+    if r.returncode or not match:
+        log(f"couldn't open an issue: {(r.stderr or r.stdout).strip()[-300:]}")
+        return None
+    return match.group(1)
+
+
+def close_issue(number, why):
+    run(["gh", "issue", "close", number, "--reason", "not planned", "--comment", why], timeout=120)
+
+
+def issue_body(task_text, file_name):
+    return (f"{task_text.strip()}\n\n---\nBot task `tasks/todo/{file_name}` on `{HUMAN_BRANCH}`. A worker running "
+            f"`bots/bot.py work --base {HUMAN_BRANCH}` takes it and opens a pull request that closes this issue.\n")
+
+
+def with_issue_line(task_text, number):
+    """Put "GitHub issue #N." under the task's Size line (or its title), so the worker's pull request closes it."""
+    line = f"GitHub issue #{number}."
+    size = re.search(r"^\W*size\W+[SML]\b.*$", task_text, re.M | re.I) or re.search(r"^#\s.*$", task_text, re.M)
+    if not size:
+        return f"{line}\n\n{task_text}"
+    rest = task_text[size.end():]
+    return f"{task_text[:size.end()]}\n\n{line}{'' if rest.startswith(chr(10) * 2) else chr(10)}{rest}"
 
 
 def read(path, limit):
@@ -193,12 +244,24 @@ TITLE: <short title>
     TODO.mkdir(parents=True, exist_ok=True)
     # Timestamp and machine name keep files unique, so planners never conflict.
     path = TODO / f"{datetime.now():%m%d-%H%M%S}_{slugify(args.name)}_{slug}.md"
-    path.write_text(f"# {title}\n\n{text[match.end():].strip()}\n", encoding="utf-8")
+    task_text = f"# {title}\n\n{text[match.end():].strip()}\n"
+    issue = None
+    if BRANCH == HUMAN_BRANCH:
+        issue = open_issue(title, issue_body(task_text, path.name))
+        if issue is None:
+            return
+        task_text = with_issue_line(task_text, issue)
+    path.write_text(task_text, encoding="utf-8")
     git("add", str(path))
-    git("commit", "-qm", f"docs: add task {slug}\n\nWhat: new task from planner {args.name}\n"
-        f"Why: proposed for the overnight queue\nTest: not tested (plan only)")
-    push()
-    log(f"queued: {title}")
+    git("commit", "-qm", f"docs: add task {slug}\n\nWhat: new task from planner {args.name}"
+        f"{f' (issue #{issue})' if issue else ''}\nWhy: proposed for the {BRANCH} queue\nTest: not tested (plan only)")
+    try:
+        push()
+    except RuntimeError:
+        if issue:
+            close_issue(issue, "The bot couldn't push the task file, so nothing will pick this up.")
+        raise
+    log(f"queued: {title}" + (f" (issue #{issue})" if issue else ""))
 
 
 # ---------- worker ----------
@@ -418,6 +481,134 @@ def work_once(args):
     return ok
 
 
+# ---------- worker on main: one pull request per task ----------
+
+def remote_branches():
+    out = git("ls-remote", "--heads", "origin").stdout
+    return {line.split("refs/heads/", 1)[1] for line in out.splitlines() if "refs/heads/" in line}
+
+
+def issue_numbers(task):
+    """The GitHub issues a task names, e.g. "GitHub issue #101" or "issues #4 and #5"."""
+    found = []
+    for group in ISSUE_REF.findall(task):
+        found += [n for n in re.findall(r"#(\d+)", group) if n not in found]
+    return found
+
+
+def claim_on_main(args):
+    """Claim the first task in main's tasks/todo/ that has no task/<name> branch yet. Return (path, branch).
+
+    The claim is a commit (unique: it names this worker and the time) pushed as a new branch. If another worker
+    pushed that branch first, ours is rejected, so two workers never own a task. main itself is never pushed."""
+    allowed = SIZES[:SIZES.index(args.max_size) + 1]
+    for _ in range(8):
+        sync()
+        taken = remote_branches()
+        path = next((p for p in sorted(TODO.glob("*.md"))
+                     if f"task/{p.stem}" not in taken
+                     and task_size(p.read_text(encoding="utf-8", errors="replace")) in allowed), None)
+        if path is None:
+            return None
+        branch = f"task/{path.stem}"
+        git("checkout", "-qB", branch)
+        DOING.mkdir(parents=True, exist_ok=True)
+        target = DOING / path.name
+        path.rename(target)
+        with target.open("a", encoding="utf-8") as f:
+            f.write(f"{CLAIM_NOTE}By `{args.name}` at {datetime.now():%Y-%m-%d %H:%M}.\n")
+        git("add", "-A", "--", "tasks")
+        slug = path.stem.split("_", 2)[-1]
+        git("commit", "-qm", f"chore: claim task {slug}\n\nWhat: {args.name} moved it to tasks/doing\n"
+            f"Why: one worker per task; this branch is the claim\nTest: not applicable")
+        if not git("push", "-q", "origin", branch, check=False).returncode:
+            return target, branch
+        log("someone else claimed it first, trying again")
+        time.sleep(random.uniform(1, 5))
+    return None
+
+
+def open_pull_request(branch, task_name, task, ok, output, args):
+    """Open a pull request into main. A failed task opens as a draft that only mentions its issues."""
+    heading = re.match(r"#\s+(.+)", task.strip())
+    title = heading.group(1).strip() if heading else task_name
+    issues = issue_numbers(task)
+    links = "".join(f"{'Closes' if ok else 'Related to'} #{n}\n" for n in issues)
+    output = output.replace("```", "'''")
+    body = (f"{links}\nAgent implementation of task `{task_name}`, by worker `{args.name}`.\n\n"
+            f"`bots/check.py`: {'passed' if ok else 'FAILED, so this is a draft'}.\n\n```\n{output}\n```\n\n"
+            "Review it before merging. Merging also moves the task file to "
+            f"`tasks/{'done' if ok else 'failed'}/`. To retry a failed task instead, close this pull request "
+            f"and delete the `{branch}` branch.\n")
+    cmd = ["gh", "pr", "create", "--base", HUMAN_BRANCH, "--head", branch,
+           "--title", f"{'feat' if ok else 'failed'}: {title}", "--body", body]
+    if not ok:
+        cmd.append("--draft")
+    r = run(cmd, timeout=120)
+    if r.returncode:
+        log(f"couldn't open the pull request, the code is on {branch}: {r.stderr.strip()[-300:]}")
+    else:
+        log(f"opened {r.stdout.strip()}")
+
+
+def work_once_on_main(args):
+    """Like work_once, but the result is a pull request into main, not a merge.
+
+    Return None if idle, True if the check passed, False if it failed."""
+    claimed = claim_on_main(args)
+    if claimed is None:
+        return None
+    task_path, branch = claimed
+    slug = task_path.stem.split("_", 2)[-1]
+    task = task_path.read_text(encoding="utf-8").split(CLAIM_NOTE, 1)[0]
+    base = git("rev-parse", "HEAD").stdout.strip()  # the claim commit
+    log(f"working on {slug} for main")
+    write_fixed_files(task)
+    cline_out = run_cline(task, args.minutes)
+    if got_stuck(cline_out):
+        log(f"the model got stuck in a loop on {slug}, trying once more")
+        write_fixed_files(task)
+        cline_out = run_cline(RETRY_NOTE + task, args.minutes)
+    problem = setup_problem(cline_out)
+    if problem:  # never tried: drop the claim so the task is free again
+        git("push", "-q", "origin", "--delete", branch, check=False)
+        sync()
+        raise SetupError(f"Cline isn't working on this machine ({problem}), so {slug} is free again. "
+                         + SETUP_HELP)
+
+    # Whatever the agent did with git, put its file changes on the task branch.
+    git("symbolic-ref", "HEAD", f"refs/heads/{branch}")
+    git("reset", "-q", base)
+    git("checkout", "-q", base, "--", *[p for p in PROTECTED if (ROOT / p).exists()])
+    git("clean", "-qfd", "--", *PROTECTED)
+    write_fixed_files(task)
+    git("add", "-A")
+
+    changed = git("diff", "--cached", "--quiet", check=False).returncode != 0
+    ok, output = check() if changed else (False, "the agent changed no files")
+    if changed:
+        git("commit", "-qm", f"feat: {slug.replace('-', ' ')}\n\nWhat: agent implementation of "
+            f"task {task_path.name}\nWhy: queued in tasks/todo on {HUMAN_BRANCH}\n"
+            f"Test: bots/check.py {'passed' if ok else 'FAILED'}")
+    queue_followup()
+    note = f"Pull request from `{branch}` by `{args.name}`."
+    if not ok:
+        note += f"\n\n```\n{output}\n```"
+        if got_stuck(cline_out):
+            note = f"{LOOP_NOTE} {note}"
+        if cline_out:
+            note += "\n\nEnd of the Cline output:\n\n```\n" + cline_out.replace("```", "'''") + "\n```"
+    finish(task_path, DONE if ok else FAILED, note)
+    git("commit", "-qm", f"chore: {'finish' if ok else 'mark failed'} task {slug}\n\n"
+        f"What: moved to tasks/{'done' if ok else 'failed'}\nWhy: recorded when this pull request merges\n"
+        f"Test: {'bots/check.py passed' if ok else 'not applicable'}")
+    git("push", "-q", "origin", branch)
+    open_pull_request(branch, task_path.name, task, ok, output, args)
+    sync()
+    log(f"{'ready for review' if ok else 'failed, draft opened'}: {slug}")
+    return ok
+
+
 # ---------- main ----------
 
 def main():
@@ -441,7 +632,16 @@ def main():
                     help="when the queue is empty, plan a task with the local model instead of waiting")
     ap.add_argument("--max-tokens", type=int,
                     help="cap the planner reply, including thinking; default is no cap")
+    ap.add_argument("--base", choices=["overnight", HUMAN_BRANCH], default="overnight",
+                    help="overnight (default): take tasks there and merge them there. main: take tasks from "
+                         "main and open a pull request into main for each one; new tasks get a GitHub issue")
     args = ap.parse_args()
+
+    global BRANCH
+    BRANCH = args.base
+    on_main = BRANCH == HUMAN_BRANCH
+    if on_main and (not shutil.which("gh") or run(["gh", "auth", "status"]).returncode):
+        sys.exit("--base main opens issues and pull requests with the GitHub CLI. Install gh and run `gh auth login`.")
 
     # sync() deletes uncommitted work, so only run where the user has opted in.
     if not (ROOT / ".botclone").exists():
@@ -470,7 +670,7 @@ def main():
             if args.role == "plan":
                 plan_once(args)
             else:
-                result = work_once(args)
+                result = work_once_on_main(args) if on_main else work_once(args)
                 if result is None and args.self_plan:
                     log("no tasks, thinking of one")
                     plan_once(args)

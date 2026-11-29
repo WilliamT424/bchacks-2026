@@ -3,11 +3,12 @@
 import "server-only";
 import type { ScanResult } from "../scan/types";
 import { LookupUnavailableError } from "./http";
-import { getRecalls } from "./recalls";
+import { getRecallLookup } from "./recalls";
 import type { Recall, VehicleInfo } from "./types";
 import { decodeVin, VIN_PATTERN, type EnrichOptions } from "./vpic";
 
-export type Enrichment = { vehicle: VehicleInfo | null; recalls: Recall[]; notices: string[] };
+// recallsCheckedAt is set only when a recall lookup answered.
+export type Enrichment = { vehicle: VehicleInfo | null; recalls: Recall[]; recallsCheckedAt?: string; notices: string[] };
 
 export const NOTICES = {
   vinMissing: "We couldn't read the VIN. Type it in, or enter the year, make and model.",
@@ -16,9 +17,13 @@ export const NOTICES = {
   recallsOffline: "Recall lookup is offline right now, so recalls aren't shown.",
 } as const;
 
-export async function lookupRecalls(vehicle: VehicleInfo, opts: EnrichOptions = {}): Promise<{ recalls: Recall[]; notices: string[] }> {
+export async function lookupRecalls(
+  vehicle: VehicleInfo,
+  opts: EnrichOptions = {},
+): Promise<{ recalls: Recall[]; recallsCheckedAt?: string; notices: string[] }> {
   try {
-    return { recalls: await getRecalls({ make: vehicle.make, model: vehicle.model, year: vehicle.year }, opts), notices: [] };
+    const { recalls, checkedAt } = await getRecallLookup({ make: vehicle.make, model: vehicle.model, year: vehicle.year }, opts);
+    return { recalls, recallsCheckedAt: checkedAt, notices: [] };
   } catch (err) {
     if (!(err instanceof LookupUnavailableError)) console.error(err);
     return { recalls: [], notices: [NOTICES.recallsOffline] };
@@ -58,5 +63,5 @@ export async function enrichScan(
 
   if (!vehicle) return { vehicle: null, recalls: [], notices };
   const recalls = await lookupRecalls(vehicle, opts);
-  return { vehicle, recalls: recalls.recalls, notices: [...notices, ...recalls.notices] };
+  return { vehicle, ...recalls, notices: [...notices, ...recalls.notices] };
 }

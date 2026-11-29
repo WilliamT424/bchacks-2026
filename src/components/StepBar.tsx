@@ -1,7 +1,8 @@
 "use client";
 // Step bar across the appraisal screens (issue #36): Scan, Findings, Repairs, Estimate, Order, Share.
-// The current step is highlighted, steps with nothing to show yet are greyed out, and every available
-// step is one tap away. It reads the appraisal itself, so a page only says which step it is.
+// Styled as an iOS segmented control (docs/design.md): six equal segments that fit a 320 px phone without
+// scrolling, the current step is the raised segment, steps with nothing to show yet are dimmed, and every available step is one tap away. It reads the appraisal itself,
+// so a page only says which step it is.
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "./api";
@@ -9,15 +10,24 @@ import { appraisalSteps, factsFor, NO_FACTS, type StepFacts, type StepId } from 
 
 type AppraisalFacts = Parameters<typeof factsFor>[0];
 
-export function StepBar({ appraisalId, current }: { appraisalId: string; current: StepId }) {
-  const [facts, setFacts] = useState<StepFacts>(NO_FACTS);
+// What the last screen learned, so the bar doesn't grey out and fill in again on every step (issue #130).
+const seen = new Map<string, StepFacts>();
 
+export function StepBar({ appraisalId, current }: { appraisalId: string; current: StepId }) {
+  const [facts, setFacts] = useState<StepFacts>(() => seen.get(appraisalId) ?? NO_FACTS);
   useEffect(() => {
     let cancelled = false;
     api<AppraisalFacts>(`/appraisals/${appraisalId}`)
-      .then((a) => !cancelled && setFacts(factsFor(a)))
+      .then((a) => {
+        const next = factsFor(a);
+        seen.set(appraisalId, next);
+        if (!cancelled) setFacts(next);
+      })
       // Without the appraisal only Scan (always there) and the current step are shown as available.
-      .catch(() => undefined);
+      .catch(() => {
+        seen.delete(appraisalId);
+        if (!cancelled) setFacts(NO_FACTS);
+      });
     return () => {
       cancelled = true;
     };
@@ -25,16 +35,19 @@ export function StepBar({ appraisalId, current }: { appraisalId: string; current
 
   const steps = appraisalSteps(appraisalId, facts);
   return (
-    <nav aria-label="Appraisal steps" className="mb-6 overflow-x-auto">
-      <ol className="flex min-w-max gap-1.5 text-[13px] font-semibold">
+    <nav aria-label="Appraisal steps" className="mb-5 print:hidden">
+      <ol className="grid grid-cols-6 gap-0.5 rounded-md bg-fill p-0.5 text-caption2 font-semibold">
         {steps.map((step, index) => {
           const isCurrent = step.id === current;
-          const base = "flex min-h-11 items-center gap-1.5 rounded-full border px-3.5";
-          const number = <span className="tnum text-faint">{index + 1}</span>;
+          const base = "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-[14px] transition-colors duration-150";
+          const number = <span className="tnum text-footnote opacity-60">{index + 1}</span>;
           if (isCurrent) {
             return (
               <li key={step.id}>
-                <span aria-current="step" className={`${base} border-peach bg-surface text-peach`}>
+                <span
+                  aria-current="step"
+                  className={`${base} bg-surface-3 text-fg shadow-[0_3px_8px_rgba(0,0,0,0.25),0_0_0_0.5px_rgba(255,255,255,0.06)]`}
+                >
                   {number}
                   {step.label}
                 </span>
@@ -44,7 +57,7 @@ export function StepBar({ appraisalId, current }: { appraisalId: string; current
           if (!step.available) {
             return (
               <li key={step.id}>
-                <span aria-disabled="true" title="Not available yet" className={`${base} border-separator text-faint`}>
+                <span aria-disabled="true" title="Not available yet" className={`${base} text-faint opacity-60`}>
                   {number}
                   {step.label}
                 </span>
@@ -53,7 +66,7 @@ export function StepBar({ appraisalId, current }: { appraisalId: string; current
           }
           return (
             <li key={step.id}>
-              <Link href={step.href} className={`${base} border-separator bg-surface text-muted hover:border-line hover:text-fg`}>
+              <Link href={step.href} className={`${base} text-muted hover:text-fg`}>
                 {number}
                 {step.label}
               </Link>

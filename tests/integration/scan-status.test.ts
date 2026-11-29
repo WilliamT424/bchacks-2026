@@ -33,6 +33,18 @@ const setStatus = (id: string, body: unknown, headers: Record<string, string> = 
   statusRoute(request("PUT", `/api/appraisals/${id}/scan-status`, body, headers), ctx({ id }));
 
 describe("PUT /api/appraisals/:id/scan-status", () => {
+  it("cancelled puts the status back to what is stored (issue #134)", async () => {
+    const id = await draft();
+    await setStatus(id, { status: "scanning" });
+    await setStatus(id, { status: "cancelled" });
+    expect(await get(id)).toMatchObject({ status: "draft", scanError: null });
+
+    await scanRoute(request("PUT", `/api/appraisals/${id}/scan`, heroScan), ctx({ id }));
+    await setStatus(id, { status: "scanning" });
+    await setStatus(id, { status: "cancelled" });
+    expect((await get(id)).status).toBe("scanned");
+  });
+
   it("scanning → scan_failed with the phone's error → scanned after a good scan", async () => {
     const id = await draft();
     expect((await get(id)).scanError).toBeNull();

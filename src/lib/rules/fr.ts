@@ -10,7 +10,10 @@ import type { MonitorName, ScanResult } from "../scan/types";
 import { clearedPermanentCustomer, COPY, FLAG_COPY } from "./copy";
 import { KM_PER_MILE } from "./format";
 import { MONITOR_PLAIN, plainForCode } from "./plain";
+import type { CodeStatusCopy } from "./codeStatus";
+import type { EmissionsReadiness } from "./emissions";
 import { batteryVoltage, incompleteMonitors } from "./redflags";
+import { codesUnread } from "./unread";
 import type { RedFlag, RedFlagId, Units } from "./types";
 
 // §16.7, for the French copy: never in customer text. Checked by tests/unit/rules/fr.test.ts.
@@ -188,6 +191,8 @@ export const COPY_FR = {
       ? "Il y a 1 rappel de sécurité pour ce modèle et cette année. Il a peut-être déjà été effectué. Vérifiez auprès du constructeur avec le NIV."
       : `Il y a ${formatIntFr(n)} rappels de sécurité pour ce modèle et cette année. Ils ont peut-être déjà été effectués. Vérifiez auprès du constructeur avec le NIV.`,
   scanIncomplete: "Nous n'avons pas pu terminer toutes les vérifications.",
+  codesUnread:
+    "Certaines vérifications n'ont pas pu être lues, alors le témoin d'anomalie ou des codes d'anomalie peuvent manquer. Demandez une deuxième lecture.",
   clearedPermanent: (codes: string[]) => {
     const areas = [...new Set(codes.map((c) => plainForCodeFr(c).area))];
     const problems =
@@ -246,6 +251,7 @@ const FLAGS: Record<RedFlagId, (scan: ScanResult, units: Units, flag: RedFlag) =
     const n = Number(flag.evidence[0]?.value);
     return Number.isInteger(n) ? { en: FLAG_COPY.recalls.customer(n), fr: COPY_FR.recalls(n) } : null;
   },
+  "RF-CODES-UNREAD": () => ({ en: FLAG_COPY.codesUnread.customer(), fr: COPY_FR.codesUnread }),
   "RF-SCAN-INCOMPLETE": () => ({ en: FLAG_COPY.scanIncomplete.customer(), fr: COPY_FR.scanIncomplete }),
 };
 
@@ -259,10 +265,65 @@ export function customerFlagTextFr(flag: RedFlag, scan: ScanResult, units: Units
 /** The report headline (scanHeadline().customer) in French, or null when it can't be matched. */
 export function customerHeadlineFr(english: string, scan: ScanResult, flags: readonly RedFlag[], units: Units): string | null {
   if (english === COPY.cleanCar) return COPY_FR.cleanCar;
+  if (english === COPY.codesUnread && codesUnread(scan)) return COPY_FR.codesUnread;
   const permanent = codesOf(scan, "permanent");
   if (permanent.length && english === clearedPermanentCustomer(permanent)) return COPY_FR.clearedPermanent(permanent);
   const stored = codesOf(scan, "stored");
   if (stored.length && english === COPY.storedCodesCustomer(stored)) return COPY_FR.storedCodes(stored);
   const flag = flags.find((f) => f.customerText === english);
   return flag ? customerFlagTextFr(flag, scan, units) : null;
+}
+
+// ---- Code statuses and emissions readiness -----------------------------------------------------------
+
+export const CODE_STATUS_FR: CodeStatusCopy = {
+  statuses: {
+    stored: { label: "Enregistré", meaning: "Aussi appelé confirmé : les vérifications de la voiture ont enregistré ce code d'anomalie." },
+    pending: {
+      label: "En attente",
+      meaning: "La voiture a remarqué une anomalie possible, mais ne l'a pas confirmée. Plus de conduite peut la confirmer ou l'écarter.",
+    },
+    permanent: {
+      label: "Permanent",
+      meaning:
+        "Un code lié aux émissions qu'un outil de diagnostic ne peut pas effacer. Il peut rester après une réparation, jusqu'à ce que les vérifications de la voiture s'exécutent et réussissent.",
+    },
+  },
+  title: "Ce que signifient les états",
+  caveat: "Aucun état à lui seul n'indique la cause d'un code, la pièce défaillante ou les intentions de qui que ce soit.",
+};
+
+export const EMISSIONS_FR = {
+  heading: "Test d'émissions",
+  note: "Selon la vérification OBD qu'utilisent la plupart des programmes d'émissions aux États-Unis (guide de l'EPA). Les règles varient selon la province et l'État, et ceci n'est pas un test officiel.",
+};
+
+/** The emissions verdict in French, built from the same numbers as the English one. */
+export function emissionsFr(r: EmissionsReadiness, milOn: boolean, modelYear: number | null): { title: string; detail: string } {
+  const limit = r.yearAssumed
+    ? " (la limite pour les véhicules de 2001 et plus récents, l'année modèle étant inconnue)"
+    : ` pour un véhicule de ${modelYear}`;
+  const allowed = `Au plus ${r.allowed} ${pluralFr(r.allowed, "peut être inachevé", "peuvent être inachevés")}${limit}.`;
+  if (milOn) {
+    return {
+      title: "Échouerait à un test d'émissions",
+      detail: "Le témoin de vérification du moteur est allumé. Un test d'émissions échoue tant qu'il l'est, peu importe les autotests.",
+    };
+  }
+  if (r.verdict === "unknown") {
+    return { title: "État de préparation aux émissions inconnu", detail: "Cette voiture n'a pas transmis les autotests qu'un test d'émissions vérifie." };
+  }
+  if (r.verdict === "not_ready") {
+    return {
+      title: "Pas encore prête pour un test d'émissions",
+      detail: `${r.unfinished} ${pluralFr(r.unfinished, "autotest n'est pas terminé", "autotests ne sont pas terminés")}. ${allowed} Les autotests recommencent quand les codes sont effacés ou que la batterie est débranchée ; quelques jours de conduite normale les terminent habituellement.`,
+    };
+  }
+  return {
+    title: "Prête pour un test d'émissions",
+    detail:
+      r.unfinished === 0
+        ? `Le témoin d'anomalie est éteint et les ${r.checked} autotests que vérifie un test d'émissions sont tous terminés.`
+        : `Le témoin d'anomalie est éteint et ${r.checked - r.unfinished} autotests sur ${r.checked} sont terminés. ${allowed}`,
+  };
 }

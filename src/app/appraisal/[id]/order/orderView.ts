@@ -51,11 +51,15 @@ export function removedParts(diagnosis: Diagnosis, selected: string[], overrides
     }));
 }
 
+// A brand that only repeats the type ("OEM · OEM") is left out.
+export const brandText = (brand: string | undefined, kind: keyof typeof KIND | undefined): string | undefined =>
+  brand && kind && brand.toLowerCase() === KIND[kind].toLowerCase() ? undefined : brand;
+
 function textLine(line: OrderLine, money: (amount: number) => string): string[] {
   const price =
     line.unitPrice === null || line.extPrice === null ? "no price" : `${money(line.unitPrice)} each = ${money(line.extPrice)}`;
   const details = [
-    line.brand,
+    brandText(line.brand, line.kind),
     line.partNumber && `Part # ${line.partNumber}`,
     line.kind && KIND[line.kind],
     line.fitment && FITMENT[line.fitment],

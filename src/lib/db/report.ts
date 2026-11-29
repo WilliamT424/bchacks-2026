@@ -7,11 +7,15 @@ import { config } from "../config";
 import { causeKey } from "../estimate/estimate";
 import { formatMoney } from "../money";
 import { RECALL_LOOKUP_URL } from "../enrich/recalls";
+import { reportedStatuses } from "../rules/codeStatus";
 import { confidenceForScan } from "../rules/confidence";
-import { CONFIDENCE_LABEL_FR, customerFlagTextFr, customerHeadlineFr, MONITOR_PLAIN_FR } from "../rules/fr";
+import { COPY } from "../rules/copy";
+import { emissionsReadiness, type EmissionsVerdict } from "../rules/emissions";
+import { CONFIDENCE_LABEL_FR, COPY_FR, customerFlagTextFr, customerHeadlineFr, emissionsFr, MONITOR_PLAIN_FR } from "../rules/fr";
 import { MONITOR_PLAIN } from "../rules/plain";
 import { scanHeadline } from "../rules/redflags";
-import type { MonitorName } from "../scan/types";
+import { codesUnread } from "../rules/unread";
+import type { DtcKind, MonitorName } from "../scan/types";
 import { getAppraisal } from "./appraisals";
 import { getDb, type Db } from "./client";
 import { checkShareToken } from "./share";
@@ -35,6 +39,7 @@ const TEXT = {
     driveable: DRIVEABLE_TEXT,
     readOnly: "This is a read-only computer scan, not a full mechanical inspection.",
     unfinished: "We couldn't finish every check during the scan.",
+    codesUnread: COPY.codesUnread,
     noMileage: "This car doesn't report its mileage to the scanner. That's normal for many models.",
     engineOff: "The engine was off, so live data and charging checks were skipped.",
     recallNote:
@@ -53,6 +58,7 @@ const TEXT = {
     driveable: { yes: "Peut rouler", "yes-with-caution": "Roulez avec prudence", no: "Ne roulez pas avant la réparation" },
     readOnly: "Il s'agit d'une lecture de l'ordinateur de la voiture, pas d'une inspection mécanique complète.",
     unfinished: "Nous n'avons pas pu terminer toutes les vérifications pendant la lecture.",
+    codesUnread: COPY_FR.codesUnread,
     noMileage: "Cette voiture ne transmet pas son kilométrage à l'outil de lecture. C'est normal pour bien des modèles.",
     engineOff: "Le moteur était arrêté, alors les données en direct et les vérifications de charge ont été omises.",
     recallNote:
@@ -84,6 +90,8 @@ export type ReportData = {
   findings: Array<{
     code: string;
     title: string;
+    // How the car's computer reported this code. Empty when the scan has no status for it.
+    statuses: DtcKind[];
     plainEnglish: string;
     likelyFix: string | null;
     urgency: Urgency;
@@ -91,6 +99,8 @@ export type ReportData = {
     driveableText: string;
     cost: Range | null;
   }>;
+  // Would it pass the OBD part of an emissions test today (issue #120)? Null without a scan.
+  emissions: { verdict: EmissionsVerdict; title: string; detail: string } | null;
   couldntCheck: { unfinishedSelfTests: string[]; notes: string[] };
   recalls: { count: number; items: Array<{ campaignNumber: string; component: string; summary: string }>; lookupUrl: string; note: string };
   costs: { totals: Range; lines: Array<{ label: string; low: number; expected: number; high: number; note?: string }> } | null;
@@ -109,6 +119,8 @@ export type ReportData = {
   notice: string | null;
   disclaimer: string[];
 };
+
+const pickEmissions = ({ verdict, title, detail }: ReturnType<typeof emissionsReadiness>) => ({ verdict, title, detail });
 
 export type ReportResult = { ok: true; report: ReportData } | { ok: false; reason: "not_found" | "expired" | "revoked" };
 
@@ -136,6 +148,7 @@ export function buildReportData(token: string, now: Date = new Date(), db: Db = 
     return {
       code: f.code,
       title: f.title,
+      statuses: reportedStatuses((scan?.dtcs ?? []).filter((d) => d.code === f.code).map((d) => d.kind)),
       plainEnglish: f.plainEnglish,
       likelyFix: fixes.join("; ") || null,
       urgency: f.urgency,
@@ -150,12 +163,18 @@ export function buildReportData(token: string, now: Date = new Date(), db: Db = 
     .map(([name]) => (fr ? MONITOR_PLAIN_FR : MONITOR_PLAIN)[name as MonitorName]?.label ?? name);
   const notes: string[] = [text.readOnly];
   if (scan && !scan.complete) notes.push(text.unfinished);
+  if (scan && codesUnread(scan)) notes.push(text.codesUnread);
   if (scan && scan.odometer.pidKm === null) notes.push(text.noMileage);
   if (scan && scan.engineRunning === false) notes.push(text.engineOff);
 
   const flags = a.redFlags ?? [];
   const headlineEn = scan ? scanHeadline(scan, flags, config.UNITS).customer : null;
   const headlineFr = fr && scan && headlineEn ? customerHeadlineFr(headlineEn, scan, flags, config.UNITS) : null;
+  const readiness = scan ? emissionsReadiness(scan, a.vehicle?.year ?? null) : null;
+  const emissions =
+    scan && readiness
+      ? { ...pickEmissions(readiness), ...(fr ? emissionsFr(readiness, scan.mil.on, a.vehicle?.year ?? null) : {}) }
+      : null;
 
   const parts = (a.order?.groups ?? []).flatMap((g) =>
     g.lines.map((l) => ({
@@ -190,6 +209,7 @@ export function buildReportData(token: string, now: Date = new Date(), db: Db = 
       return { id: r.id, severity: r.severity, text: french ?? r.customerText, ...(fr && !french ? { inEnglish: true } : {}) };
     }),
     findings,
+    emissions,
     couldntCheck: { unfinishedSelfTests, notes },
     recalls: {
       count: (a.recalls ?? []).length,

@@ -29,7 +29,8 @@ CREATE TABLE IF NOT EXISTS appraisals (
   order_json TEXT NULL,
   scenario_id TEXT NULL,
   scan_error_json TEXT NULL,
-  body_vin_json TEXT NULL
+  body_vin_json TEXT NULL,
+  recalls_checked_at TEXT NULL
 );
 CREATE INDEX IF NOT EXISTS appraisals_created_at ON appraisals (created_at);
 CREATE TABLE IF NOT EXISTS share_tokens (
@@ -73,6 +74,7 @@ CREATE TABLE IF NOT EXISTS parts_cache (
 const ADDED_COLUMNS: Array<{ table: string; column: string; type: string }> = [
   { table: "appraisals", column: "scan_error_json", type: "TEXT NULL" },
   { table: "appraisals", column: "body_vin_json", type: "TEXT NULL" },
+  { table: "appraisals", column: "recalls_checked_at", type: "TEXT NULL" },
 ];
 
 function addMissingColumns(sqlite: Database.Database): void {

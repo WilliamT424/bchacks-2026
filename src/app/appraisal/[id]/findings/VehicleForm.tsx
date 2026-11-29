@@ -1,18 +1,29 @@
 "use client";
 
+import { Search } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
-import { ErrorState, primaryButton, secondaryButton } from "@/components/ui";
+import { ErrorState, inputClass, labelClass, primaryButton, Spinner, tintedButton } from "@/components/ui";
 import type { VehicleInfo } from "@/lib/enrich/types";
 
-const inputClass =
-  "min-h-12 w-full border border-[var(--border)] bg-[var(--bg)] px-4 text-[var(--text)] outline-none focus:border-[var(--peach)]";
-
-function Field({ label, value, onChange, ...input }: { label: string; value: string; onChange: (value: string) => void } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value">) {
+function Field({
+  label,
+  hint,
+  value,
+  onChange,
+  className = "",
+  ...input
+}: { label: string; hint?: string; value: string; onChange: (value: string) => void } & Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  "onChange" | "value"
+>) {
   return (
     <label className="block">
-      <span className="mb-1 block font-mono-code text-xs tracking-wider text-[var(--text-muted)]">{label}</span>
-      <input {...input} value={value} onChange={(e) => onChange(e.target.value)} className={inputClass} />
+      <span className={labelClass}>
+        {label}
+        {hint && <span className="font-normal text-muted"> {hint}</span>}
+      </span>
+      <input {...input} value={value} onChange={(e) => onChange(e.target.value)} className={`${inputClass} ${className}`} />
     </label>
   );
 }
@@ -69,18 +80,43 @@ export function VehicleForm({ appraisalId, current, onSaved }: { appraisalId: st
   }
 
   return (
-    <form onSubmit={save} className="space-y-3">
-      <Field label="VIN (OPTIONAL, FILLS IN THE REST)" value={vin} onChange={setVin} maxLength={17} autoCapitalize="characters" autoComplete="off" />
-      <button type="button" onClick={lookUp} disabled={busy !== null || vin.trim().length !== 17} className={`${secondaryButton} w-full`}>
-        {busy === "lookup" ? "LOOKING UP..." : "LOOK UP VIN"}
-      </button>
-      <Field label="YEAR" value={year} onChange={setYear} type="number" inputMode="numeric" min={1981} max={2100} required />
-      <Field label="MAKE" value={make} onChange={setMake} maxLength={60} required />
-      <Field label="MODEL" value={model} onChange={setModel} maxLength={80} required />
-      <Field label="ENGINE SIZE IN LITRES (OPTIONAL)" value={litres} onChange={setLitres} type="number" inputMode="decimal" min={0.1} max={20} step={0.1} />
+    <form onSubmit={save} className="space-y-4">
+      <div>
+        <Field
+          label="VIN"
+          hint="(optional, fills in the rest)"
+          value={vin}
+          onChange={setVin}
+          maxLength={17}
+          autoCapitalize="characters"
+          autoComplete="off"
+          spellCheck={false}
+          className="font-mono-code tracking-wide"
+        />
+        <button type="button" onClick={lookUp} disabled={busy !== null || vin.trim().length !== 17} className={`${tintedButton} mt-3 w-full`}>
+          {busy === "lookup" ? <Spinner /> : <Search size={18} aria-hidden />}
+          {busy === "lookup" ? "Looking up…" : "Look up VIN"}
+        </button>
+      </div>
+      <Field label="Year" value={year} onChange={setYear} type="number" inputMode="numeric" min={1981} max={2100} required className="tnum" />
+      <Field label="Make" value={make} onChange={setMake} maxLength={60} required />
+      <Field label="Model" value={model} onChange={setModel} maxLength={80} required />
+      <Field
+        label="Engine size in litres"
+        hint="(optional)"
+        value={litres}
+        onChange={setLitres}
+        type="number"
+        inputMode="decimal"
+        min={0.1}
+        max={20}
+        step={0.1}
+        className="tnum"
+      />
       {error && <ErrorState error={error} />}
       <button type="submit" disabled={busy !== null} className={`${primaryButton} w-full`}>
-        {busy === "save" ? "SAVING..." : "SAVE VEHICLE"}
+        {busy === "save" && <Spinner />}
+        {busy === "save" ? "Saving…" : "Save vehicle"}
       </button>
     </form>
   );
