@@ -14,6 +14,10 @@ public key (`GET /api/report-key`), and checks the signature itself. An edited c
   whether the scan came from the demo car. Never the customer's name. Offer math only if the dealer asks.
   Optional `bodyVin` (`{ value, source, matchesEcu }`): the door-jamb VIN and whether it matches the VIN from
   the car's computer. It is only there when one was entered, so reports signed before it existed still verify.
+  Optional `photos` (`[{ id, sha256, mediaType, label? }]`): the condition photos stored when the report was
+  issued, each with the SHA-256 of its bytes. The photos themselves stay on the server, and
+  `GET /api/reports/:reportId/photos` checks each against its signed hash, so a swapped photo shows as changed.
+  Reports without photos have no field and still verify.
 - **Canonical JSON** (`src/lib/report/canonical.ts`): keys sorted at every level, no whitespace. The
   browser and the server produce the same bytes.
 - **Signature**: ECDSA P-256 with SHA-256, raw `r||s` (IEEE P1363) encoding, base64url. That is exactly

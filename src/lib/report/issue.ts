@@ -5,6 +5,7 @@ import packageJson from "../../../package.json";
 import { config } from "../config";
 import type { Appraisal } from "../db/appraisals";
 import { newShareToken } from "../db/ids";
+import { listPhotos } from "../db/photos";
 import { saveSignedReport } from "../db/signedReports";
 import { canonicalize } from "./canonical";
 import { buildSignedPayload, type SignedReportPayload } from "./payload";
@@ -27,6 +28,8 @@ export function issueSignedReport(appraisal: Appraisal, opts: { showOffer: boole
     units: config.UNITS,
     showOffer: opts.showOffer,
     rawLog: rawLogEvidence(appraisal),
+    // Every condition photo stored for the appraisal right now, oldest first (issue #46).
+    photos: listPhotos(appraisal.id).map((p) => ({ id: p.id, sha256: p.sha256, mediaType: p.mediaType, ...(p.label ? { label: p.label } : {}) })),
   });
   const { canonical, signature, kid } = signPayload(payload);
   saveSignedReport({ reportId, appraisalId: appraisal.id, canonical, signature, kid, createdAt: issuedAt });

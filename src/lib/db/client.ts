@@ -48,6 +48,16 @@ CREATE TABLE IF NOT EXISTS signed_reports (
   kid TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS photos (
+  id TEXT PRIMARY KEY,
+  appraisal_id TEXT NOT NULL REFERENCES appraisals (id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  media_type TEXT NOT NULL,
+  label TEXT NULL,
+  sha256 TEXT NOT NULL,
+  data BLOB NOT NULL
+);
+CREATE INDEX IF NOT EXISTS photos_appraisal ON photos (appraisal_id);
 CREATE TABLE IF NOT EXISTS vin_cache (vin TEXT PRIMARY KEY, json TEXT NOT NULL, fetched_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS recall_cache (key TEXT PRIMARY KEY, json TEXT NOT NULL, fetched_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS ai_cache (
