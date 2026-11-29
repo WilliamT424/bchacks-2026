@@ -20,7 +20,8 @@ parts → estimate → parts order CSV → customer report link.
 Humans (with Claude Code) build the UI and the server: pages, components, styles, Playwright tests,
 `src/app/api`, `src/lib/{db,ai,enrich,parts,report,estimate,order}` and `kb/`. The UI backlog is `tasks/frontend/`.
 Bots build the car side: the OBD layer, mock car scenarios, scan orchestrator and red-flag rules
-(`src/lib/{obd,sim,scan,rules}`) and their unit tests.
+(`src/lib/{obd,sim,scan,rules}`) and their unit tests. The red-flag rules, confidence and copy already exist
+in `src/lib/rules`; only extend them.
 
 ## Priorities (most important first)
 1. Anything broken in the demo flow above

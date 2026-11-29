@@ -3,7 +3,8 @@
 import "server-only";
 import { integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-export const APPRAISAL_STATUSES = ["draft", "scanned", "diagnosed", "estimated", "shared"] as const;
+// scanning and scan_failed are set by the phone (PUT /api/appraisals/:id/scan-status) around a Bluetooth scan.
+export const APPRAISAL_STATUSES = ["draft", "scanning", "scan_failed", "scanned", "diagnosed", "estimated", "shared"] as const;
 export type AppraisalStatus = (typeof APPRAISAL_STATUSES)[number];
 
 export const appraisals = sqliteTable("appraisals", {
@@ -25,6 +26,8 @@ export const appraisals = sqliteTable("appraisals", {
   selectedCausesJson: text("selected_causes_json"),
   orderJson: text("order_json"),
   scenarioId: text("scenario_id"),
+  // The error the phone reported with status scan_failed (cleared by the next scan).
+  scanErrorJson: text("scan_error_json"),
 });
 
 export const shareTokens = sqliteTable("share_tokens", {

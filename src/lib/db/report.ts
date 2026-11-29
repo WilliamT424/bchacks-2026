@@ -5,29 +5,13 @@ import "server-only";
 import type { Urgency } from "../ai/schemas";
 import { config } from "../config";
 import { RECALL_LOOKUP_URL } from "../enrich/recalls";
+import { confidenceForScan } from "../rules/confidence";
+import { MONITOR_PLAIN } from "../rules/plain";
+import { scanHeadline } from "../rules/redflags";
 import type { MonitorName } from "../scan/types";
 import { getAppraisal } from "./appraisals";
 import { getDb, type Db } from "./client";
 import { checkShareToken } from "./share";
-
-const MONITOR_LABELS: Record<MonitorName, string> = {
-  misfire: "Misfire check",
-  fuelSystem: "Fuel system",
-  components: "Engine components",
-  catalyst: "Catalytic converter",
-  heatedCatalyst: "Heated catalytic converter",
-  evap: "Fuel vapor (EVAP) system",
-  secondaryAir: "Secondary air system",
-  acRefrigerant: "A/C refrigerant",
-  o2Sensor: "Oxygen sensors",
-  o2Heater: "Oxygen sensor heaters",
-  egrVvt: "EGR / variable valve timing",
-  nmhcCatalyst: "Diesel catalyst",
-  noxScr: "NOx / SCR system",
-  boostPressure: "Boost pressure",
-  exhaustGasSensor: "Exhaust gas sensor",
-  pmFilter: "Particulate filter",
-};
 
 const URGENCY_TEXT: Record<Urgency, string> = {
   safety: "Get this fixed before driving much more",
@@ -48,6 +32,9 @@ export type ReportData = {
   vehicle: { year: number; make: string; model: string; trim?: string } | null;
   odometerKm: number;
   summary: string | null;
+  // Customer-facing one-liner from the rules engine (§16.7) and the confidence level, without the dealer "why".
+  headline: string | null;
+  confidence: { level: "high" | "medium" | "low"; label: "High" | "Medium" | "Low" } | null;
   redFlags: Array<{ id: string; severity: "high" | "medium" | "info"; text: string }>;
   findings: Array<{
     code: string;
@@ -81,6 +68,7 @@ export function buildReportData(token: string, now: Date = new Date(), db: Db = 
   const scan = a.scan;
   const diagnosis = a.diagnosis?.diagnosis ?? null;
   const estimate = a.estimate;
+  const confidence = scan ? confidenceForScan(scan, a.redFlags ?? []) : null;
 
   const findings: ReportData["findings"] = (diagnosis?.findings ?? []).map((f) => {
     const lines = (estimate?.lines ?? []).filter((l) => l.findingCode === f.code);
@@ -101,7 +89,7 @@ export function buildReportData(token: string, now: Date = new Date(), db: Db = 
 
   const unfinishedSelfTests = Object.entries(scan?.monitors ?? {})
     .filter(([, m]) => m?.state === "incomplete")
-    .map(([name]) => MONITOR_LABELS[name as MonitorName] ?? name);
+    .map(([name]) => MONITOR_PLAIN[name as MonitorName]?.label ?? name);
   const notes = ["This is a read-only computer scan, not a full mechanical inspection."];
   if (scan && !scan.complete) notes.push("We couldn't finish every check during the scan.");
   if (scan && scan.odometer.pidKm === null) notes.push("This car doesn't report its mileage to the scanner. That's normal for many models.");
@@ -131,6 +119,8 @@ export function buildReportData(token: string, now: Date = new Date(), db: Db = 
     vehicle: a.vehicle ? { year: a.vehicle.year, make: a.vehicle.make, model: a.vehicle.model, trim: a.vehicle.trim } : null,
     odometerKm: a.userOdometerKm,
     summary: diagnosis?.summaryForCustomer ?? null,
+    headline: scan ? scanHeadline(scan, a.redFlags ?? [], config.UNITS).customer : null,
+    confidence: confidence ? { level: confidence.level, label: confidence.label } : null,
     redFlags: (a.redFlags ?? []).map((r) => ({ id: r.id, severity: r.severity, text: r.customerText })),
     findings,
     couldntCheck: { unfinishedSelfTests, notes },

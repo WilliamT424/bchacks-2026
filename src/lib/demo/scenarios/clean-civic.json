@@ -1,0 +1,39 @@
+{
+  "_fixture": "DEMO DATA (PLAN.md §9.2 clean-civic). Synthetic scan of a demo car, not a real vehicle; the VIN is synthetic.",
+  "schemaVersion": 1,
+  "startedAt": "2026-11-28T02:40:00.000Z",
+  "finishedAt": "2026-11-28T02:40:05.100Z",
+  "durationMs": 5100,
+  "transport": "mock",
+  "scenarioId": "clean-civic",
+  "adapter": { "version": "ELM327 v1.5", "protocol": "6", "protocolLabel": "ISO 15765-4 (CAN 11/500)", "voltage": 14.3 },
+  "vin": { "value": "2HGFC2F55HH512345", "source": "obd", "checkDigitValid": true },
+  "ecus": ["7E8"],
+  "supportedPids": {
+    "7E8": ["01", "03", "04", "05", "06", "07", "0B", "0C", "0D", "0E", "0F", "10", "11", "1C", "1F", "20", "21", "30", "31", "40", "42", "4D", "4E", "60", "80", "A0", "A6"]
+  },
+  "mil": { "on": false, "dtcCount": 0 },
+  "monitors": {
+    "misfire": { "state": "complete", "continuous": true },
+    "fuelSystem": { "state": "complete", "continuous": true },
+    "components": { "state": "complete", "continuous": true },
+    "catalyst": { "state": "complete", "continuous": false },
+    "heatedCatalyst": { "state": "unsupported", "continuous": false },
+    "evap": { "state": "complete", "continuous": false },
+    "secondaryAir": { "state": "unsupported", "continuous": false },
+    "acRefrigerant": { "state": "unsupported", "continuous": false },
+    "o2Sensor": { "state": "complete", "continuous": false },
+    "o2Heater": { "state": "complete", "continuous": false },
+    "egrVvt": { "state": "complete", "continuous": false }
+  },
+  "ignition": "spark",
+  "dtcs": [],
+  "sinceCleared": { "distanceKm": 12000, "warmups": 255, "minutes": 30000, "saturated": { "distance": false, "warmups": true } },
+  "withMil": { "distanceKm": 0, "minutes": 0 },
+  "freezeFrame": null,
+  "live": { "coolantC": 88, "rpm": 700, "speedKph": 0, "moduleV": 14.3 },
+  "odometer": { "pidKm": 93342, "userKm": 93342 },
+  "engineRunning": true,
+  "errors": [],
+  "complete": true
+}

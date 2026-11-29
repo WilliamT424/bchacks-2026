@@ -30,7 +30,9 @@ describe("PUT /api/appraisals/:id/selection", () => {
   it("a parts lookup already stores the default estimate and order", async () => {
     const id = await heroWithParts();
     const a = getAppraisal(id);
-    expect(a?.estimate?.totals.expected).toBe(835); // 520 + 300 + 15; no reserve until red flags exist
+    // §15.4: 520 + 300 labor + 15 supplies + the 300 reserve, which RF-CLEARED-RECENT now triggers.
+    expect(a?.redFlags?.map((f) => f.id)).toEqual(expect.arrayContaining(["RF-CLEARED-RECENT", "RF-MONITORS-INCOMPLETE"]));
+    expect(a?.estimate?.totals).toEqual({ low: 426.75, expected: 1135, high: 2143.75 });
     expect(a?.order?.total).toBe(520);
   });
 
@@ -45,6 +47,13 @@ describe("PUT /api/appraisals/:id/selection", () => {
     expect(out.estimate.tradeIn).toMatchObject({ base: 9000, suggested: 7865 });
     expect(out.order.groups[0].lines[0].partNumber).toBe("FX-CAT-1418");
     expect(getAppraisal(id)).toMatchObject({ status: "estimated", selection: { includeReserve: true } });
+  });
+
+  it("includeReserve: false drops the reserve the flags would add", async () => {
+    const id = await heroWithParts();
+    const body = { selectedCauses: ["P0420:worn-cat"], orderOverrides: {}, includeReserve: false };
+    const out = await readBody<{ estimate: Estimate }>(await selectionRoute(request("PUT", `/api/appraisals/${id}/selection`, body), ctx({ id })));
+    expect(out.estimate.totals.expected).toBe(835);
   });
 
   it("rejects unknown causes and invalid bodies", async () => {

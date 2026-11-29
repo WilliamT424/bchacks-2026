@@ -17,6 +17,12 @@ public key (`GET /api/report-key`), and checks the signature itself. An edited c
   what WebCrypto's `{ name: "ECDSA", hash: "SHA-256" }` verifies, including on old Android Chrome and iPhone
   Safari. `src/lib/report/verifyBrowser.ts` is a ready-made browser check (it needs HTTPS, like Web
   Bluetooth). `POST /api/reports/verify` does the same check on the server, e.g. for an uploaded file.
+- **Four answers** (`src/lib/report/status.ts`): every check ends as `verified`, `modified`, `not_found` or
+  `unable_to_verify`. `signature_mismatch` and `invalid_payload` mean `modified` (the server only signs valid
+  payloads, so one that no longer validates was edited); `unknown_key` and `malformed_signature` mean
+  `unable_to_verify` (we can't run the check, which is neither proof of an edit nor a pass).
+  `GET /api/reports/:reportId/verify` answers for a stored report (the QR page), `POST /api/reports/verify`
+  for an uploaded copy, and `checkReportInBrowser()` in `verifyBrowser.ts` gives the same answer on the device.
 - **Key**: `REPORT_SIGNING_KEY` (PKCS8 PEM). If it is unset, the server generates a key once into
   `./data/report-signing-key.pem` (gitignored); tests use a throwaway key. `kid` is the first 16 hex
   characters of SHA-256 over the public key (SPKI DER).

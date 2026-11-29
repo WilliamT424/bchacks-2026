@@ -78,7 +78,7 @@ describe("signing and verification", () => {
   it("a valid report verifies, and the kid is 16 hex chars", () => {
     expect(signed.kid).toMatch(/^[0-9a-f]{16}$/);
     expect(Buffer.from(signed.signature, "base64url")).toHaveLength(64);
-    expect(verifySignedReport({ payload, signature: signed.signature, kid: signed.kid }, key)).toEqual({ valid: true, reason: null });
+    expect(verifySignedReport({ payload, signature: signed.signature, kid: signed.kid }, key)).toMatchObject({ valid: true, status: "verified", reason: null });
   });
 
   it.each([
