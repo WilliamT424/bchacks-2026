@@ -82,3 +82,48 @@ describe("test-drive PIDs", () => {
 - `npm run check` passes, including the fixed test above (already written for you; don't edit it) and the existing
   `tests/unit/obd/pids.test.ts`.
 - The only file you change is `src/lib/obd/pids.ts`.
+
+## Claimed
+By `DESKTOP-2GPTU6O` at 2026-11-28 22:45.
+
+## Result
+Code is on `task/2000-040_orch_add-test-drive-pid-decoders_224511`. Worker: `DESKTOP-2GPTU6O`.
+
+```
+y\bot-clone\[39msrc\app\api\_lib\http.ts:49:18[90m)[39m
+    at [90mC:\Users\Anthony\bot-clone\[39msrc\app\api\appraisals\[id]\report\route.ts:18:24
+[90m    at processTicksAndRejections (node:internal/process/task_queues:103:5)[39m {
+  code: [32m'ERR_CRYPTO_INVALID_KEY_OBJECT_TYPE'[39m
+}
+
+[31m⎯⎯⎯⎯⎯⎯⎯[1m[7m Failed Tests 1 [27m[22m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[31m[1m[7m FAIL [27m[22m[39m tests/unit/drive/recorder.test.ts[2m > [22mrecordDrive[2m > [22monly asks for supported PIDs and only sends allowlisted commands
+[31m[1mAssertionError[22m: expected [ '07', '03', '010D', '010C', …(16) ] to not include '0110'[39m
+[36m [2m❯[22m tests/unit/drive/recorder.test.ts:[2m63:22[22m[39m
+    [90m 61| [39m    [34mexpect[39m(sent[33m.[39m[34mfilter[39m((c) [33m=>[39m [33m![39m[34misAllowedCommand[39m(c)))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m 62| [39m    [34mexpect[39m(sent[33m.[39m[34msome[39m((c) [33m=>[39m c[33m.[39m[34mstartsWith[39m([32m"04"[39m)))[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m 63| [39m    [34mexpect[39m(sent)[33m.[39mnot[33m.[39m[34mtoContain[39m([32m"0110"[39m)[33m;[39m [90m// the hero car doesn't report[39m…
+    [90m   | [39m                     [31m^[39m
+    [90m 64| [39m    [34mexpect[39m(sent)[33m.[39m[34mtoContain[39m([32m"010D"[39m)[33m;[39m
+    [90m 65| [39m  })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+check failed: npm run check
+
+```
+
+End of the Cline output:
+
+```
+Ollama responses
+(node:22828) Warning: AI SDK Warning (ollama.responses / qwen3.8:27b): reasoning parts in assistant messages are not supported for Ollama responses
+(node:22828) Warning: AI SDK Warning (ollama.responses / qwen3.8:27b): reasoning parts in assistant messages are not supported for Ollama responses
+(node:22828) Warning: AI SDK Warning (ollama.responses / qwen3.8:27b): reasoning parts in assistant messages are not supported for Ollama responses
+(node:22828) Warning: AI SDK Warning (ollama.responses / qwen3.8:27b): reasoning parts in assistant messages are not supported for Ollama responses
+(node:22828) Warning: AI SDK Warning (ollama.responses / qwen3.8:27b): reasoning parts in assistant messages are not supported for Ollama responses
+(node:22828) Warning: AI SDK Warning (ollama.responses / qwen3.8:27b): reasoning parts in assistant messages are not supported for Ollama responses
+(node:22828) Warning: AI SDK Warning (ollama.responses / qwen3.8:27b): reasoning parts in assistant messages are not supported for Ollama responses
+(node:22828) Warning: AI SDK Warning (ollama.responses / qwen3.8:27b): reasoning parts in assistant messages are not supported for Ollama responses
+```
