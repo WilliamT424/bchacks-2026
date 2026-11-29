@@ -41,3 +41,6 @@ Do not modify any existing file. Do not add new dependencies.
 
 ## Done when
 `npm run check` passes (typecheck + lint + `vitest run tests/unit/demo/index.test.ts` shows all tests green).
+
+## Claimed
+By `desktop` at 2026-11-29 00:54.
