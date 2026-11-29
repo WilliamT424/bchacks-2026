@@ -104,3 +104,6 @@ describe("summarizeDrive", () => {
 ## Done when
 - `npm run check` passes, including the fixed test above (already written for you; don't edit it).
 - The only new file you write is `src/lib/drive/summary.ts`.
+
+## Claimed
+By `DESKTOP-2GPTU6O` at 2026-11-28 22:55.
