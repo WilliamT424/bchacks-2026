@@ -4,10 +4,11 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
 import { ReportFacts } from "@/components/ReportFacts";
-import { ErrorState, Loading, PageShell } from "@/components/ui";
+import { ErrorState, Loading, PageShell, Panel } from "@/components/ui";
 import { VerifyBanner, type Verdict } from "@/components/VerifyBanner";
 import { SignedReportPayloadSchema, type SignedReportPayload } from "@/lib/report/payload";
 import { checkReportInBrowser, type PublicJwk } from "@/lib/report/verifyBrowser";
+import { sellerQuestions } from "@/lib/rules/sellerQuestions";
 
 type ServerCheck = Verdict & { report?: { payload: unknown; signature: string; kid: string } };
 
@@ -62,6 +63,15 @@ export default function VerifyPage() {
           )}
           {result.report && result.verdict.status !== "verified" && (
             <p className="font-semibold">Do not rely on the details below: they did not pass the check.</p>
+          )}
+          {result.report && result.verdict.status === "verified" && (
+            <Panel title="What to ask the seller">
+              <ul className="list-disc space-y-2 pl-5 text-sm">
+                {sellerQuestions(result.report).map((q) => (
+                  <li key={q}>{q}</li>
+                ))}
+              </ul>
+            </Panel>
           )}
           {result.report && <ReportFacts report={result.report} />}
         </>
