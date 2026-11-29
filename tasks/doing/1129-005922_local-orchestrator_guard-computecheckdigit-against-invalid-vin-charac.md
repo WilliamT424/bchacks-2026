@@ -25,3 +25,6 @@ Create `tests/unit/obd/vin-checkdigit-guard.test.ts` with two cases:
 
 ## Done when
 `npm run check` passes (typecheck, lint, and the new test in `tests/unit/obd/vin-checkdigit-guard.test.ts` is green).
+
+## Claimed
+By `desktop` at 2026-11-29 01:05.
