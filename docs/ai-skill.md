@@ -9,8 +9,13 @@ appraisal technician and write like the copy deck, instead of working from a sho
   `reference/` files). It could be uploaded as an Anthropic custom skill later without a rewrite, but today
   it is loaded into the system prompt of an ordinary Messages API call. No code execution, no new SDK.
 - **Switch:** `AI_SKILL=on` (default) or `off`. Off uses the old `diagnose-v2` prompt unchanged.
-- **Who uses it:** the diagnosis call (`POST /api/appraisals/:id/diagnose`). Mock mode (`AI_MODE=mock`, the
-  default and all tests) never calls the model, so it is unaffected.
+- **Who uses it:** three tasks, each with its own contract in `tasks/`:
+  - **diagnose**: `POST /api/appraisals/:id/diagnose` (`src/lib/ai/diagnose.ts`). `AI_SKILL=off` returns it to v2.
+  - **explain-report**: `GET /api/reports/:reportId/explain` (verify page) and `GET /api/report/:token/explain`
+    (customer report), in `src/lib/ai/explainReport.ts`. Model `AI_MODEL_EXPLAIN`.
+  - **narrate-drive**: see below.
+  The two newer tasks were written for the skill and always use it. Mock mode (`AI_MODE=mock`, the default and
+  all tests) never calls the model.
 
 ## What's in it
 
@@ -19,6 +24,7 @@ appraisal technician and write like the copy deck, instead of working from a sho
 | `SKILL.md` | yes | Role, method, house rules (read-only, symptom not diagnosis, never accuse, no part numbers/prices/URLs, no invented TSBs or statistics) |
 | `reference/wording.md` | yes | Dealer vs customer voice, neutral reset language, house phrases from the copy deck, units, no money amounts. The banned words are filled in from `BANNED_WORDS` in `src/lib/rules/copy.ts` |
 | `tasks/diagnose.md` | yes (diagnosis) | The `submit_diagnosis` output contract |
+| `tasks/explain-report.md` | yes (explanation) | The `submit_report_explanation` contract: summary, up to 4 points, up to 3 fair questions for the seller |
 | `reference/obd-semantics.md` | when needed | Pending, stored and permanent codes, MIL, readiness monitors, since-cleared counters, what a reset does and doesn't prove |
 | `reference/dtc-families.md` | per code family | One `## <id>: <title>` section per family: reading codes, catalyst and O2, misfire, fuel and air, EVAP, cooling, EGR and secondary air, engine sensors, idle, charging, control module, transmission, network |
 | `reference/evidence.md` | when there are codes | Ranking causes with freeze frame, live values, related codes, mileage and reset history |
@@ -43,6 +49,20 @@ comments and the frontmatter, so the model never sees URLs.
 The hero Jetta gets: semantics, reading codes, catalyst and O2, evidence, impact (about 18.8k characters,
 roughly 4.7k tokens). The clean Civic gets almost only the core (about 7k characters).
 
+For the report explanation, OBD-II semantics is always sent (report readers need the basics), plus the families
+and appraisal impact when there are codes; evidence is left out.
+
+## Report explanation
+
+- **Input:** the facts of a signed report payload (`reportFacts()`): vehicle, odometer, codes by kind, MIL,
+  monitors, reset counters, red flags with evidence, whether the scan finished, demo flag. Never the VIN, report
+  id, dates, app version or offer. The customer report builds the same payload from the appraisal.
+- **Checks in code:** zod schema, URLs and part numbers scrubbed (`scrubText`), and any banned word sends the
+  answer back for one rewrite. A second bad answer, a refusal or an API error gives the template.
+- **Template** (`templateExplanation()`): copy-deck sentences for the red flags, the clean-car line, and fair
+  questions for the seller. It is also the mock-mode answer.
+- **Label:** the result's `label` says it is not part of the signed report. Show it.
+
 ## Caching and versioning
 
 - The system prompt is two blocks: the **core** (SKILL.md, wording, task contract) with
@@ -53,6 +73,7 @@ roughly 4.7k tokens). The clean Civic gets almost only the core (about 7k charac
   skill file. It is part of the `ai_cache` key, so **any edit to a skill file stops old cached answers being
   served**. No manual bump needed for text; bump `SKILL_SCHEMA` in `load.ts` only for structural changes.
 - `AI_SKILL=off` keeps the version `diagnose-v2`, so on and off never share cache entries.
+- The explanation's version is `explain-v1+<skill version>` and its cache key is the facts, kept 30 days.
 
 ## Editing the skill safely
 

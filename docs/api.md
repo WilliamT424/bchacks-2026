@@ -36,7 +36,7 @@ If `APP_PIN` is set in the server's environment, **dealer routes** need the PIN;
 - Or send the header `x-app-pin: <pin>` on each request.
 - Without it a dealer route answers `401 pin_required`: send the user to the PIN screen.
 
-Public (no PIN): `/api/pin`, `/api/report/:token`, `/api/reports/**`, `/api/report-key`, `/api/demo/**`.
+Public (no PIN): `/api/pin`, `/api/report/:token` (and its `/explain`), `/api/reports/**`, `/api/report-key`, `/api/demo/**`.
 
 ## Types to import
 
@@ -205,6 +205,17 @@ Errors: `404 not_found`, `410 expired`, `410 revoked`.
 
 `GET /api/reports/:reportId` → `200 { payload, signature, kid }`; `404 report_not_found`.
 `GET /api/report-key` → `200 { kid, alg: "ES256", jwk }` for checking in the browser.
+
+### GET /api/reports/:reportId/explain · GET /api/report/:token/explain
+
+A plain-English "what this report means" for the verify page (by report id) and the customer report (by share
+token), from the appraisal skill ([ai-skill.md](ai-skill.md)). Never an AI error: mock mode (`AI_MODE=mock`) and
+any AI problem give a standard explanation built from the copy deck. `200 ReportExplanationResult`:
+`{ source: "ai"|"template", model: string|null, promptVersion, createdAt, cached, notice: string|null, label, explanation: { summary, points: string[], askTheSeller: string[] } }`.
+Always show `label` next to it ("AI explanation of this report. It is not part of the signed report."): the
+explanation is not signed. Show `notice` when it isn't null. Live answers are cached for 30 days by the report's
+facts (no VIN, ids, dates or offer go to the AI), so each distinct report costs at most one AI call.
+Errors: by id `404 report_not_found`; by token `404 not_found`, `410 expired`, `410 revoked`, `409 scan_required`.
 
 ### Verify: the four states
 
