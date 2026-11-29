@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { type DistanceUnit, odometerToKm } from "@/components/format";
+import { REGION_GROUPS, regionDefault } from "@/components/regions";
 
 function currencySymbol(currency: string): string {
   const part = new Intl.NumberFormat("en-CA", { style: "currency", currency, currencyDisplay: "narrowSymbol" })
@@ -21,7 +22,8 @@ export function NewAppraisalForm({ defaultUnit, currency, defaultRegion }: Props
   const [consent, setConsent] = useState(false);
   const [customerFirstName, setCustomerFirstName] = useState("");
   const [baseValue, setBaseValue] = useState("");
-  const [region, setRegion] = useState("");
+  const preset = regionDefault(defaultRegion);
+  const [region, setRegion] = useState(preset.value);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -41,9 +43,7 @@ export function NewAppraisalForm({ defaultUnit, currency, defaultRegion }: Props
         ...(baseValue !== "" && {
           baseValueCents: Math.round(Number(baseValue) * 100),
         }),
-        ...(region.trim() && {
-          region: region.trim(),
-        }),
+        ...(region && { region }),
       };
 
       const response = await fetch("/api/appraisals", {
@@ -200,16 +200,27 @@ export function NewAppraisalForm({ defaultUnit, currency, defaultRegion }: Props
               REGION
             </label>
 
-            <input
+            <select
               id="region"
-              type="text"
-              minLength={2}
-              maxLength={10}
               value={region}
               onChange={(event) => setRegion(event.target.value)}
-              placeholder={defaultRegion ? `Optional (default ${defaultRegion})` : "Optional"}
               className="min-h-12 w-full border border-[var(--border)] bg-[var(--bg)] px-4 text-[var(--text)] outline-none transition-colors focus:border-[var(--peach)]"
-            />
+            >
+              {preset.custom && <option value={preset.value}>{preset.value || "Not set"}</option>}
+              {REGION_GROUPS.map((group) => (
+                <optgroup key={group.country} label={group.country}>
+                  {group.regions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+
+            <p className="mt-2 text-xs text-[var(--text-faint)]">
+              Used to find parts that are legal where the car will be sold.
+            </p>
           </div>
 
           <label className="mb-6 flex min-h-11 cursor-pointer items-start gap-3 text-sm leading-6 text-[var(--text)]">

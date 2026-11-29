@@ -48,7 +48,7 @@ likely to set:
 | `AI_MODE` | `mock` | `live` calls the Anthropic API for diagnosis and parts search (needs `ANTHROPIC_API_KEY`) |
 | `NET_MODE` | `mock` | `live` uses the real NHTSA VIN and recall services (demo cars always use fixtures) |
 | `ANTHROPIC_API_KEY` | (empty) | Your key, for `AI_MODE=live` and `npm run eval:ai` |
-| `UNITS`, `CURRENCY`, `REGION` | `imperial`, `USD`, `US` | e.g. `metric`, `CAD`, `CA-BC` for a Canadian demo |
+| `UNITS`, `CURRENCY`, `REGION` | `imperial`, `USD`, `US` | e.g. `metric`, `CAD`, `CA-BC` for a Canadian demo; `REGION` preselects the new-appraisal list |
 | `APP_PIN` | (empty) | If set, dealer screens and routes need this PIN |
 | `REPORT_SIGNING_KEY` | (generated) | ECDSA P-256 PKCS8 PEM for signed reports; keep it stable and secret |
 | `DATABASE_PATH` | `./data/app.db` | SQLite file (`db:reset` only deletes the default path) |
