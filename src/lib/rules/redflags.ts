@@ -58,8 +58,10 @@ export function evaluate(scan: ScanResult, ctx: EvaluateContext = {}): RedFlag[]
   const permanent = codesOf(scan, "permanent");
   const monitors = incompleteMonitors(scan);
 
-  // RF-PERMANENT-ONLY: permanent code(s) and nothing stored.
-  const permanentOnly = permanent.length > 0 && stored.length === 0;
+  // RF-PERMANENT-ONLY: permanent code(s) and nothing stored. An error in the "mil" step may mean the stored codes
+  // were never read, and an unread list must not count as an empty one.
+  const codesReadCleanly = !scan.errors.some((e) => e.step === "mil");
+  const permanentOnly = codesReadCleanly && permanent.length > 0 && stored.length === 0;
   if (permanentOnly) {
     flags.push(
       flag(

@@ -37,6 +37,16 @@ public key (`GET /api/report-key`), and checks the signature itself. An edited c
   `./data/report-signing-key.pem` (gitignored); tests use a throwaway key. `kid` is the first 16 hex
   characters of SHA-256 over the public key (SPKI DER).
 
+## Live handover check
+
+A signed report can be forwarded or shown later. On the findings screen, **Live handover check** starts a 10-minute
+session: the scanning phone shows a QR code, and the buyer's phone opens `/handover/<sessionId>`. Both show the same
+6-digit check code, the VIN read from the car, the scan time and the self-test summary of the signed report. An ended
+or expired session shows neither code nor scan, and a screen that stops hearing from the server hides them.
+
+Matching screens confirm a shared session only. They do not prove which car is in front of anyone or its condition,
+and nothing is read from or sent to the car. No customer name is shown.
+
 ## What it proves, and what it doesn't
 
 - It proves the report hasn't changed since the server signed it, which happens right after the scan
@@ -75,6 +85,14 @@ proof" only when codes went away, none are left or new, every self-test has fini
 was no recent reset (`src/lib/report/repairProof.ts`). A link without `?before` is an ordinary report check.
 
 Demo: sign the cleared Jetta, then run the "Jetta after the repair" demo car, sign it and tap **Compare with …**.
+
+## Inspection packet
+
+`/appraisal/<id>/handoff` (dealer screen, linked from findings) puts one scan on a page a mechanic can be handed as a
+printout or PDF (`src/lib/report/handoff.ts`): vehicle, codes, reset history, self-tests, sensor readings and failed
+checks; then, kept apart, the app's warnings, recalls with their source, and fixed questions for the mechanic. It has
+no customer name and no AI text. When the scan has a signed report, the saved copy carries its verify QR code; the
+sensor readings and recall details are not part of what is signed. Nothing new is stored.
 
 ## Link preview card
 
