@@ -9,8 +9,8 @@
 - **Tech stack:** Next.js, TypeScript, Tailwind, SQLite, Claude API, Web Bluetooth (see [PLAN.md](PLAN.md))
 - **Event:** AFTERLIFE hackathon, "Give old tech a second life"
 - **Demo:** _link to video or deployed app_
-- **Status:** backend API working in demo mode (appraisals, scan storage, red flags and trade-in confidence, VIN and recalls, AI diagnosis, parts, estimate, parts order CSV, share links, signed scan reports); demo flow works from the home demo button or new appraisal through scan, findings, diagnosis, estimate, parts order, customer report link, signed report QR code and verify page; verify links carry a preview card for chat apps; sellers can copy a listing summary; a PIN-protected kiosk mode for a service desk; before-and-after comparison of two signed scans of one car; condition photos can be added on findings and are checked on the verify page; a handover check lists what changed when a car is scanned again after signing (demo reports have a demo re-scan on the verify page); the VIN on the door label can be photographed (barcode, Chrome on Android) or typed and is compared with the car's computer; the signed report panel, verify page and customer report say the scan was read-only; Bluetooth scanning works on one real car (dropping and reconnecting tested against a fake adapter only); a Bluetooth scan that fails to upload is kept on the phone and offered again
-- **Test drive:** from the findings screen, the Jetta and Civic demo cars play a scripted drive and show what it found; real cars are not supported yet
+- **Status:** backend API working in demo mode (appraisals, scan storage, red flags and trade-in confidence, VIN and recalls, AI diagnosis, parts, estimate, parts order CSV, share links, signed scan reports); demo flow works from the home demo button or new appraisal through scan, findings, diagnosis, estimate, parts order, customer report link, signed report QR code and verify page; verify links carry a preview card for chat apps; sellers can copy a listing summary; findings show the recall source and lookup time and cross-reference recall notices whose text mentions what a code read is about (a shared mention, not a cause); a PIN-protected kiosk mode for a service desk; before-and-after comparison of two signed scans of one car; condition photos can be added on findings and are checked on the verify page; a handover check lists what changed when a car is scanned again after signing (demo reports have a demo re-scan on the verify page); the VIN on the door label can be photographed (barcode, Chrome on Android) or typed and is compared with the car's computer; the signed report panel, verify page and customer report say the scan was read-only; Bluetooth scanning works on one real car (dropping and reconnecting tested against a fake adapter only); a Bluetooth scan that fails to upload is kept on the phone and offered again
+- **Test drive:** from the findings screen, the Jetta and Civic demo cars play a scripted drive, show live alerts for coolant temperature and charging voltage while it records, and then show what it found; real cars are not supported yet
 
 ## Screenshots
 
@@ -35,6 +35,8 @@ git clone https://github.com/WilliamT424/bchacks-2026.git
 cd bchacks-2026
 npm install
 npm run dev        # start the app on http://localhost:3000 (API under /api)
+npm run dev:ca     # same, trusting Windows' certificates (use it if live AI says SELF_SIGNED_CERT_IN_CHAIN)
+npm run demo:prewarm  # with the app running and AI_MODE=live: warm the AI cache for the hero demo car
 npm run check      # typecheck, lint, test (no network, no API key)
 npm run test:e2e   # browser test of the demo path; first time only: npx playwright install chromium
 npm run build      # production build; `npm start` serves it

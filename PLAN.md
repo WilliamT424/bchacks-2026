@@ -2,8 +2,36 @@
 
 > **Name:** Vouch (renamed from the working name Trade-in Truth on 29 Nov 2026, issue #109)
 > **Event:** AFTERLIFE hackathon ("Give old tech a second life"), plus the bonus prize for the best automotive software for consumer or dealer customers
-> **Plan version:** 1.0 (28 Nov 2026)
-> **Status:** This file is the single source of truth for *what* we build and *how it should behave and look*. `TASKS.md` is the source of truth for *build order*.
+> **Plan version:** 2.0 (29 Nov 2026): the signed-report direction. Version 1.0 (28 Nov) led with AI diagnosis.
+> **Status:** This file is the single source of truth for *what* we build and *how it should behave and look*. Build order lives in `bots/orchestrator.md` (car side), GitHub issues and pull requests (UI and new work) and `docs/api.md` (the API contract, which wins over §18).
+
+---
+
+## What changed in v2 (read this first)
+
+On 28 Nov the team changed direction. Free apps (RepairSolutions2, FIXD, BlueDriver) already read codes, explain them and link parts, and BlueDriver MAX and AppraisalPRO already sell dealer trade-in scans for a monthly fee. Doing more of the same won't win. So we lead with what they don't do:
+
+> **"RepairSolutions2 helps you fix your own car. Vouch helps two strangers trust the same car."**
+
+1. **Build first: a scan report that can't be faked.** After a scan the server signs the report, tied to the VIN read from the car's own computer. A QR code opens a public page that says "Verified: unchanged since the scan on Nov 29". An edited copy fails. See §4, §6, §16.6 S10–S11 and `docs/signed-report.md`.
+2. **If time: test-drive recorder.** The old phone rides along and turns the drive into plain findings ("never reached normal temperature", "P0420 came back at minute 9"). Logic in `src/lib/drive`.
+3. **Stretch: before/after repair proof.** Compare two scans of the same car (`src/lib/compare`).
+4. **Bonus: Canada-first.** CAD, kilometres, region `CA-BC`; Transport Canada recalls need an API key; French for the customer report only.
+
+**What stays:** plug in, scan, red flags, with the cleared-codes reveal opening the demo; read-only, always. **What moves down:** AI diagnosis and the parts finder become support: plain-English explanations and what a problem does to the price.
+
+**Where the truth lives now**
+
+| Topic | Source of truth |
+|---|---|
+| API routes, fields, errors | `docs/api.md` (wins over §18) |
+| Scan payload | `docs/scan-format.md` (with §10.2) |
+| What a signature proves | `docs/signed-report.md` |
+| Car-side build order and status | `bots/orchestrator.md` |
+| UI build order | GitHub issues and pull requests; `docs/frontend-handoff.md` |
+| Rules that must never be broken | §5 and `AGENTS.md` (unchanged) |
+
+**Sections rewritten in v2:** §1, §2 (one row added), §4, §6, §7.3 (additions), §16.6 (S10–S12 added), §18 (pointer), §22, §23, §24 (rows added). Everything else, including the OBD layer (§8), mock car (§9), scan (§10), red flags (§11), AI (§13), parts (§14) and estimate (§15), still describes what is built.
 
 ---
 
@@ -65,7 +93,7 @@ Appendix D: Sources for pitch facts
 
 ## 1. The pitch in one breath
 
-> "Dig the old phone out of your drawer. Plug a $20 Bluetooth adapter into any car built since 2008. In about a minute, Vouch shows the dealer **and** the customer what's really going on with the car, including problems someone tried to hide by clearing the warning codes. Then AI works out the likely repair, finds the exact parts with part numbers, prices and links, and builds the parts order. Old phone, second life. Old car, honest story."
+> "Buying a used car means trusting a stranger. Dig the old phone out of your drawer and plug a $20 Bluetooth adapter into the car. In about a minute, Vouch reads what the car's own computer remembers, including whether the warning codes were cleared recently, and signs the result. The buyer scans a QR code on their own phone and sees the report is exactly what the car said. Change one number and it fails. Old phone, second life. Old car, honest story."
 
 ### The demo moment (everything we build serves this)
 
@@ -74,7 +102,7 @@ A car sits on stage with **no warning light on**. We plug in, tap **Scan**, and 
 > **Codes were cleared 9 miles ago.**
 > The car still remembers a **catalytic converter efficiency fault (P0420)**. This memory can't be erased with a scan tool.
 
-The AI then ranks the likely causes (catalytic converter vs. downstream oxygen sensor vs. exhaust leak), finds the parts with part numbers, prices and buy links, and puts together a parts order and a plain-English report for the customer. All of that takes about 90 seconds on stage.
+We tap **Sign report**. A judge scans the QR code with their own phone and sees **"Verified: unchanged since the scan on Nov 29."** Then we open an edited copy, with the odometer rolled back 40,000 km, and it shows **"Changed: this report was edited after signing."** About 90 seconds on stage.
 
 ### Why this fits the AFTERLIFE theme (say this out loud in the pitch)
 
@@ -92,6 +120,7 @@ The AI then ranks the likely causes (catalytic converter vs. downstream oxygen s
 | Is it real? | Live scan of a real car (demo mode only if no car is available) | Real adapter, real Web Bluetooth, real parsing. Demo mode exists only as a fallback. |
 | Is it useful for **dealers**? | Appraisal → recon estimate → parts order CSV | A dealer can hand the parts list straight to a parts counter. |
 | Is it useful for **consumers**? | Customer share link | A non-technical person understands what's wrong, why it affects the value, and what it costs. |
+| Can a stranger trust the report? | Signed report, QR code, verify page on the judge's own phone | The signature checks in the buyer's browser, an edited copy fails, and we say plainly what a signature does not prove (§23.2). |
 | Is the AI responsible? | Likelihood badges, "how to confirm", cited sources | No fake certainty, no invented part numbers, sources and timestamps visible. |
 | Is there business value? | Pitch slide with numbers (Appendix D) | Dealers lose money on bad recon estimates, and we close that gap at appraisal time. |
 | Is it polished? | Every screen | Mobile-first, fast, no dead ends, consistent design. |
@@ -122,36 +151,38 @@ The AI then ranks the likely causes (catalytic converter vs. downstream oxygen s
 
 ### P0 – MVP (must exist for the demo)
 
-1. Connect to a BLE ELM327 adapter from Chrome on Android via Web Bluetooth.
-2. Demo mode with mock car scenarios (identical UI, no hardware).
-3. Full read-only scan of CAN vehicles: VIN, supported PIDs, MIL status, DTC count, readiness monitors, stored, pending and permanent DTCs, distance/warm-ups/time since codes cleared, distance/time with MIL on, freeze frame, battery/module voltage, a few live values (RPM, coolant temp, speed), odometer PID if supported.
-4. Red-flag rules engine (section 11), including the hero rule: "codes recently cleared / permanent code present".
-5. VIN decode (NHTSA vPIC) and recall lookup (NHTSA recalls API), with mock fallbacks.
-6. AI diagnosis: likely causes per code, how to confirm each one, parts needed, labor-hour ranges, urgency and plain-English explanation.
-7. **AI parts finder:** for each part needed, find OEM part numbers and aftermarket options with price, supplier, link, fitment confidence and retrieval time. Mock catalog for demo vehicles. Live search through Claude with web search.
-8. Recon estimate (low / expected / high) and a suggested trade-in adjustment (dealer only).
-9. Parts order list with quantities, CSV export and a printable parts-counter sheet.
-10. Customer report at a shareable, unguessable link, with a QR code and print-friendly layout.
-11. Appraisal history (list of past appraisals) stored in SQLite.
-12. Unit, integration and E2E tests as described in section 20.
+1. Read-only scan from a BLE ELM327 adapter in Chrome on Android (Web Bluetooth), and **demo mode** with mock car scenarios (identical UI, no hardware).
+2. The scan data of v1 §4: VIN, MIL, readiness monitors, stored, pending and permanent DTCs, distance, warm-ups and time since codes were cleared, distance with the MIL on, freeze frame, battery voltage, a few live values, odometer if supported.
+3. Red-flag rules (§11), led by "codes recently cleared / permanent code present", with trade-in confidence and neutral copy.
+4. **Signed scan report:**
+   - ECDSA P-256 signature over the canonical scan payload, tied to the VIN read from the car (Mode 09).
+   - Stored with a stable report id; the QR code opens `/verify/<reportId>`.
+   - The public key is published at `/api/report-key`.
+5. **Verify page** (public, light theme) with exactly four states: verified, modified, not found, unable to verify. The check runs in the buyer's own browser and on the server.
+6. **"Check a copy" page:** upload or paste a report file; an edited copy fails. Demo examples come from `/api/demo/report-examples`.
+7. VIN decode and recalls (NHTSA vPIC and recalls), with mock fallbacks.
+8. "Running on a {phone model}" device card. It's part of the theme pitch.
+9. Appraisal history in SQLite.
+10. Loading, empty, error, partial and offline states on every P0 screen, with error text from `src/lib/errors/catalog.ts`.
+11. Tests per §20. The demo-mode flow from demo car to verified report always works.
 
-### P1 – Should have
+### P1 – Support (cut these first if time runs short)
 
-1. eBay Browse API parts provider (live prices with vehicle compatibility filter).
-2. WebSocket transport + bridge to the open-source ELM327-emulator for realistic dev testing.
-3. "Running on an old phone" device card (UA Client Hints model detection).
-4. Streaming progress for AI steps (server-sent events).
-5. Region-aware legality notes (e.g., CARB-compliant catalytic converters in California and other CARB states).
-6. PWA install (manifest + icons + offline shell for demo mode).
-7. Settings page (labor rate, currency, units, provider toggles).
+1. AI diagnosis as support: plain-English explanation per code, likely causes, and what it does to the price (§13).
+2. Parts finder, recon estimate with suggested trade-in offer, parts order CSV (§14, §15). Backend built; UI not started.
+3. Customer share link `/r/[token]` (S8).
+4. **Test-drive recorder** (idea 2): the phone polls PIDs and codes during a drive, and `src/lib/drive` turns them into findings. Two scripted demo drives exist.
+5. Canada-first: CAD, metric, `REGION=CA-BC` (backend done); Transport Canada recalls (needs an API key).
+6. PWA install (manifest, icons, offline shell for demo mode), Settings page.
 
 ### P2 – Stretch (only after everything above is green)
 
-1. "Snap the odometer": photo of the dashboard → Claude vision reads the mileage → compare against the odometer PID.
-2. EV battery health mode for one model (e.g., Nissan Leaf). **Research needed.** Manufacturer-specific PIDs must come from a cited public source. Never fake them.
-3. Legacy (non-CAN) protocol support.
-4. Multi-language customer report.
-5. Spoken summary for the customer (Web Speech API).
+1. **Before/after repair proof** (idea 3): compare two scans of the same VIN ("P0420 gone, all self-tests passed").
+2. French customer report.
+3. Server re-derives the red flags from the raw adapter responses (`rawLog`), so a phone can't simply send made-up decoded data.
+4. From v1: odometer photo check, EV battery health (cited PIDs only), non-CAN protocols, spoken summary.
+
+Dropped in v2: the eBay parts provider and the WebSocket emulator bridge, both unless someone needs them.
 
 ### Out of scope (do not build)
 
@@ -182,14 +213,14 @@ The AI then ranks the likely causes (catalytic converter vs. downstream oxygen s
 ## 6. End-to-end flow (happy path)
 
 1. **Home (Appraisals):** Dana taps **New appraisal**.
-2. **New appraisal:** She enters the odometer reading from the dash (required), customer first name (optional, stays local) and base trade value (optional, dealer only). She ticks "Customer agrees to a read-only diagnostic scan".
-3. **Connect:** She chooses **Connect adapter**. Chrome shows its Bluetooth picker and she picks the adapter. (Or she picks **Demo car** and chooses a scenario.)
-4. **Scan (≈30–60 s):** A step list animates: Connect adapter → Talk to the car → Read VIN → Warning light & codes → Self-tests → Reset history → Live data → Vehicle & recalls.
-5. **Findings:** Vehicle header. **Red flags first**, then fault codes, readiness grid, live data tiles, recalls and a Trade-in Confidence badge (High / Medium / Low).
-6. **Diagnosis & parts:** One card per fault code with ranked likely causes. Expanding a cause shows the parts needed, each with a recommended part plus alternatives (price, supplier, fitment badge, link). Toggles add parts to the order.
-7. **Estimate:** Itemized parts + labor, low / expected / high. The dealer-only panel shows the suggested adjusted offer.
-8. **Parts order:** Grouped list with quantities and totals, **Export CSV**, **Print parts-counter sheet** and **Copy as text**.
-9. **Share with customer:** Creates the link and a QR code. Priya scans it on her own phone and sees the plain-English report.
+2. **New appraisal:** she enters the odometer from the dash (required) and ticks "Customer agrees to a read-only diagnostic scan". Customer first name and base value are optional.
+3. **Connect:** **Connect adapter** opens Chrome's Bluetooth picker. Or **Use demo car**, then she picks a scenario.
+4. **Scan (≈30–60 s):** an animated step list, then the result is saved to the server.
+5. **Findings:** **red flags first** (the cleared-codes reveal), the trade-in confidence badge with its "why", then codes, self-tests, live data and recalls.
+6. **Sign report:** the server signs the scan and returns a report id. The screen shows a QR code and a copyable link to `/verify/<reportId>`.
+7. **Verify (the buyer's own phone):** the page checks the signature in the browser and on the server, shows one of the four states, then the report: VIN from the car, scan time, odometer, codes, self-tests, reset evidence, red flags.
+8. **Optional test drive (P1):** the phone stays plugged in; findings from the drive are added.
+9. **Support (P1):** diagnosis, estimate, parts order, customer share link.
 10. The appraisal is saved and appears in history.
 
 **Error branches that MUST be handled gracefully:** no Web Bluetooth (iOS or desktop Firefox), user cancels the picker, adapter not found, adapter connects but the car doesn't answer (ignition off), disconnect mid-scan, non-CAN protocol, VIN unreadable (user can type it), vPIC/recalls/AI/parts offline (cached or mock fallback with a visible notice), no codes at all (celebrate a clean car).
@@ -291,6 +322,16 @@ trade-in-truth/
 │  └─ screenshots.ts           # Playwright screenshots → artifacts/screenshots
 └─ artifacts/screenshots/      # gitignored except .gitkeep
 ```
+
+**v2 additions to the layout:**
+- `src/app/verify/[reportId]/page.tsx`: public verify page (S10).
+- `src/lib/report/`: canonical payload, signing, browser verification (server signs; `verifyBrowser.ts` and `status.ts` are client-safe).
+- `src/lib/demo/`: demo scan scenarios.
+- `src/lib/errors/catalog.ts`: every error code with a neutral message and action, client-safe.
+- `src/lib/drive/`: test-drive recorder and analysis.
+- `src/lib/compare/`: scan comparison (P2).
+- `src/app/api/demo/**`: public demo routes.
+- `docs/`: API, scan format, signed report, frontend handoff.
 
 **Boundary rule:** `lib/obd`, `lib/sim`, `lib/scan`, `lib/rules`, `lib/estimate`, `lib/order`, `lib/units`, `lib/money` are **isomorphic pure TypeScript**: no React, no Node-only APIs, no DOM (the `webbluetooth` transport is the only DOM exception). `lib/ai`, `lib/enrich`, `lib/parts/providers`, `lib/db` start with `import 'server-only'`.
 
@@ -628,7 +669,7 @@ type RedFlag = { id: string; severity: Severity; title: string; dealerText: stri
 
 | ID | Condition | Severity | Title (dealer) | Customer text (plain English) |
 |---|---|---|---|---|
-| `RF-PERMANENT-ONLY` | ≥1 permanent DTC **and** 0 stored DTCs | **high** | "Hidden fault: {code} still in memory" | "The warning light is off, but the car's computer still remembers a problem ({plainTitle}). This memory can't be erased with a scan tool. It clears only after the car re-tests itself and passes." |
+| `RF-PERMANENT-ONLY` | ≥1 permanent DTC **and** 0 stored DTCs, and no `mil` step error | **high** | "Hidden fault: {code} still in memory" | "The warning light is off, but the car's computer still remembers a problem ({plainTitle}). This memory can't be erased with a scan tool. It clears only after the car re-tests itself and passes." |
 | `RF-CLEARED-RECENT` | any of: distance since cleared < `CLEARED_KM_THRESHOLD` (default 160 km ≈ 100 mi), warm-ups < 10, minutes < 300 | **high** if `RF-PERMANENT-ONLY` also fires or ≥2 conditions hit; otherwise **medium** | "Codes cleared {distance} ago" | "The car's fault memory was reset recently, either by clearing codes or by disconnecting the battery. Some self-checks haven't finished yet, so we can't confirm everything is OK." |
 | `RF-MONITORS-INCOMPLETE` | ≥2 supported **non-continuous** monitors incomplete | **medium** (exactly 1 → **info**) | "{n} self-tests not finished" | "Your car runs self-tests while you drive. {n} of them haven't finished yet: {list}." |
 | `RF-MIL-ON` | MIL on | **high** | "Check-engine light is ON" | "The check-engine light is on, which means the car has confirmed a fault." |
@@ -637,10 +678,11 @@ type RedFlag = { id: string; severity: Severity; title: string; dealerText: stri
 | `RF-ODO-MISMATCH` | odometer PID available and abs(pid − user) > max(500 km, 2 % of user) | **high** | "Odometer mismatch" | "The mileage stored in the engine computer ({pid}) doesn't match the dashboard reading ({user})." |
 | `RF-BATTERY` | engine off & V < 12.2 → "Battery low"; running & V < 13.0 → "Not charging properly"; running & V > 15.0 → "Over-charging" | **medium** | as named | "The battery/charging system reading was {v} V, outside the normal range." |
 | `RF-NETWORK` | any U-code | **medium** | "Network communication fault" | "Some of the car's computers aren't talking to each other properly. Often wiring." |
+| `RF-CODES-UNREAD` | `scan.complete` and an error in the `mil` step | **info** | "Some checks couldn't be read" | "Some checks couldn't be read, so the warning light or trouble codes may be missing. Ask for a second scan." Never shows the clean-car headline. |
 | `RF-RECALLS` | ≥1 recall for make/model/year | **info** | "{n} recall(s) for this model" | "There are {n} safety recalls for this model and year. They may already have been fixed. Check with the manufacturer using the VIN." |
 | `RF-SCAN-INCOMPLETE` | `scan.complete === false` | **info** | "Scan incomplete" | "We couldn't finish every check." |
 
-**Trade-in Confidence** (`confidence.ts`): **Low** if any high flag; **Medium** if any medium flag or any stored DTC; **High** otherwise. Always shown together with "why" (the top 2 reasons).
+**Trade-in Confidence** (`confidence.ts`): **Low** if any high flag; **Medium** if any medium flag or any stored DTC; **High** otherwise (never High for an unfinished scan or with `RF-CODES-UNREAD`). Always shown together with "why" (the top 2 reasons).
 
 **Units:** all copy goes through `units.ts` (`UNITS=imperial|metric`). In imperial mode, 15 km shows as "9 miles".
 
@@ -659,6 +701,8 @@ type RedFlag = { id: string; severity: Severity; title: string; dealerText: stri
 - If the VIN is missing or decoding fails: the user picks year/make/model/engine manually from text inputs. The AI still works with that.
 
 ### 12.2 Recalls: NHTSA recalls API
+
+- The findings screen shows the source and when the list was fetched. It cross-references a recall with a code only when the notice's own text names the code or uses the same specific term (`src/lib/rules/recallLinks.ts`), quotes that sentence, and never says the recall caused or fixes the code. With no match it says no supported link was found.
 
 - `GET https://api.nhtsa.gov/recalls/recallsByVehicle?make={make}&model={model}&modelYear={year}` (free, no key)
 - Map: `NHTSACampaignNumber, Component, Summary, Consequence, Remedy, ReportReceivedDate`.
@@ -1158,6 +1202,27 @@ Every interactive element: ≥44×44 px, visible focus ring (`2px solid var(--fo
 - Device card: "This scanner is running on a {model} ({year if known}). Welcome to its afterlife." Use `navigator.userAgentData.getHighEntropyValues(['model'])` where available. If it isn't, let the user type the model.
 - Labor rate, currency, units, region, AI mode (mock/live, shown only in dev), parts providers on/off, extra BLE service UUIDs, clear cache.
 
+**S10 – Verify** (`/verify/[reportId]`, public, `.report-light`, mobile-first)
+- Calls `GET /api/reports/:reportId/verify` and, where HTTPS allows, also `checkReportInBrowser()` with the key from `/api/report-key`.
+- A large status block, never colour alone (icon, text and colour):
+  - **Verified: unchanged since the scan on {date}**
+  - **Changed: this report was edited after signing**
+  - **Report not found**
+  - **Unable to verify**
+- Below it, the report: vehicle and the VIN read from the car, scan time, odometer, red flags with evidence, codes, self-tests, reset evidence, the demo-data label when `demo` is true.
+- Only present the content as trustworthy when the status is verified.
+- Footer: "What this proves: the report hasn't changed since our server signed it. It doesn't prove the car or the adapter weren't tampered with."
+
+**S11 – Check a copy** (public)
+- Paste or upload a report file (`{payload, signature, kid}`). Calls `POST /api/reports/verify`, with the same four states as S10.
+- In demo mode, a button loads the valid example and "an edited copy" from `/api/demo/report-examples`.
+
+**S12 – Test drive** (P1)
+- A start/stop recording screen with elapsed time and a few live values.
+- While recording, live alerts for very hot or still-cold coolant and low or high charging voltage (`src/lib/drive/alerts.ts`). Each states the value read and why it is flagged, as general guidance and not a diagnosis. A reading that is missing or out of date raises nothing. No sound and nothing to tap.
+- Afterwards, findings in plain words, sorted by severity, each with its evidence.
+- Demo mode plays the scripted drives.
+
 ### 16.7 Copy deck (examples; keep the tone)
 
 | Situation | Copy |
@@ -1203,6 +1268,14 @@ JSON columns are validated with zod on read *and* write. Store a `schemaVersion`
 ---
 
 ## 18. API routes (Next.js route handlers)
+
+> **v2: `docs/api.md` is the authoritative API contract.** It documents every route, field, nullable field and error code. The table below is the v1 list and is kept for history. Added in v2:
+> - signed reports: `POST /api/appraisals/:id/report`, `GET /api/reports/:reportId`, `GET /api/reports/:reportId/verify`, `POST /api/reports/verify`, `GET /api/report-key`
+> - scan status: `PUT /api/appraisals/:id/scan-status`
+> - demo: `GET /api/demo/scenarios`, `GET /api/demo/scenarios/:id/scan`, `POST /api/demo/appraisals`, `POST /api/demo/report-examples`
+> - PIN: `GET|POST /api/pin`
+>
+> Error bodies are `{ error: { code, message, action } }` from `src/lib/errors/catalog.ts`.
 
 | Method & path | Body / query | Returns | Notes |
 |---|---|---|---|
@@ -1373,21 +1446,20 @@ Projects: `mobile` (Pixel 7 device profile, 412×915) and `desktop` (1280×800).
 
 ## 22. Milestones
 
-Detailed tasks live in `TASKS.md`. Order rule: **build a thin vertical slice first, then deepen.** If the night ends early, we still have an end-to-end demo.
+Status on 29 Nov. Car-side detail is in `bots/orchestrator.md`; UI work is tracked in GitHub issues and pull requests.
 
-| Milestone | Outcome |
-|---|---|
-| M0 Scaffold | Repo, tooling, CI-style `check`, design tokens, empty screens routed |
-| M1 OBD core | Guard, session, parser, decoders, mock ECU, scenarios, golden tests |
-| M2 Scan + rules | Orchestrator, ScanResult, red flags, confidence, enrichment (mock) |
-| M3 Vertical slice | Demo mode: new appraisal → scan → findings → (KB-only) diagnosis → estimate → customer report |
-| M4 AI diagnosis | Live and mock diagnosis with schemas, validation, cache, fallback |
-| M5 Parts finder | Taxonomy, mock catalog, Claude provider (two-phase + URL verification), rank, UI |
-| M6 Estimate + order | Full estimate, trade-in panel, order list, CSV, print |
-| M7 Real hardware | Web Bluetooth transport, connect UX, error handling, unsupported browser |
-| M8 Polish | Visual design pass, motion, a11y, PWA, device card, screenshots |
-| M9 Demo hardening | Prewarm, offline fallback, demo script page, README, pitch numbers |
-| M10 Stretch | eBay, emulator bridge, odometer photo, EV mode… |
+| Milestone | Outcome | Status |
+|---|---|---|
+| M0 Scaffold | Repo, tooling, `check`, design tokens, empty routed screens | Done |
+| M1 OBD core | Guard, ELM327 session, ISO-TP and parsing, decoders, mock car, scenarios, golden tests | Done (orchestrator) |
+| M2 Scan + rules | Scan orchestrator, ScanResult, red flags, confidence, enrichment | Done |
+| M3 Trust-report backend | Signed reports, four verify states, demo routes, error catalog, `docs/api.md` | Done |
+| M4 UI vertical slice | Demo car → scan → findings → signed report + QR → verify page → an edited copy fails | **Next** (frontend team) |
+| M5 Real hardware | Web Bluetooth transport, Connect flow, adapter check with the Innova 3210RS | In progress (transport queued; adapter UUIDs needed) |
+| M6 Test-drive recorder | Recorder, drive rules, analysis, test-drive screen | In progress (logic); UI not started |
+| M7 Support screens | Diagnosis, estimate, customer report, parts order | Backend done; UI not started |
+| M8 Polish + submission | Device card, PWA, a11y, README screenshots, Devpost video, AI cache prewarm | Not started |
+| M9 Stretch | Before/after comparison, French, Transport Canada recalls, raw-data re-check | Not started |
 
 ---
 
@@ -1397,20 +1469,23 @@ Detailed tasks live in `TASKS.md`. Order rule: **build a thin vertical slice fir
 
 | Time | Say / do |
 |---|---|
-| 0:00 | Hold up an old phone. "This phone is from 2018. It was in a drawer. Tonight it got a new job." |
-| 0:15 | "Dealers buy most of their used cars as trade-ins. They check paint, tires and glass, but not what's going on inside. 28 % of recon estimates miss by $750 or more." |
-| 0:35 | Point at the car (or the scenario). "Warning light's off. Looks perfect." Plug in. Tap **Scan**. |
-| 0:55 | Red card: "Codes were cleared 9 miles ago, and the car still remembers P0420. You can't erase that with a scan tool." Pause. |
-| 1:20 | Diagnosis: "A code is a symptom, not a diagnosis. The AI ranks the likely causes for *this* Jetta and tells the tech how to confirm each one." |
-| 1:45 | Parts sheet: "Then it finds the actual parts, with OEM numbers, alternatives, prices and links. Every price has a source and a timestamp. Nothing is made up." |
-| 2:05 | Parts order → CSV. "The parts counter gets this. One order, done right." |
-| 2:20 | Customer report on a second phone via QR. "And the customer sees the same truth, in plain English. Trust on both sides of the desk." |
-| 2:40 | "Old phones get a second life as dealer tools. Old cars get an honest story and a fair afterlife. That's Vouch." |
+| 0:00 | Hold up the old phone. "This phone was in a drawer. Tonight it got a new job." |
+| 0:15 | "Buying a used car means trusting a stranger. The seller says it's fine, and the warning light is off." |
+| 0:30 | Plug in (or pick the demo car). Tap **Scan**. |
+| 0:50 | Red card: "Codes were cleared 9 miles ago, and the car still remembers P0420. You can't erase that with a scan tool." Pause. |
+| 1:10 | "Free apps already read codes and suggest fixes. None of them give the *other* person proof." Tap **Sign report**; the QR appears. |
+| 1:25 | A judge scans the QR on their own phone: **"Verified: unchanged since the scan on Nov 29."** "Your phone just checked our signature itself." |
+| 1:45 | Open the edited copy (odometer rolled back 40,000 km): **"Changed: this report was edited after signing."** |
+| 2:05 | Support, briefly: plain-English diagnosis and what it does to the price ("about $1,135 to fix, expected"). |
+| 2:25 | If built: the test-drive clip: "P0420 came back at minute 9." |
+| 2:40 | "RepairSolutions2 helps you fix your own car. Vouch helps two strangers trust the same car. Old phone, second life." |
 
-Backup plan: if the real car or Bluetooth fails, say "Let me show you the recording from tonight's real scan" and switch to demo mode with the hero scenario. Have the hero scan pre-run in history as well.
+Backup plan: if the car or Bluetooth fails, switch to demo mode with `cleared-jetta`. The signing and verify steps are identical. Pre-run the hero scan in history and prewarm the AI cache.
 
 ### 23.2 Likely judge questions → answers
 
+- *"Couldn't the seller fake the scan data?"* The signature proves the report hasn't changed since our server signed it, nothing more. Today the server trusts the phone's decoded data; the next step is re-checking the raw adapter responses (P2). We say this up front.
+- *"BlueDriver MAX and RepairSolutions2 already do this?"* They help the person holding the phone. BlueDriver MAX costs $199 per device plus $99 a month and feeds dealer software. We make a report someone *else* can check for free, on any phone, with no account, and we never change the car.
 - *"Couldn't someone just drive the car to finish the monitors?"* Yes, but the permanent code stays until the monitor passes, and the distance/warm-up counters still show a recent reset. We report facts neutrally.
 - *"How accurate is the AI?"* It ranks causes, doesn't decide them. We show likelihood plus how to confirm. Eval: we test 10 known code scenarios with expected causes (show the eval report).
 - *"Where do part numbers come from?"* Only from sources the search actually returned. URLs are verified in code, every offer shows source and time, and unverified data is labelled.
@@ -1433,6 +1508,9 @@ Backup plan: if the real car or Bluetooth fails, say "Let me show you the record
 | Hackathon rules forbid pre-built code or AI agents | **Humans: check the rules before the event.** If needed, run the loop only during the hacking window. |
 | Agents drift or overbuild | One task per iteration, strict DoD, `DECISIONS.md` log, scope lock in §4. |
 | Clone ELM327 quirks | Tolerant init (accept `?`), retries, raw log in dev for debugging. |
+| The Innova 3210RS may not be Bluetooth LE | Test on day one with nRF Connect (no pairing, note the service UUIDs). Backup: Veepeak BLE or OBDLink CX. |
+| A judge asks whether the report proves the car is honest | It proves the report wasn't edited after signing. Say the limit first (§23.2). |
+| Signing key changes between rehearsal and stage | Keep one key on the demo laptop (`REPORT_SIGNING_KEY` or `./data/report-signing-key.pem`); `db:reset` keeps it. |
 
 ---
 

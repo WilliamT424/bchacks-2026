@@ -9,9 +9,11 @@ import { formatMoney } from "../money";
 import { RECALL_LOOKUP_URL } from "../enrich/recalls";
 import { reportedStatuses } from "../rules/codeStatus";
 import { confidenceForScan } from "../rules/confidence";
+import { COPY } from "../rules/copy";
 import { emissionsReadiness, type EmissionsVerdict } from "../rules/emissions";
 import { MONITOR_PLAIN } from "../rules/plain";
 import { scanHeadline } from "../rules/redflags";
+import { codesUnread } from "../rules/unread";
 import type { DtcKind, MonitorName } from "../scan/types";
 import { getAppraisal } from "./appraisals";
 import { getDb, type Db } from "./client";
@@ -114,6 +116,7 @@ export function buildReportData(token: string, now: Date = new Date(), db: Db = 
     .map(([name]) => MONITOR_PLAIN[name as MonitorName]?.label ?? name);
   const notes = ["This is a read-only computer scan, not a full mechanical inspection."];
   if (scan && !scan.complete) notes.push("We couldn't finish every check during the scan.");
+  if (scan && codesUnread(scan)) notes.push(COPY.codesUnread);
   if (scan && scan.odometer.pidKm === null) notes.push("This car doesn't report its mileage to the scanner. That's normal for many models.");
   if (scan && scan.engineRunning === false) notes.push("The engine was off, so live data and charging checks were skipped.");
 

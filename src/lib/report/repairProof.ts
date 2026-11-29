@@ -4,6 +4,7 @@
 // Pure; the caller checks both signatures first.
 import { distanceText } from "../rules/format";
 import { MONITOR_PLAIN, plainForCode } from "../rules/plain";
+import { flaggedCodesUnread } from "../rules/unread";
 import { MONITOR_NAMES } from "../scan/types";
 import { compareWithReport } from "./compare";
 import type { SignedReportPayload } from "./payload";
@@ -45,6 +46,9 @@ export function repairProof(before: SignedReportPayload, after: SignedReportPayl
     finishedAt: after.scannedAt,
   });
   const driven = change.odometerChangeKm;
+  // A code missing from a newer scan that didn't read every code has not gone away (issue #155).
+  const unread = flaggedCodesUnread(after.redFlags);
+  const goneCodes = unread ? [] : change.goneCodes;
   const sinceReset = after.resetEvidence.distanceSinceClearedKm;
   // Reset between the scans: a counter went down, or it covers less distance than was driven since.
   const resetBetween = change.clearedSince === true || (sinceReset !== null && driven !== null && sinceReset < driven);
@@ -56,7 +60,7 @@ export function repairProof(before: SignedReportPayload, after: SignedReportPayl
   const remaining = codesOf(after).filter((code) => !change.newCodes.includes(code));
 
   const proven =
-    change.goneCodes.length > 0 &&
+    goneCodes.length > 0 &&
     codesOf(after).length === 0 &&
     after.scanComplete &&
     monitors.length > 0 &&
@@ -67,7 +71,11 @@ export function repairProof(before: SignedReportPayload, after: SignedReportPayl
   const named = (codes: string[]) => codes.map((c) => `${c} (${plainForCode(c).title})`).join(", ");
   const tests = (names: typeof monitors) => names.map((n) => MONITOR_PLAIN[n].label).join(", ");
   const lines = [
-    change.goneCodes.length ? `No longer reported: ${named(change.goneCodes)}.` : "No code from the earlier scan has gone away.",
+    unread
+      ? "The newer scan couldn't read every check, so it can't show that a code has gone away."
+      : goneCodes.length
+        ? `No longer reported: ${named(goneCodes)}.`
+        : "No code from the earlier scan has gone away.",
     ...(remaining.length ? [`Still reported: ${named(remaining)}.`] : []),
     ...(change.newCodes.length ? [`New since the earlier scan: ${named(change.newCodes)}.`] : []),
     ...(monitors.length === 0 ? ["The newer scan reported no self-tests."] : []),
@@ -86,5 +94,5 @@ export function repairProof(before: SignedReportPayload, after: SignedReportPayl
         : [`Driven ${distanceText(driven, after.units)} between the scans${change.odometerSource === "entered" ? " (from the entered readings)" : ""}.`]),
   ];
 
-  return { beforeScannedAt: before.scannedAt, proven, demo: after.demo, goneCodes: change.goneCodes, newCodes: change.newCodes, lines };
+  return { beforeScannedAt: before.scannedAt, proven, demo: after.demo, goneCodes, newCodes: change.newCodes, lines };
 }

@@ -37,6 +37,16 @@ public key (`GET /api/report-key`), and checks the signature itself. An edited c
   `./data/report-signing-key.pem` (gitignored); tests use a throwaway key. `kid` is the first 16 hex
   characters of SHA-256 over the public key (SPKI DER).
 
+## Live handover check
+
+A signed report can be forwarded or shown later. On the findings screen, **Live handover check** starts a 10-minute
+session: the scanning phone shows a QR code, and the buyer's phone opens `/handover/<sessionId>`. Both show the same
+6-digit check code, the VIN read from the car, the scan time and the self-test summary of the signed report. An ended
+or expired session shows neither code nor scan, and a screen that stops hearing from the server hides them.
+
+Matching screens confirm a shared session only. They do not prove which car is in front of anyone or its condition,
+and nothing is read from or sent to the car. No customer name is shown.
+
 ## What it proves, and what it doesn't
 
 - It proves the report hasn't changed since the server signed it, which happens right after the scan
@@ -52,6 +62,14 @@ public key (`GET /api/report-key`), and checks the signature itself. An edited c
   The signed payload then has an optional `rawLog: { sha256, lines, check: "consistent" | "mismatch" }`. That
   makes faking harder, not impossible: a modified app could fake the log as well as the values.
 - Demo-car scans are signed too, but carry `demo: true` so the verify page can say so.
+
+## Codes that couldn't be read
+
+A finished scan with an error in the `mil` step (warning light or trouble codes not fully read) gets the red flag
+`RF-CODES-UNREAD`, "Some checks couldn't be read". The signed payload records it as that flag in `redFlags`, so the
+payload shape is unchanged and older reports still verify. The verify page, listing text, link card, handover
+comparison and repair comparison read the flag and don't claim there are no codes or that a code has gone away.
+Limit: a report signed from a scan whose red flags were stored before this rule existed doesn't carry it.
 
 ## Listing summary
 
@@ -75,6 +93,14 @@ VIN, scan time, fault codes by status, reset history, warnings and self-tests (`
 report is checked first, the same way as on its verify page; one that does not pass shows its result and none of its
 values. Missing values say so, and an empty code list from an incomplete scan is not shown as clean. The page never
 scores or ranks the cars. A verified report's page links to it, and so does `/verify`. Nothing new is stored or signed.
+
+## Inspection packet
+
+`/appraisal/<id>/handoff` (dealer screen, linked from findings) puts one scan on a page a mechanic can be handed as a
+printout or PDF (`src/lib/report/handoff.ts`): vehicle, codes, reset history, self-tests, sensor readings and failed
+checks; then, kept apart, the app's warnings, recalls with their source, and fixed questions for the mechanic. It has
+no customer name and no AI text. When the scan has a signed report, the saved copy carries its verify QR code; the
+sensor readings and recall details are not part of what is signed. Nothing new is stored.
 
 ## Link preview card
 

@@ -19,6 +19,7 @@ export async function saveScan(appraisal: Appraisal, scan: ScanResult, opts: Enr
     scan,
     vehicle,
     recalls,
+    recallsCheckedAt: enriched.recallsCheckedAt ?? null,
     redFlags,
     status: "scanned",
     scenarioId: scan.scenarioId ?? null,
