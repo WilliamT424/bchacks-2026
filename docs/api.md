@@ -270,6 +270,9 @@ Customer report data for `/r/[token]` (server components can call `buildReportDa
 `offer.repairChoice` (`{ low, high, deduction, note }`) puts the shop repair range next to the offer deduction, so the
 seller can choose between repairing first and taking the deduction. `note` is a neutral sentence that promises no
 particular value. Show it next to the offer.
+`emissions` (`{ verdict, title, detail }`, null without a scan) says whether the car would pass the OBD part of an
+emissions test today (#120): `verdict` is `ready`, `not_ready`, `fail` (check-engine light on) or `unknown`. Show
+`EMISSIONS_NOTE` from `@/lib/rules/emissions` with it, since rules vary by province and state.
 Errors: `404 not_found`, `410 expired`, `410 revoked`.
 
 ### GET /api/reports/:reportId · GET /api/report-key

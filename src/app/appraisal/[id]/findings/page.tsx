@@ -16,6 +16,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
 import { speedText, tempText } from "@/components/format";
+import { EmissionsReadiness } from "@/components/EmissionsReadiness";
 import { ShareReport } from "@/components/ShareReport";
 import {
   CodeChip,
@@ -41,6 +42,7 @@ import {
 import { UnsavedScanOffer } from "@/components/UnsavedScanOffer";
 import type { Appraisal } from "@/lib/db/appraisals";
 import type { TradeInConfidence } from "@/lib/rules/confidence";
+import { emissionsReadiness } from "@/lib/rules/emissions";
 import { distanceShort, odometerText, voltsText } from "@/lib/rules/format";
 import { MONITOR_PLAIN, plainForCode } from "@/lib/rules/plain";
 import type { RedFlag, Units } from "@/lib/rules/types";
@@ -346,6 +348,8 @@ export default function FindingsPage() {
           </dl>
         </Panel>
       )}
+
+      <EmissionsReadiness {...emissionsReadiness(scan, vehicle?.year ?? null)} />
 
       <Panel
         title="Self-tests"

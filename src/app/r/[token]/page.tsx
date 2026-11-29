@@ -3,6 +3,7 @@
 import { Car, ChevronDown, CircleDashed, Eye, Info, Link2Off, OctagonAlert, ShieldCheck, SquareArrowOutUpRight, TriangleAlert } from "lucide-react";
 import type { Metadata } from "next";
 import { formatPrice, formatWholeMoney } from "@/components/format";
+import { EmissionsReadiness } from "@/components/EmissionsReadiness";
 import { CodeChip, Notice, PageShell, Panel, SectionHeader, SeverityBadge } from "@/components/ui";
 import { APP_NAME } from "@/lib/brand";
 import { buildReportData, type ReportData } from "@/lib/db/report";
@@ -195,6 +196,8 @@ function Report({ report }: { report: ReportData }) {
           )}
         </Panel>
       )}
+
+      {report.emissions && <EmissionsReadiness {...report.emissions} />}
 
       {unchecked.length > 0 && (
         <Panel title="What we couldn't check" flush>
