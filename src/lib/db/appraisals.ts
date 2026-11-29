@@ -1,6 +1,6 @@
 // Appraisal repository: typed reads and writes over the appraisals table (PLAN.md §17).
 import "server-only";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod/v4";
 import { DiagnosisResultSchema, type DiagnosisResult } from "../ai/schemas";
 import { RecallSchema, VehicleInfoSchema, type Recall, type VehicleInfo } from "../enrich/types";
@@ -184,4 +184,10 @@ export function updateAppraisal(id: string, patch: AppraisalPatch, db: Db = getD
   if (patch.scanError !== undefined) set.scanErrorJson = encodeOrNull(ScanErrorSchema, patch.scanError);
   const result = db.update(appraisals).set(set).where(eq(appraisals.id, id)).run();
   return result.changes > 0 ? getAppraisal(id, db) : null;
+}
+
+// Deletes every demo appraisal (scenarioId set) and, through the cascading foreign keys, their share links
+// and signed reports. Real cars never have a scenarioId, so they are kept. Returns how many were removed.
+export function deleteDemoAppraisals(db: Db = getDb()): number {
+  return db.delete(appraisals).where(isNotNull(appraisals.scenarioId)).run().changes;
 }

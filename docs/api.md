@@ -36,7 +36,7 @@ If `APP_PIN` is set in the server's environment, **dealer routes** need the PIN;
 - Or send the header `x-app-pin: <pin>` on each request.
 - Without it a dealer route answers `401 pin_required`: send the user to the PIN screen.
 
-Public (no PIN): `/api/pin`, `/api/report/:token`, `/api/reports/**`, `/api/report-key`, `/api/demo/**`.
+Public (no PIN): `/api/pin`, `/api/report/:token`, `/api/reports/**`, `/api/report-key`, `/api/demo/**` (except `POST /api/demo/reset`, which deletes data).
 
 ## Types to import
 
@@ -244,6 +244,10 @@ Demo scans always use the VIN and recall fixtures.
 - **`POST /api/demo/appraisals { scenarioId, customerFirstName?, baseValueCents? }`** → `201 { demo, notice, id, status }`.
   Creates the appraisal and saves the scan in one call (`status: "scanned"`); for `failed-scan` the appraisal is
   `scan_failed` with the scenario's `scanError`. Errors: `400 invalid_request`, `404 scenario_not_found`.
+- **`POST /api/demo/reset { scenarioId? }`** (default `DEMO_DEFAULT_SCENARIO`; needs the PIN) →
+  `200 { demo, notice, removed, id, status }`. Deletes every demo appraisal (`scenarioId` set) with its share links
+  and signed reports, keeps real cars, then creates one fresh demo appraisal. An unknown scenario is `404
+  scenario_not_found` and deletes nothing. The screen must ask for confirmation first.
 - **`POST /api/demo/report-examples { scenarioId? }`** (default `DEMO_DEFAULT_SCENARIO`) →
   `200 { demo, notice, scenarioId, valid: { payload, signature, kid }, tampered: { payload, signature, kid }, change: { field: "odometer.userKm", from, to } }`.
   Both are signed with the server's current key; `tampered` has the odometer rolled back 40,000 km, so it fails.
