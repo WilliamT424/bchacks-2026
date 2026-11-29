@@ -63,3 +63,6 @@ describe("parseServiceUuids", () => {
 ## Done when
 - `npm run check` passes, including the fixed test file above (already written for you; don't edit it).
 - The only new file you write is `src/lib/obd/transports/bleUuids.ts`.
+
+## Claimed
+By `laptop-b` at 2026-11-28 17:33.
