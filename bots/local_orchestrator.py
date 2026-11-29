@@ -121,17 +121,49 @@ def wait_for_worker():
         time.sleep(20)
 
 
-def ask_model(prompt):
-    wait_for_worker()
-    body = {"model": args.model, "temperature": 0.3, "messages": [{"role": "user", "content": prompt}]}
-    for attempt in (1, 2):
-        req = urllib.request.Request(args.url + "/chat/completions", data=json.dumps(body).encode(),
+def loaded_context():
+    """The context size the shared model is loaded with right now (Ollama only), or None.
+
+    Asking for the same size means Ollama answers from the copy already in VRAM. A different size (Cline asks for
+    its own) would make Ollama reload the whole model on every turn change."""
+    base = args.url.rsplit("/v1", 1)[0]
+    try:
+        with urllib.request.urlopen(base + "/api/ps", timeout=10) as res:
+            for m in json.load(res).get("models", []):
+                if m.get("name") in (args.model, args.model + ":latest") or m.get("model") == args.model:
+                    return m.get("context_length")
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def chat(prompt):
+    """One request. Uses Ollama's own API when the model is loaded (to match its context), else /v1."""
+    ctx = loaded_context()
+    if ctx:
+        base = args.url.rsplit("/v1", 1)[0]
+        body = {"model": args.model, "stream": False, "messages": [{"role": "user", "content": prompt}],
+                "options": {"num_ctx": ctx, "temperature": 0.3}}
+        req = urllib.request.Request(base + "/api/chat", data=json.dumps(body).encode(),
                                      headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=1800) as res:
-            choice = json.load(res)["choices"][0]
-        if choice.get("finish_reason") == "length":
+            reply = json.load(res)
+        return reply["message"].get("content") or "", reply.get("done_reason")
+    body = {"model": args.model, "temperature": 0.3, "messages": [{"role": "user", "content": prompt}]}
+    req = urllib.request.Request(args.url + "/chat/completions", data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=1800) as res:
+        choice = json.load(res)["choices"][0]
+    return choice["message"]["content"] or "", choice.get("finish_reason")
+
+
+def ask_model(prompt):
+    wait_for_worker()
+    for attempt in (1, 2):
+        content, finish = chat(prompt)
+        if finish == "length":
             log("the model ran out of context before finishing; its reply may be cut short")
-        text = (choice["message"]["content"] or "").split("</think>")[-1].strip()
+        text = content.split("</think>")[-1].strip()
         if text:
             return text
         # A thinking model sometimes spends the whole turn thinking and answers nothing. Ask once more.

@@ -213,11 +213,16 @@ Tell the Claude Code orchestrators when one is running, since both write to the 
 `bot.py` and `local_orchestrator.py` take any OpenAI-compatible endpoint, so Ollama works with
 `--url http://localhost:11434/v1`. In `cline auth`, choose Ollama with base URL `http://localhost:11434`.
 
-- Set the context in a model file instead of per request, and point Cline and both scripts at that name:
-  `FROM qwen3.8:27b` and `PARAMETER num_ctx 49152`, then `ollama create qwen3.8-worker -f Modelfile`.
+- Make a named model with the context you want, and point Cline and both scripts at that name:
+  `FROM qwen3.8:27b` and `PARAMETER num_ctx 196608`, then `ollama create qwen3.8-worker -f Modelfile`.
+- Cline sends its own context size to Ollama (32768 unless told otherwise), which overrides the model file. Set it
+  in `~/.cline/data/settings/models.json`, under `providers.ollama.models`:
+  `"qwen3.8-worker": {"id": "qwen3.8-worker", "name": "qwen3.8-worker", "contextWindow": 196608, "maxInputTokens": 196608}`.
+  `local_orchestrator.py` asks for whatever size is already loaded, so taking turns never reloads the model.
 - Set these user environment variables and restart Ollama: `OLLAMA_FLASH_ATTENTION=1` and `OLLAMA_KV_CACHE_TYPE=q8_0`
   (halves the context memory), and `OLLAMA_KEEP_ALIVE=30m` (keeps the model loaded through `npm run check`).
-  On a 32 GB GPU, the 27B at 49k context uses about 18 GB.
+  With 8-bit context, the 27B (Q4_K_M) needs about 16.3 GB plus about 37 MB per 1k tokens of context: about 23.6 GB
+  at 192k, which leaves room for the desktop on a 32 GB GPU.
 - Ollama overestimates memory for this model and evicts a second model rather than share the GPU, so run the
   orchestrator on the same model as the worker.
 - After restarting Ollama, check that no `llama-server` process from before the restart still holds VRAM.
