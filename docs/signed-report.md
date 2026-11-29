@@ -52,3 +52,11 @@ public key (`GET /api/report-key`), and checks the signature itself. An edited c
   The signed payload then has an optional `rawLog: { sha256, lines, check: "consistent" | "mismatch" }`. That
   makes faking harder, not impossible: a modified app could fake the log as well as the values.
 - Demo-car scans are signed too, but carry `demo: true` so the verify page can say so.
+
+## Link preview card
+
+A shared verify link shows a preview card (`src/app/verify/[reportId]/opengraph-image.tsx`, words from
+`src/lib/report/card.ts`): vehicle, fault-code count, scan date, whether the codes or battery were reset recently or
+the scan was incomplete, and a "Signed scan" badge. Demo reports are marked "Demo data". A missing report, or one
+whose signature does not check out, gets a generic card with no car details. Chat apps only fetch it from a public
+HTTPS address, and they may keep an old copy.
