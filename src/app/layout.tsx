@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { KioskGuard } from "@/components/KioskGuard";
+import { OfflineSetup } from "@/components/OfflineSetup";
 import { APP_DESCRIPTION, APP_NAME } from "@/lib/brand";
 import "@/styles/globals.css";
 
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         {children}
         <KioskGuard />
+        <OfflineSetup />
       </body>
     </html>
   );
