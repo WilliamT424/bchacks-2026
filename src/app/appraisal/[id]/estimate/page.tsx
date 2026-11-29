@@ -163,6 +163,10 @@ export default function EstimatePage() {
           Labor rate {money(estimate.laborRate)} per hour. Confirm each cause before ordering parts.
         </p>
       </Panel>
+
+      <Link href={`/appraisal/${id}/order`} className={`${primaryButton} w-full`}>
+        PARTS ORDER →
+      </Link>
     </PageShell>
   );
 }
