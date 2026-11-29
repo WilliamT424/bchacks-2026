@@ -1219,6 +1219,12 @@ Every interactive element: ≥44×44 px, visible focus ring (`2px solid var(--fo
 - Afterwards, findings in plain words, sorted by severity, each with its evidence.
 - Demo mode plays the scripted drives.
 
+**S13 – Fault code reference** (P1, public, `/reference`)
+- The codes in `kb/dtc.json` with a search box, and the guidance for unfinished self-tests with its sources. General definitions only, never anything about a car.
+- `public/sw.js` saves this page and its files on the first visit to the app (needs HTTPS or localhost), so it opens without a connection. It says then that live lookups are not available and have not run.
+- Nothing else is saved: no `/api` answer, appraisal or report. Any other page opened offline says it needs a connection.
+- Linked from Settings. Scans, demo ones included, still need the server.
+
 ### 16.7 Copy deck (examples; keep the tone)
 
 | Situation | Copy |
