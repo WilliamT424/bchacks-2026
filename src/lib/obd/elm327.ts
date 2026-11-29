@@ -174,7 +174,7 @@ export class Elm327Session {
         this.waiter = null;
         reject(new TimeoutError());
       }, timeoutMs);
-      this.waiter = {
+      const waiter: Waiter = {
         resolve: (text) => {
           clearTimeout(timer);
           resolve(this.normalize(cmd, text));
@@ -184,11 +184,12 @@ export class Elm327Session {
           reject(error);
         },
       };
+      this.waiter = waiter;
       this.log(`>${cmd}`);
       this.transport.write(`${cmd}\r`).catch((error: unknown) => {
-        const waiter = this.waiter;
+        if (this.waiter !== waiter) return; // this command already timed out; a later one is waiting
         this.waiter = null;
-        waiter?.reject(error instanceof ObdError ? error : new DisconnectedError());
+        waiter.reject(error instanceof ObdError ? error : new DisconnectedError());
       });
     });
   }
