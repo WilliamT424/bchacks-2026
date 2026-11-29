@@ -19,6 +19,7 @@ import { api, ApiFailure, asFailure } from "@/components/api";
 import { CodeStatusKey } from "@/components/CodeStatusKey";
 import { speedText, tempText } from "@/components/format";
 import { EmissionsReadiness } from "@/components/EmissionsReadiness";
+import { codeAnchor, recallAnchor, RecallLinks, recallLookupText } from "@/components/RecallLinks";
 import { ShareReport } from "@/components/ShareReport";
 import {
   CodeChip,
@@ -52,6 +53,7 @@ import type { DrivingGuidance } from "@/lib/rules/monitorHints";
 import { MONITOR_PLAIN, plainForCode } from "@/lib/rules/plain";
 import { CODE_STATUS } from "@/lib/rules/codeStatus";
 import type { RedFlag, Units } from "@/lib/rules/types";
+import { codesUnread } from "@/lib/rules/unread";
 import { MONITOR_NAMES, type ScanResult } from "@/lib/scan/types";
 import { DoorVin } from "./DoorVin";
 import { Photos } from "./Photos";
@@ -235,6 +237,7 @@ export default function FindingsPage() {
   const live = scan.live;
   const volts = live.moduleV ?? scan.adapter.voltage;
   const hasCodes = scan.dtcs.length > 0;
+  const unread = codesUnread(scan);
   const frame = scan.freezeFrame?.dtc ? scan.freezeFrame : null;
   const snapshot: Array<[string, string]> = [];
   if (frame?.speedKph !== undefined) snapshot.push(["Speed", speedText(frame.speedKph, units)]);
@@ -290,10 +293,11 @@ export default function FindingsPage() {
     >
       {unsaved}
 
-      {(scan.transport === "mock" || !scan.complete) && (
+      {(scan.transport === "mock" || !scan.complete || unread) && (
         <div className="space-y-2">
           {scan.transport === "mock" && <Notice tone="warn">Demo data, not a real vehicle.</Notice>}
           {!scan.complete && <Notice tone="warn">Partial scan: some checks did not run.</Notice>}
+          {unread && <Notice tone="warn">Some checks couldn&apos;t be read. Scan the car again.</Notice>}
         </div>
       )}
 
@@ -337,7 +341,7 @@ export default function FindingsPage() {
           />
           <Count
             label={scan.dtcs.length === 1 ? "Fault code" : "Fault codes"}
-            value={String(scan.dtcs.length)}
+            value={unread && !hasCodes ? NOT_REPORTED : String(scan.dtcs.length)}
             color={scan.dtcs.length > 0 ? "var(--warn)" : undefined}
           />
           <Count label="Self-tests done" value={supported.length ? `${completeCount}/${supported.length}` : NOT_REPORTED} />
@@ -357,15 +361,19 @@ export default function FindingsPage() {
 
       <Panel title="Fault codes" aside={scan.dtcs.length || undefined} note="The check-engine light is as it was during this scan." flush>
         <Rows>
-          <Row label="Check-engine light" value={<Pill tone={scan.mil.on ? "bad" : "neutral"}>{scan.mil.on ? "On" : "Off"}</Pill>} />
+          <Row label="Check-engine light" value={<Pill tone={scan.mil.on ? "bad" : "neutral"}>{scan.mil.on ? "On" : unread ? "Not confirmed" : "Off"}</Pill>} />
           {!hasCodes ? (
-            <Row label={<span className="text-muted">No fault codes reported.</span>} />
+            <Row label={<span className="text-muted">{unread ? "Fault codes weren't fully read." : "No fault codes reported."}</span>} />
           ) : (
             scan.dtcs.map((dtc) => (
               <Row
                 key={`${dtc.kind}-${dtc.ecu}-${dtc.code}`}
                 icon={<CodeChip code={dtc.code} />}
-                label={<span className="block first-letter:uppercase">{plainForCode(dtc.code).title}</span>}
+                label={
+                  <span id={codeAnchor(dtc.code)} className="block scroll-mt-24 first-letter:uppercase">
+                    {plainForCode(dtc.code).title}
+                  </span>
+                }
                 value={<Pill tone={KIND_TONE[dtc.kind]}>{CODE_STATUS[dtc.kind].label}</Pill>}
               />
             ))
@@ -441,6 +449,7 @@ export default function FindingsPage() {
         flush={!!vehicle && !!recalls && recalls.length > 0}
         note={
           <>
+            {vehicle && recalls && <span className="mb-1 block">{recallLookupText(recalls, data.recallsCheckedAt)}</span>}
             {vehicle && recalls && recalls.length > 0 && (
               <span className="mb-1 block">
                 These are listed for this vehicle&apos;s model and year. They may already have been repaired and are not confirmed for
@@ -470,7 +479,11 @@ export default function FindingsPage() {
             {recalls.map((recall) => (
               <Row
                 key={recall.campaignNumber}
-                label={<span className="font-semibold">{recall.component}</span>}
+                label={
+                  <span id={recallAnchor(recall.campaignNumber)} className="block scroll-mt-24 font-semibold">
+                    {recall.component}
+                  </span>
+                }
                 detail={
                   <>
                     <span translate="no" className="font-mono-code text-[13px]">
@@ -497,6 +510,8 @@ export default function FindingsPage() {
           </Rows>
         )}
       </Panel>
+
+      {vehicle && <RecallLinks recalls={recalls} codes={scan.dtcs} checkedAt={data.recallsCheckedAt} />}
 
       {/* With fault codes, sharing is on the estimate screen, after the repairs are costed. */}
       {!hasCodes && <ShareReport appraisalId={id} />}
