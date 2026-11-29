@@ -13,10 +13,11 @@ import failedScan from "./scenarios/failed-scan.json";
 import incompleteScan from "./scenarios/incomplete-scan.json";
 import leanCamry from "./scenarios/lean-camry.json";
 import misfireF150 from "./scenarios/misfire-f150.json";
+import repairedJetta from "./scenarios/repaired-jetta.json";
 
 export const DEMO_NOTICE = "Demo data: synthetic scans of demo cars, not real vehicles.";
 
-export const DEMO_SCENARIO_IDS = ["cleared-jetta", "misfire-f150", "lean-camry", "clean-civic", "incomplete-scan", "failed-scan"] as const;
+export const DEMO_SCENARIO_IDS = ["cleared-jetta", "misfire-f150", "lean-camry", "clean-civic", "incomplete-scan", "failed-scan", "repaired-jetta"] as const;
 export type DemoScenarioId = (typeof DEMO_SCENARIO_IDS)[number];
 
 // What the browser reports when a scan fails before there is any result (connect or handshake).
@@ -49,7 +50,7 @@ const scan = (json: unknown): ScanResult => ScanResultSchema.parse(json);
 const SCENARIOS: DemoScenario[] = [
   {
     id: "cleared-jetta",
-    title: "Cleared codes (hero)",
+    title: "Recently cleared codes",
     description:
       "2014 Volkswagen Jetta 1.8T. Looks perfect: warning light off, no stored codes. But the codes were cleared 15 km ago and P0420 is still in permanent memory.",
     hero: true,
@@ -114,6 +115,18 @@ const SCENARIOS: DemoScenario[] = [
     expected: { outcome: "failed", redFlags: [], confidence: null, errorCode: failedScan.error.code },
     scan: null,
     failure: ScanFailureSchema.parse(failedScan),
+  },
+  {
+    id: "repaired-jetta",
+    title: "Jetta after the repair",
+    description:
+      "The 2014 Jetta again, 460 km later: P0420 is gone and every self-test has finished. Sign the first Jetta before this one to compare the two.",
+    hero: false,
+    vehicleLabel: "2014 Volkswagen Jetta 1.8T",
+    userOdometerKm: 181350,
+    expected: { outcome: "scan", redFlags: ["RF-RECALLS"], confidence: "high", errorCode: null },
+    scan: scan(repairedJetta),
+    failure: null,
   },
 ];
 

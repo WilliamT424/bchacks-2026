@@ -1,6 +1,6 @@
 # BCHacks 2026
 
-> **Trade-in Truth:** old phone, honest cars. A retired Android phone becomes a read-only inspection tool for used-car trade-ins.
+> **Vouch:** car scans anyone can verify. A retired Android phone becomes a read-only car scanner whose signed report a buyer can check. (Renamed from Trade-in Truth in #109; the name lives in `src/lib/brand.ts`.)
 
 ## Overview
 
@@ -9,8 +9,22 @@
 - **Tech stack:** Next.js, TypeScript, Tailwind, SQLite, Claude API, Web Bluetooth (see [PLAN.md](PLAN.md))
 - **Event:** AFTERLIFE hackathon, "Give old tech a second life"
 - **Demo:** _link to video or deployed app_
-- **Status:** backend API working in demo mode (appraisals, scan storage, red flags and trade-in confidence, VIN and recalls, AI diagnosis, parts, estimate, parts order CSV, share links, signed scan reports); demo flow works from the home demo button or new appraisal through scan, findings, diagnosis, estimate, parts order, customer report link, signed report QR code and verify page; Bluetooth scanning works on one real car (dropping and reconnecting tested against a fake adapter only); a Bluetooth scan that fails to upload is kept on the phone and offered again
-- **Test drive:** from the findings screen, the Jetta and Civic demo cars play a scripted drive and show what it found; real cars are not supported yet
+- **Status:** backend API working in demo mode (appraisals, scan storage, red flags and trade-in confidence, VIN and recalls, AI diagnosis, parts, estimate, parts order CSV, share links, signed scan reports); demo flow works from the home demo button or new appraisal through scan, findings, diagnosis, estimate, parts order, customer report link, signed report QR code and verify page; verify links carry a preview card for chat apps; sellers can copy a listing summary; findings show the recall source and lookup time and cross-reference recall notices whose text mentions what a code read is about (a shared mention, not a cause); a PIN-protected kiosk mode for a service desk; before-and-after comparison of two signed scans of one car; condition photos can be added on findings and are checked on the verify page; a handover check lists what changed when a car is scanned again after signing (demo reports have a demo re-scan on the verify page); the VIN on the door label can be photographed (barcode, Chrome on Android) or typed and is compared with the car's computer; the signed report panel, verify page and customer report say the scan was read-only; Bluetooth scanning works on one real car (dropping and reconnecting tested against a fake adapter only); a Bluetooth scan that fails to upload is kept on the phone and offered again
+- **Test drive:** from the findings screen, the Jetta and Civic demo cars play a scripted drive, show live alerts for coolant temperature and charging voltage while it records, and then show what it found, with an idle-and-rolling comparison of the same drive; real cars are not supported yet
+
+## Screenshots
+
+From demo mode with Canadian settings. The cars, prices and diagnosis shown are demo data.
+
+| Home | Findings | Likely repairs |
+|---|---|---|
+| <img src="docs/screenshots/home.png" width="240" alt="Home screen with New appraisal and Try the demo car"> | <img src="docs/screenshots/findings.png" width="240" alt="Findings: low trade-in confidence and a hidden fault still in memory"> | <img src="docs/screenshots/repairs.png" width="240" alt="Likely repairs for code P0420"> |
+| **Estimate** | **Verified report** | **Before and after** |
+| <img src="docs/screenshots/estimate.png" width="240" alt="Repair estimate with expected, low and high cost"> | <img src="docs/screenshots/verify.png" width="240" alt="Report check: verified, unchanged since the scan"> | <img src="docs/screenshots/repair-proof.png" width="240" alt="Comparison of two signed scans after a repair"> |
+
+The preview card a chat app shows for a verify link:
+
+<img src="docs/screenshots/link-card.png" width="480" alt="Link preview card with the vehicle, fault-code count, scan date and Signed scan badge">
 
 ## Getting started
 
@@ -21,6 +35,8 @@ git clone https://github.com/WilliamT424/bchacks-2026.git
 cd bchacks-2026
 npm install
 npm run dev        # start the app on http://localhost:3000 (API under /api)
+npm run dev:ca     # same, trusting Windows' certificates (use it if live AI says SELF_SIGNED_CERT_IN_CHAIN)
+npm run demo:prewarm  # with the app running and AI_MODE=live: warm the AI cache for the hero demo car
 npm run check      # typecheck, lint, test (no network, no API key)
 npm run test:e2e   # browser test of the demo path; first time only: npx playwright install chromium
 npm run build      # production build; `npm start` serves it
@@ -33,8 +49,8 @@ The workspace settings in `.vscode/` use the project's TypeScript, fix lint on s
 ### Demo mode (no API key, no car)
 
 Out of the box the app runs in demo mode: `AI_MODE=mock` and `NET_MODE=mock` are the defaults, so diagnosis,
-VIN decoding, recalls and parts come from fixtures marked as demo data. Six demo cars are built in (the hero
-`cleared-jetta`, `misfire-f150`, `lean-camry`, `clean-civic`, `incomplete-scan`, `failed-scan`); the frontend
+VIN decoding, recalls and parts come from fixtures marked as demo data. Seven demo cars are built in (the hero
+`cleared-jetta`, `misfire-f150`, `lean-camry`, `clean-civic`, `incomplete-scan`, `failed-scan`, `repaired-jetta`); the frontend
 gets them from `/api/demo/*` (see [docs/api.md](docs/api.md)). No `.env` file is needed. On first start the
 server creates `./data/app.db` and a report signing key in `./data/report-signing-key.pem` (both gitignored).
 
@@ -66,6 +82,19 @@ ANTHROPIC_API_KEY=your-key-here
 Web Bluetooth needs HTTPS on the phone, so reach the laptop through an HTTPS tunnel; share and report links
 follow the address the phone used (the `x-forwarded-host` header).
 
+### Kiosk mode (a phone left at the service desk)
+
+1. Set `APP_PIN` on the server and restart it. Kiosk mode can't be switched on without a PIN.
+2. On the phone, open Settings, enter the PIN under **Kiosk mode** and turn it on.
+3. Leave the phone on its charger. It shows one **Start check-in** button; after a report is signed or a customer link
+   is made, it returns there after 45 seconds (**More time** restarts the count), and Back no longer opens that
+   appraisal.
+4. To leave: **Staff**, enter the PIN, **Turn off kiosk mode**.
+
+The screen dims after 2 minutes without a touch. It is kept on only while charging, in browsers that report charging
+(Chrome on Android does). Kiosk mode hides screens on this device; it is not a locked-down device: use Android's app
+pinning to keep people inside the browser. The staff sign-in lasts 12 hours, then check-in asks for the PIN again.
+
 ### Scanning a real car
 
 1. Put `NET_MODE=live` in `.env.local`. In mock mode only the demo cars' VINs can be looked up.
@@ -95,7 +124,7 @@ If the adapter connects but isn't recognised, add its Bluetooth service UUID to 
 | `tasks/` | Bot task queue: `todo/`, `done/`, `failed/` |
 | `tasks/frontend/` | UI backlog for the frontend developer (bots don't read it) |
 | `kb/` | Trouble-code knowledge base and part taxonomy |
-| `docs/` | [API reference](docs/api.md), [scan format](docs/scan-format.md), [signed scan reports](docs/signed-report.md) |
+| `docs/` | [API reference](docs/api.md), [scan format](docs/scan-format.md), [signed scan reports](docs/signed-report.md), [Devpost draft](docs/devpost.md), `screenshots/` |
 | `scripts/` | Human-run tools: the live AI eval (`npm run eval:ai`), `db:reset` |
 | `src/app/` | Pages and layouts (frontend); route handlers in `src/app/api`, shared helpers in `src/app/api/_lib` |
 | `src/lib/rules/` | Red-flag rules, trade-in confidence and the copy deck (pure, runs in the browser too) |
@@ -181,6 +210,9 @@ _List third-party libraries, APIs, datasets, assets, and AI tools used. Hackatho
 - [Anthropic Claude API](https://docs.claude.com) via `@anthropic-ai/sdk`: diagnosis and parts search (live mode)
 - [NHTSA vPIC](https://vpic.nhtsa.dot.gov/api/) VIN decoding and [NHTSA recalls](https://api.nhtsa.gov/recalls/recallsByVehicle) API (live mode)
 - SQLite via `better-sqlite3` and `drizzle-orm`; validation with `zod`
+- Next.js, React, Tailwind CSS, `lucide-react` icons, `qrcode`, the Inter and JetBrains Mono fonts (Fontsource)
+- Tests with Vitest, Testing Library and Playwright
+- AI tools used to build it: Claude Code, and local coding models run through Cline ([bots/README.md](bots/README.md))
 - Claude Code skills in `.claude/skills/`, copied unchanged:
   - `webapp-testing` from [anthropics/skills](https://github.com/anthropics/skills) (commit e4bb5d9, Apache-2.0, licence in the folder)
   - `vercel-react-best-practices` and `web-design-guidelines` from [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) (commit 5a37a63, MIT)

@@ -12,6 +12,7 @@ orchestrator ─> tasks/todo/ ─> laptop A (9B + Cline, Size: S) ─┼─> tas
 ```
 
 - `main` is yours. Bots and the orchestrator only push `overnight` and `task/*`. Merge `overnight` into `main` when you're happy.
+  Workers started with `--base main` open pull requests into `main` instead (see "Working on main" below).
 - A worker **claims** a task by moving it from `tasks/todo/` to `tasks/doing/` and pushing. The first push wins, so
   several workers never take the same task.
 - When the queue is empty, workers **wait** and check again every minute (`--poll`). They don't invent tasks
@@ -21,6 +22,44 @@ orchestrator ─> tasks/todo/ ─> laptop A (9B + Cline, Size: S) ─┼─> tas
 - A coder's follow-up ideas go to `tasks/proposed/`. The orchestrator reviews them; they never enter the queue directly.
 - `tasks/backlog/` holds work the orchestrator has not handed out yet. The current plan is in `bots/orchestrator.md`.
 - If a worker dies mid-task, its task stays in `tasks/doing/`. The orchestrator moves stale ones back to `todo/`.
+
+## Working on main (pull requests)
+
+`--base main` makes a worker take tasks from `tasks/todo/` on `main` instead, for work that has to start from the
+current `main` (for example UI tasks for GitHub issues). `main` stays the humans' branch: the bot never pushes it.
+
+```powershell
+git checkout main; git pull        # this bot.py version is on main; an older copy doesn't know --base
+python bots/bot.py work --base main --name laptop-a --max-size S --hours 8
+```
+
+- A worker **claims** a task by pushing a new `task/<task file name>` branch holding a claim commit. The first push
+  wins. A task with a `task/...` branch is taken, so workers skip it.
+- When the coder finishes, the worker runs `bots/check.py` and opens a **pull request into `main`** with the GitHub
+  CLI. The pull request moves the task file to `tasks/done/`, so merging it also updates the queue.
+- The task's "GitHub issue #N" lines become `Closes #N` in the pull request. If the check fails, the pull request
+  is a draft that only says "Related to #N", with the task moved to `tasks/failed/` and the check output.
+- To retry a task, close its pull request and delete its `task/...` branch. A worker that dies mid-task also leaves
+  its branch behind, so delete that branch to free the task.
+- Needs `gh` installed and logged in (`gh auth login`) on that machine.
+- Pull requests aren't merged by the bots. Review each one, then merge it on GitHub.
+
+The task writers fill `main`'s queue the same way: `local_orchestrator.py --base main` and `bot.py plan --base main`
+(or `work --base main --self-plan`).
+
+```powershell
+python bots/local_orchestrator.py --repo C:\Users\Anthony\orch-clone --base main --hours 30
+```
+
+- Each new task, and each proposal the orchestrator accepts, first gets a **GitHub issue** labelled `bot-task`.
+  The task file then says "GitHub issue #N", so the worker's pull request closes that issue.
+- The writers push the task file **straight to `main`**. That push is refused unless every changed file is under
+  `tasks/`, so code still only reaches `main` through a reviewed pull request. If the push fails, the new issue is
+  closed again.
+- The orchestrator counts a task as taken while it has a `task/...` branch. A claim branch with no pull request and
+  no commit for `--stale-minutes` (default 120) is deleted, which frees the task.
+- With `--min-todo 3` the orchestrator keeps three unclaimed tasks on `main`. Every task it writes is also an
+  issue, so lower it or stop the orchestrator if the issue list fills up.
 
 ## Switching from the old planners
 

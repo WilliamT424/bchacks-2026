@@ -60,7 +60,7 @@ describe("recordDrive", () => {
     });
     expect(sent.filter((c) => !isAllowedCommand(c))).toEqual([]);
     expect(sent.some((c) => c.startsWith("04"))).toBe(false);
-    expect(sent).not.toContain("0110"); // the hero car doesn't report mass air flow
+    expect(sent).toContain("0110"); // the hero car reports mass air flow (PID 10)
     expect(sent).toContain("010D");
   });
 

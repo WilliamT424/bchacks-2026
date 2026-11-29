@@ -1,16 +1,19 @@
 import type { Metadata, Viewport } from "next";
+import { KioskGuard } from "@/components/KioskGuard";
+import { APP_DESCRIPTION, APP_NAME } from "@/lib/brand";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
-  title: "Trade-In Truth",
-  description: "OBD-II-powered vehicle trade-in appraisal tool",
+  title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
+  description: APP_DESCRIPTION,
   // The manifest comes from src/app/manifest.ts. These cover iOS, which ignores most of it.
-  appleWebApp: { capable: true, title: "Trade-In Truth", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "black-translucent" },
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#12143A",
+  themeColor: "#000000",
+  colorScheme: "dark",
   viewportFit: "cover",
 };
 
@@ -22,6 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         {children}
+        <KioskGuard />
       </body>
     </html>
   );

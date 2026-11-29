@@ -16,6 +16,7 @@ export const RED_FLAG_IDS = [
   "RF-ODO-MISMATCH",
   "RF-BATTERY",
   "RF-NETWORK",
+  "RF-CODES-UNREAD",
   "RF-RECALLS",
   "RF-SCAN-INCOMPLETE",
 ] as const;

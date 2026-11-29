@@ -31,13 +31,20 @@ const share = (id: string, showOffer: boolean, now?: Date) => createShareToken(i
 describe("customer report page", () => {
   it("is readable and leaves out dealer-only details", async () => {
     const html = await render(share(await hero(), false));
-    for (const expected of ["catalytic converter", "What we couldn&#x27;t check", "had not finished", "demo data", "$1,135"]) {
+    for (const expected of ["catalytic converter", "What we couldn&#x27;t check", "had not finished", "demo data", "$1,135", "Read-only scan: this app can&#x27;t clear codes"]) {
       expect(html).toContain(expected);
     }
     for (const forbidden of ["Priya", "3VWD17AJ9EM359623", "$9,000", "$7,865", "suggested offer"]) {
       expect(html).not.toContain(forbidden);
     }
     for (const word of BANNED_WORDS) expect(html.toLowerCase()).not.toMatch(new RegExp(`\\b${word}\\b`));
+  });
+
+  it("gives the status of each code and explains it", async () => {
+    const html = await render(share(await hero(), false));
+    expect(html).toContain("Code status: Permanent");
+    expect(html).toContain("a scan tool can&#x27;t erase");
+    expect(html).not.toContain("has not confirmed it");
   });
 
   it("names the repair the dealer chose, not just the top cause", async () => {

@@ -1,6 +1,6 @@
 // Share tokens (PLAN.md §5.4, §17.2): 128-bit random, expire after SHARE_TTL_DAYS, revocable.
 import "server-only";
-import { eq } from "drizzle-orm";
+import { and, desc, eq, gt } from "drizzle-orm";
 import { getDb, type Db } from "./client";
 import { newShareToken } from "./ids";
 import { shareTokens } from "./schema";
@@ -24,6 +24,17 @@ export function createShareToken(
   };
   db.insert(shareTokens).values(row).run();
   return row;
+}
+
+/** The newest link of an appraisal that still opens, so the dealer can show it again or turn it off. */
+export function latestActiveShare(appraisalId: string, now: Date = new Date(), db: Db = getDb()): ShareToken | null {
+  const row = db
+    .select()
+    .from(shareTokens)
+    .where(and(eq(shareTokens.appraisalId, appraisalId), eq(shareTokens.revoked, 0), gt(shareTokens.expiresAt, now.toISOString())))
+    .orderBy(desc(shareTokens.createdAt))
+    .get();
+  return row ?? null;
 }
 
 // Returns false if there was no such token.

@@ -3,7 +3,7 @@
 The planners read this before proposing every task. Full detail is in PLAN.md. Keep this file under 4000 characters.
 
 ## What we're building
-Trade-in Truth: an old Android phone plus a cheap Bluetooth OBD-II adapter does a read-only scan of a car. It shows
+Vouch (formerly Trade-in Truth): an old Android phone plus a cheap Bluetooth OBD-II adapter does a read-only scan of a car. It shows
 hidden problems (for example, codes that were recently cleared), uses AI to rank likely repairs, finds parts with
 prices and links, builds a parts order, and gives the customer a plain-English report.
 Users: used-car appraisers, parts counters, and car owners. Event: AFTERLIFE hackathon, "give old tech a second life".

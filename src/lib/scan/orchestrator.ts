@@ -13,13 +13,14 @@ import { Elm327Session } from "../obd/elm327";
 import {
   CarNotRespondingError,
   DisconnectedError,
+  MalformedResponseError,
   NegativeResponseError,
   NoDataError,
   ObdError,
   UnsupportedProtocolError,
 } from "../obd/errors";
 import { codeForError, ERROR_CATALOG, type ErrorCode } from "../errors/catalog";
-import { decodeMonitorStatus } from "../obd/monitors";
+import { decodeMonitorStatus, type MonitorReport } from "../obd/monitors";
 import { parseResponse, primaryEcu, responseLines } from "../obd/parse";
 import {
   decodePid,
@@ -181,10 +182,21 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
     }
   };
 
+  /** The step now running, for errors recorded from inside it. */
+  let current: ScanStep = "handshake";
+
+  /** A module left out of an answer is still a failed read: record it once per step, so it isn't read as "nothing there". */
+  const moduleDropped = (ecu: string) => {
+    const code: ErrorCode = codeForError(new MalformedResponseError(ecu));
+    const message = `${ERROR_CATALOG[code].message} (module ${ecu})`;
+    if (result.errors.some((e) => e.step === current && e.message === message)) return;
+    result.errors.push({ step: current, code, message });
+  };
+
   /** Send an OBD request and parse it. NO DATA and refusals give null (not supported). */
   const query = async (command: string): Promise<Map<string, Uint8Array> | null> => {
     try {
-      return parseResponse(await send(command), command);
+      return parseResponse(await send(command), command, moduleDropped);
     } catch (error) {
       if (error instanceof NoDataError || error instanceof NegativeResponseError) return null;
       throw error;
@@ -253,7 +265,7 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
     result.adapter.protocol = protocol?.id ?? null;
     result.adapter.protocolLabel = protocol?.label ?? null;
     if (protocol && !protocol.supported) throw new UnsupportedProtocolError();
-    const payloads = parseResponse(answer, "0100");
+    const payloads = parseResponse(answer, "0100", moduleDropped);
     result.ecus = [...new Set([...result.ecus, ...payloads.keys()])];
     addSupported(payloads, 0x00);
     result.adapter.voltage = parseVoltage(await sendOrEmpty(session, "ATRV"));
@@ -300,30 +312,46 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
     [
       "mil",
       async () => {
+        const errors: unknown[] = [];
         if (supportedByAny(0x01)) {
-          const payloads = await query("0101");
+          const payloads = await attempt(() => query("0101"), errors);
           if (payloads) {
-            let on = false;
-            let count = 0;
+            const decoded: Array<[string, MonitorReport]> = [];
+            let firstDecodeError: unknown = null;
             for (const [ecu, payload] of payloads) {
-              const report = decodeMonitorStatus(payload.subarray(2));
-              on ||= report.mil;
-              count += report.dtcCount;
-              if (ecu === primaryEcu([...payloads.keys()])) {
-                result.monitors = report.monitors;
-                result.ignition = report.ignition;
+              try {
+                decoded.push([ecu, decodeMonitorStatus(payload.subarray(2))]);
+              } catch (error) {
+                firstDecodeError ??= error;
               }
             }
-            result.mil = { on, dtcCount: count };
+            if (decoded.length === 0) {
+              errors.push(firstDecodeError);
+            } else {
+              let on = false;
+              let count = 0;
+              for (const [, report] of decoded) {
+                on ||= report.mil;
+                count += report.dtcCount;
+              }
+              const primary = primaryEcu(decoded.map(([ecu]) => ecu));
+              const primaryReport = decoded.find(([ecu]) => ecu === primary)?.[1];
+              if (primaryReport) {
+                result.monitors = primaryReport.monitors;
+                result.ignition = primaryReport.ignition;
+              }
+              result.mil = { on, dtcCount: count };
+            }
           }
         }
         result.dtcs = [];
         for (const kind of ["stored", "pending", "permanent"] as DtcKind[]) {
-          const payloads = await query(DTC_MODES[kind].request);
+          const payloads = await attempt(() => query(DTC_MODES[kind].request), errors);
           for (const [ecu, payload] of payloads ?? []) {
             for (const code of decodeDtcPayload(payload)) result.dtcs.push(toDtc(code, kind, ecu));
           }
         }
+        if (errors.length) throw errors[0];
         return result.mil.on ? "Warning light ON" : "Warning light off";
       },
     ],
@@ -331,15 +359,17 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
     [
       "history",
       async () => {
-        const distance = await readPid(0x31);
-        const warmups = await readPid(0x30);
+        const errors: unknown[] = [];
+        const distance = await attempt(() => readPid(0x31), errors);
+        const warmups = await attempt(() => readPid(0x30), errors);
         result.sinceCleared = {
           distanceKm: distance,
           warmups,
-          minutes: await readPid(0x4e),
+          minutes: await attempt(() => readPid(0x4e), errors),
           saturated: { distance: distance === DISTANCE_CAP_KM, warmups: warmups === WARMUPS_CAP },
         };
-        result.withMil = { distanceKm: await readPid(0x21), minutes: await readPid(0x4d) };
+        result.withMil = { distanceKm: await attempt(() => readPid(0x21), errors), minutes: await attempt(() => readPid(0x4d), errors) };
+        if (errors.length) throw errors[0];
         return undefined;
       },
     ],
@@ -391,6 +421,7 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
   const startIndex = resumeFrom ? Math.max(0, steps.findIndex(([id]) => id === resumeFrom)) : 0;
   for (const [index, [step, run]] of steps.entries()) {
     if (index < startIndex) continue;
+    current = step;
     emit(step, "running");
     try {
       emit(step, "done", await run());
@@ -411,6 +442,20 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
 
   finish(true);
   return result;
+}
+
+/**
+ * Run one read inside a step. A failure other than `StopScan` is pushed to `errors` and gives null, so the step
+ * keeps its other readings; the step rethrows `errors[0]` once it has saved them.
+ */
+async function attempt<T>(read: () => Promise<T>, errors: unknown[]): Promise<T | null> {
+  try {
+    return await read();
+  } catch (error) {
+    if (error instanceof StopScan) throw error;
+    errors.push(error);
+    return null;
+  }
 }
 
 /** Send a setup command whose failure doesn't matter; a timeout gives an empty answer. */

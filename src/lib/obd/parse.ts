@@ -36,7 +36,7 @@ export function errorForLine(line: string): ObdError | null {
   if (text === "BUFFER FULL") return new BufferFullError("BUFFER FULL");
   if (text === "STOPPED") return new StoppedError("STOPPED");
   if (text === "?") return new UnknownCommandError("?");
-  if (text.includes("ERROR") || text === "BUS BUSY") return new BusError();
+  if (text.includes("ERROR") || text === "BUS BUSY" || /^ERR\d{2}$/.test(text)) return new BusError();
   return null;
 }
 
@@ -73,14 +73,20 @@ const MODES_WITH_PID = new Set([0x01, 0x02, 0x09]);
  *
  * - An ECU that answers `7F <mode> <nrc>` is left out. If every ECU does, throws `NegativeResponseError`.
  * - An ECU whose answer doesn't match the request is left out. If none match, throws `MalformedResponseError`.
+ * - An ECU whose frames are broken is left out and passed to `onDropped`. If every ECU's are, throws
+ *   `MalformedResponseError`.
  * - `NO DATA`, `UNABLE TO CONNECT` and the other error lines throw their typed errors (§8.2).
  */
-export function parseResponse(raw: string, request: string): Map<string, Uint8Array> {
+export function parseResponse(
+  raw: string,
+  request: string,
+  onDropped?: (ecu: string) => void,
+): Map<string, Uint8Array> {
   const { mode, pid } = requestParts(request);
   const lines = responseLines(raw, request);
   if (lines.length === 0) throw new NoDataError(`No answer to ${request}`);
 
-  const payloads = reassemble(lines.map(parseFrameLine));
+  const payloads = reassemble(lines.map(parseFrameLine), onDropped);
   const valid = new Map<string, Uint8Array>();
   let negative: NegativeResponseError | null = null;
   for (const [ecu, payload] of payloads) {

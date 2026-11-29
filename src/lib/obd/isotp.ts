@@ -59,47 +59,65 @@ interface Pending {
 
 /**
  * Reassemble frames into one payload per ECU header, truncated to the declared length (the rest is padding).
- * The map keeps the order in which ECUs first answered. A consecutive frame out of order, or one without a
- * first frame, and a message that ends early all throw `MalformedResponseError`.
+ * The map keeps the order in which ECUs first answered. A module whose frames are broken — a consecutive
+ * frame out of order, or one without a first frame, a message that ends early — is dropped from the result,
+ * so the other modules' good answers survive. The function only throws `MalformedResponseError` when no
+ * module gave a complete answer. `onDropped` is told each dropped module's header, so the loss can be recorded.
  */
-export function reassemble(frames: readonly CanFrame[]): Map<string, Uint8Array> {
+export function reassemble(frames: readonly CanFrame[], onDropped?: (header: string) => void): Map<string, Uint8Array> {
   const order: string[] = [];
   const done = new Map<string, Uint8Array>();
   const pending = new Map<string, Pending>();
+  const broken = new Map<string, MalformedResponseError>();
+
+  /** Mark one module's answer as broken: store its error and drop it from the in-flight and completed sets. */
+  const fail = (header: string, message: string) => {
+    broken.set(header, new MalformedResponseError(message));
+    pending.delete(header);
+    done.delete(header);
+  };
 
   for (const { header, bytes } of frames) {
     if (!order.includes(header)) order.push(header);
+    if (broken.has(header)) continue;
     const pci = bytes[0] ?? -1;
     const type = pci >> 4;
     if (type === 0) {
       const length = pci & 0x0f;
       if (length === 0 || bytes.length - 1 < length) {
-        throw new MalformedResponseError(`Single frame from ${header} is shorter than its declared ${length} bytes`);
+        fail(header, `Single frame from ${header} is shorter than its declared ${length} bytes`);
+        continue;
       }
       done.set(header, Uint8Array.from(bytes.slice(1, 1 + length)));
     } else if (type === 1) {
-      if (bytes.length < 2) throw new MalformedResponseError(`First frame from ${header} has no length byte`);
+      if (bytes.length < 2) {
+        fail(header, `First frame from ${header} has no length byte`);
+        continue;
+      }
       pending.set(header, { length: ((pci & 0x0f) << 8) | bytes[1], bytes: bytes.slice(2), nextSeq: 1 });
     } else if (type === 2) {
       const message = pending.get(header);
-      if (!message) throw new MalformedResponseError(`Consecutive frame from ${header} without a first frame`);
+      if (!message) {
+        fail(header, `Consecutive frame from ${header} without a first frame`);
+        continue;
+      }
       const seq = pci & 0x0f;
       if (seq !== message.nextSeq) {
-        throw new MalformedResponseError(`Frame out of order from ${header}: expected ${message.nextSeq}, got ${seq}`);
+        fail(header, `Frame out of order from ${header}: expected ${message.nextSeq}, got ${seq}`);
+        continue;
       }
       message.nextSeq = (message.nextSeq + 1) & 0x0f;
       message.bytes.push(...bytes.slice(1));
     } else if (type !== 3) {
       // Type 3 is flow control, which the adapter handles itself. Anything else isn't ISO-TP.
-      throw new MalformedResponseError(`Unknown frame type ${type} from ${header}`);
+      fail(header, `Unknown frame type ${type} from ${header}`);
     }
   }
 
   for (const [header, message] of pending) {
     if (message.bytes.length < message.length) {
-      throw new MalformedResponseError(
-        `Message from ${header} ended early: ${message.bytes.length} of ${message.length} bytes`,
-      );
+      fail(header, `Message from ${header} ended early: ${message.bytes.length} of ${message.length} bytes`);
+      continue;
     }
     done.set(header, Uint8Array.from(message.bytes.slice(0, message.length)));
   }
@@ -109,5 +127,7 @@ export function reassemble(frames: readonly CanFrame[]): Map<string, Uint8Array>
     const payload = done.get(header);
     if (payload) result.set(header, payload);
   }
+  if (result.size === 0 && broken.size > 0) throw broken.values().next().value;
+  for (const header of broken.keys()) onDropped?.(header);
   return result;
 }
