@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
 import { formatWholeMoney } from "@/components/format";
+import { ShareReport } from "@/components/ShareReport";
 import { ErrorState, Loading, PageShell, Panel, primaryButton, Stat } from "@/components/ui";
 import type { Appraisal } from "@/lib/db/appraisals";
 import { causeKey, defaultSelectedCauses } from "@/lib/estimate/estimate";
@@ -163,6 +164,8 @@ export default function EstimatePage() {
           Labor rate {money(estimate.laborRate)} per hour. Confirm each cause before ordering parts.
         </p>
       </Panel>
+
+      <ShareReport appraisalId={id} canShareOffer={Boolean(tradeIn)} />
     </PageShell>
   );
 }

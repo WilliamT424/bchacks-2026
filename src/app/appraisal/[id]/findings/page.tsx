@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
+import { ShareReport } from "@/components/ShareReport";
 import { CodeChip, ErrorState, Loading, PageShell, Panel, primaryButton, secondaryButton, SeverityBadge, severityColor, Stat } from "@/components/ui";
 import type { Appraisal } from "@/lib/db/appraisals";
 import type { TradeInConfidence } from "@/lib/rules/confidence";
@@ -215,6 +216,9 @@ export default function FindingsPage() {
           </>
         )}
       </Panel>
+
+      {/* With fault codes, sharing is on the estimate screen, after the repairs are costed. */}
+      {scan.dtcs.length === 0 && <ShareReport appraisalId={id} />}
 
       <div id="signed-report">
         <SignedReport appraisalId={id} />
