@@ -56,6 +56,14 @@ describe("demo scenario fixtures", () => {
     });
   });
 
+  it("the sample in docs/scan-format.md is the hero fixture", () => {
+    const doc = fs.readFileSync(path.join(process.cwd(), "docs/scan-format.md"), "utf8");
+    const block = /```json\n([\s\S]*?)\n```/.exec(doc)?.[1];
+    const { _fixture, ...hero } = raw("cleared-jetta");
+    void _fixture;
+    expect(JSON.parse(block ?? "null")).toEqual(hero);
+  });
+
   it("demoScanAt restamps the times on a copy", () => {
     const s = getDemoScenario("cleared-jetta")!;
     const fresh = demoScanAt(s, new Date("2026-12-01T10:00:00.000Z"))!;
