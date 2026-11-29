@@ -494,7 +494,7 @@ export default function FindingsPage() {
 
       <SignedReport state={signed} />
 
-      {signed.report && <RepairCompare appraisalId={id} reportId={signed.report.reportId} />}
+      <RepairCompare appraisalId={id} reportId={signed.report?.reportId ?? null} scan={scan} />
 
       <Panel flush>
         <Rows icons>

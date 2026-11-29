@@ -245,8 +245,10 @@ odometer and vehicle still match the appraisal.
 
 ### GET /api/appraisals/:id/earlier-reports
 
-`200 { reports: [{ reportId, scannedAt, codeCount }] }`: up to 3 earlier signed reports of the same car (same VIN read
-from the car) as the appraisal's current signed report, newest first. `[]` when this scan is not signed.
+`200 { reports: [{ reportId, scannedAt, codeCount }], handover: { reportId, scannedAt } | null }`.
+`reports`: up to 3 earlier signed reports of the same car (same VIN read from the car) as the appraisal's current
+signed report, newest first; `[]` when this scan is not signed. `handover`: the newest report this appraisal signed
+from a scan before its current one, for `POST /api/reports/:reportId/compare`; `null` if there is none.
 
 ### POST /api/vin · POST /api/recalls
 

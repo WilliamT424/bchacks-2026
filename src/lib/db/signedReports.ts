@@ -59,6 +59,17 @@ export function signedReportIds(db: Db = getDb()): string[] {
   return db.select({ id: signedReports.id }).from(signedReports).orderBy(desc(signedReports.createdAt)).all().map((r) => r.id);
 }
 
+/** Every report id signed for one appraisal, newest first. */
+export function appraisalReportIds(appraisalId: string, db: Db = getDb()): string[] {
+  return db
+    .select({ id: signedReports.id })
+    .from(signedReports)
+    .where(eq(signedReports.appraisalId, appraisalId))
+    .orderBy(desc(signedReports.createdAt))
+    .all()
+    .map((r) => r.id);
+}
+
 /** The id of the newest report signed for an appraisal, or null if none was. */
 export function latestSignedReportId(appraisalId: string, db: Db = getDb()): string | null {
   const row = db
