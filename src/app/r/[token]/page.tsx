@@ -4,6 +4,7 @@ import { Car, ChevronDown, CircleDashed, Eye, Info, Link2Off, OctagonAlert, Shie
 import type { Metadata } from "next";
 import { formatPrice, formatWholeMoney } from "@/components/format";
 import { EmissionsReadiness } from "@/components/EmissionsReadiness";
+import { ReadOnlyNote } from "@/components/ReadOnlyNote";
 import { CodeChip, Notice, PageShell, Panel, SectionHeader, SeverityBadge } from "@/components/ui";
 import { APP_NAME } from "@/lib/brand";
 import { buildReportData, type ReportData } from "@/lib/db/report";
@@ -87,6 +88,7 @@ function Report({ report }: { report: ReportData }) {
         </div>
         {report.demoData && <Notice tone="warn">This report includes demo data. It may not describe a real vehicle or real prices.</Notice>}
         {report.notice && <Notice tone="info">{report.notice}</Notice>}
+        <ReadOnlyNote />
       </section>
 
       {(summary.length > 0 || report.confidence) && (

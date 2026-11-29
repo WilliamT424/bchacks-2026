@@ -4,6 +4,7 @@ import { Check, ChevronRight, Copy, FileJson, FileText, PenLine, RotateCcw, Shie
 import Link from "next/link";
 import { useState } from "react";
 import { QrCode } from "@/components/QrCode";
+import { ReadOnlyNote } from "@/components/ReadOnlyNote";
 import { ErrorState, IconTile, Loading, Notice, Panel, Spinner, tintedButton } from "@/components/ui";
 import type { Issued, SignedReportState } from "./useSignedReport";
 
@@ -47,6 +48,7 @@ export function SignedReport({ state }: { state: SignedReportState }) {
         <>
           Give the buyer or seller the QR code. It opens a page that shows whether this report changed since it was signed.
           {report && <span className="mt-1 block">The PDF is for reading. The data file is for the &ldquo;Check a copy&rdquo; page.</span>}
+          <ReadOnlyNote className="mt-2 !px-0" />
         </>
       }
     >

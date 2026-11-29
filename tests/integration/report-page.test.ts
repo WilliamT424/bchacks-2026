@@ -31,7 +31,7 @@ const share = (id: string, showOffer: boolean, now?: Date) => createShareToken(i
 describe("customer report page", () => {
   it("is readable and leaves out dealer-only details", async () => {
     const html = await render(share(await hero(), false));
-    for (const expected of ["catalytic converter", "What we couldn&#x27;t check", "had not finished", "demo data", "$1,135"]) {
+    for (const expected of ["catalytic converter", "What we couldn&#x27;t check", "had not finished", "demo data", "$1,135", "Read-only scan: this app can&#x27;t clear codes"]) {
       expect(html).toContain(expected);
     }
     for (const forbidden of ["Priya", "3VWD17AJ9EM359623", "$9,000", "$7,865", "suggested offer"]) {
