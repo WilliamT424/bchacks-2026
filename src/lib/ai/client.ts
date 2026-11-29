@@ -22,6 +22,19 @@ function sdk(): Anthropic {
 export const createMessage: CreateMessage = (params, { signal, timeoutMs }) =>
   sdk().messages.create(params, { signal, timeout: timeoutMs });
 
+// Streaming: calls onText with each text delta as it arrives and resolves with the final message. The chat
+// uses it; tests pass a stub that calls onText with canned chunks.
+export type StreamMessage = (
+  params: Anthropic.MessageStreamParams,
+  options: { signal: AbortSignal; timeoutMs: number; onText: (delta: string) => void },
+) => Promise<Anthropic.Message>;
+
+export const streamMessage: StreamMessage = (params, { signal, timeoutMs, onText }) => {
+  const stream = sdk().messages.stream(params, { signal, timeout: timeoutMs });
+  stream.on("text", (delta) => onText(delta));
+  return stream.finalMessage();
+};
+
 // JSON-Schema keywords strict tool use doesn't accept. zod still checks all of them on the result.
 const UNSUPPORTED_KEYS = new Set([
   "$schema",
