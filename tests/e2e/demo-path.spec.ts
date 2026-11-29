@@ -39,6 +39,7 @@ test("demo car through to a verified signed report", async ({ page }) => {
   await expect(page).toHaveURL(/\/verify\/[^/]+$/);
   await expect(page.getByRole("status").filter({ hasText: "Verified: unchanged since the scan" })).toBeVisible();
   await expect(page.getByText("Checked by your device and by the server.")).toBeVisible();
+  await expect(page.getByText(/^Read-only scan:/)).toBeVisible();
 
   expect(pageErrors).toEqual([]);
 });

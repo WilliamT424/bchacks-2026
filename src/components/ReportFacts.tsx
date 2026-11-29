@@ -4,6 +4,7 @@ import { odometerText } from "@/lib/rules/format";
 import { MONITOR_PLAIN, plainForCode } from "@/lib/rules/plain";
 import type { SignedReportPayload } from "@/lib/report/payload";
 import { MONITOR_NAMES } from "@/lib/scan/types";
+import { ReadOnlyNote } from "./ReadOnlyNote";
 import { CodeChip, Field, Notice, Panel, Pill, Row, Rows, SeverityBadge, VinDisplay } from "./ui";
 
 const KINDS = [
@@ -29,6 +30,7 @@ export function ReportFacts({ report }: { report: SignedReportPayload }) {
   return (
     <>
       {report.demo && <Notice tone="warn">Demo data: a synthetic scan of a demo car, not a real vehicle.</Notice>}
+      <ReadOnlyNote />
 
       <Panel title={vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model} ${vehicle.trim ?? ""}`.trim() : "Vehicle not identified"} flush>
         {vehicle?.typedByHand && (
