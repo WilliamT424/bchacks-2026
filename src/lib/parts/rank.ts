@@ -109,6 +109,7 @@ export function priceRangeFor(
   qty: number,
   currency: string,
 ): { low: number; high: number; currency: string } | null {
+  if (!Number.isFinite(qty) || qty <= 0) return null;
   const prices = offers.filter((o) => o.price && o.price.currency === currency).map((o) => o.price!.amount);
   if (prices.length === 0) return null;
   const round = (n: number) => Math.round(n * 100) / 100;
