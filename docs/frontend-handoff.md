@@ -37,7 +37,7 @@ What stays: plug in, scan, red flags (the "codes cleared 9 miles ago" reveal ope
 | Car side | Overnight bots | `src/lib/{obd,sim,scan}`: OBD parsing, mock car, scan orchestrator, Web Bluetooth transport |
 
 - **Work on branch** `claude/hackathon-frontend-setup-4tr7zv` (pushed to GitHub). `main` is the humans' branch; the bots use `overnight`.
-- **UI backlog:** `tasks/frontend/` (24 task files). Section 6 below sets their priority; where they disagree, this file wins.
+- **UI backlog:** `tasks/frontend/`, in the order given by `tasks/frontend/README.md`. PLAN.md v2 (29 Nov) matches this file.
 - **Commit format:** `<type>: <summary>` plus `What:`, `Why:` and `Test:` lines (see README). Write "not tested" when you didn't test.
 
 ## 4. What already exists

@@ -4,7 +4,9 @@
 Milestone M8 of PLAN.md. Read only these parts of it: §20.5 (test 1), §20.2.
 
 ## What to change
-Add playwright.config.ts, the hero test, and test:e2e and check:full scripts.
+playwright.config.ts and `npm run test:e2e` already exist (tests in tests/e2e, files named *.e2e.ts). Add the hero test:
+demo car → scan → findings → Sign report → open the verify link → Verified; then the edited copy → Changed.
+Add an axe check and screenshots to artifacts/screenshots for the README and Devpost.
 
 ## Done when
 npm run test:e2e passes in mock mode.
