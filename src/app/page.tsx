@@ -181,14 +181,14 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="hidden text-right sm:block">
-            <p className="font-mono-code text-xs text-[var(--text-muted)]">
-              VEHICLE INTELLIGENCE
-            </p>
-            <p className="mt-1 font-silkscreen text-xs text-[var(--peach)]">
-              SYSTEM 001
-            </p>
-          </div>
+          <nav className="flex gap-4 font-mono-code text-xs">
+            <Link href="/verify" className="flex min-h-11 items-center text-[var(--text-muted)] hover:text-[var(--peach)]">
+              CHECK A REPORT
+            </Link>
+            <Link href="/settings" className="flex min-h-11 items-center text-[var(--text-muted)] hover:text-[var(--peach)]">
+              DEVICE
+            </Link>
+          </nav>
         </header>
 
         {/* Main content */}

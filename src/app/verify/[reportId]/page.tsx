@@ -1,0 +1,71 @@
+"use client";
+
+import { useParams } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { api, ApiFailure, asFailure } from "@/components/api";
+import { ReportFacts } from "@/components/ReportFacts";
+import { ErrorState, Loading, PageShell } from "@/components/ui";
+import { VerifyBanner, type Verdict } from "@/components/VerifyBanner";
+import { SignedReportPayloadSchema, type SignedReportPayload } from "@/lib/report/payload";
+import { checkReportInBrowser, type PublicJwk } from "@/lib/report/verifyBrowser";
+
+type ServerCheck = Verdict & { report?: { payload: unknown; signature: string; kid: string } };
+
+type Result = { verdict: Verdict; report: SignedReportPayload | null; checkedOnDevice: boolean };
+
+async function verify(reportId: string): Promise<Result> {
+  const server = await api<ServerCheck>(`/reports/${encodeURIComponent(reportId)}/verify`);
+  let verdict: Verdict = server;
+  let checkedOnDevice = false;
+  // WebCrypto only exists on https and localhost; without it the server's answer stands.
+  if (server.report && globalThis.crypto?.subtle) {
+    try {
+      const key = await api<{ kid: string; jwk: PublicJwk }>("/report-key");
+      const device = await checkReportInBrowser(server.report, key);
+      checkedOnDevice = true;
+      // A pass needs both checks to agree.
+      if (server.status === "verified") verdict = device;
+    } catch {
+      checkedOnDevice = false;
+    }
+  }
+  const parsed = SignedReportPayloadSchema.safeParse(server.report?.payload);
+  return { verdict, report: parsed.success ? parsed.data : null, checkedOnDevice };
+}
+
+export default function VerifyPage() {
+  const { reportId } = useParams<{ reportId: string }>();
+  const [result, setResult] = useState<Result | null>(null);
+  const [error, setError] = useState<ApiFailure | null>(null);
+
+  const load = useCallback(() => {
+    setError(null);
+    verify(reportId)
+      .then(setResult)
+      .catch((err) => setError(asFailure(err)));
+  }, [reportId]);
+
+  useEffect(load, [load]);
+
+  return (
+    <PageShell eyebrow="TRADE-IN TRUTH" title="Report check" light>
+      {error && <ErrorState error={error} onRetry={load} />}
+      {!result && !error && <Loading label="CHECKING THE SIGNATURE..." />}
+      {result && (
+        <>
+          <VerifyBanner verdict={result.verdict} scannedAt={result.report?.scannedAt} />
+          {result.report && (
+            <p className="text-sm text-[var(--text-muted)]">
+              {result.checkedOnDevice ? "Checked by your device and by the server." : "Checked by the server."} A pass means the report
+              has not changed since it was signed. It is not a mechanical inspection.
+            </p>
+          )}
+          {result.report && result.verdict.status !== "verified" && (
+            <p className="font-semibold">Do not rely on the details below: they did not pass the check.</p>
+          )}
+          {result.report && <ReportFacts report={result.report} />}
+        </>
+      )}
+    </PageShell>
+  );
+}

@@ -45,7 +45,7 @@ export default function NewAppraisal() {
       const data = await response.json();
 
       if (!response.ok) {
-        setError(data.error || "Failed to create appraisal.");
+        setError(data.error?.message || "Failed to create appraisal.");
         return;
       }
 

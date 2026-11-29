@@ -1,0 +1,31 @@
+// One banner per verify status (docs/api.md "Verify: the four states").
+import { CircleCheck, CircleHelp, OctagonAlert, SearchX } from "lucide-react";
+import type { VerifyStatus } from "@/lib/report/status";
+
+export type Verdict = { status: VerifyStatus; message: string; action: string | null };
+
+const LOOK = {
+  verified: { Icon: CircleCheck, color: "var(--ok)", title: "Verified: unchanged since the scan" },
+  modified: { Icon: OctagonAlert, color: "var(--bad)", title: "Changed: this report was edited after signing" },
+  not_found: { Icon: SearchX, color: "var(--warn)", title: "Report not found" },
+  unable_to_verify: { Icon: CircleHelp, color: "var(--warn)", title: "Unable to verify" },
+} as const;
+
+export function VerifyBanner({ verdict, scannedAt }: { verdict: Verdict; scannedAt?: string }) {
+  const { Icon, color, title } = LOOK[verdict.status];
+  const on =
+    verdict.status === "verified" && scannedAt
+      ? ` on ${new Date(scannedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`
+      : "";
+  return (
+    <div role="status" className="border-4 bg-[var(--surface)] p-5" style={{ borderColor: color }}>
+      <Icon size={40} aria-hidden style={{ color }} />
+      <p className="font-display mt-3 text-2xl font-bold">
+        {title}
+        {on}
+      </p>
+      <p className="mt-2 text-sm text-[var(--text-muted)]">{verdict.message}</p>
+      {verdict.action && <p className="mt-1 text-sm text-[var(--text-muted)]">{verdict.action}</p>}
+    </div>
+  );
+}

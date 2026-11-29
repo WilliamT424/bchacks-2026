@@ -99,7 +99,7 @@ Newest 50: `200 { appraisals: AppraisalSummary[] }`, each
 
 ### GET /api/appraisals/:id
 
-`200 Appraisal & { confidence, headline }`:
+`200 Appraisal & { confidence, headline, units }` (`units` is `imperial` or `metric`, from `UNITS`):
 
 | Field | Type | Null until |
 |---|---|---|
