@@ -163,6 +163,13 @@ Diagnosis (S5) as plain English plus price impact, Estimate (S6), customer repor
 - **Phone:** any Android with Chrome. iPhones can't use Web Bluetooth, so they get demo mode.
 - **Car:** model year 2008 or newer, ideally with the check-engine light on.
 - **Serving the app:** on stage the laptop serves it to the phone over HTTPS.
+- **Live data tab (issue #69):** the scan reads RPM, coolant and so on once, so the findings stats are a snapshot.
+  For gauges that move when someone revs the engine, keep the scan's transport connected and call
+  `streamLiveData({ transport, supportedPids: scan.supportedPids, signal, onSample })` from `src/lib/scan/live.ts`.
+  Each `sample.values` holds only the fields read that round (RPM, speed, throttle and load every round; coolant
+  and voltage every 5th), so keep the last value of each field on screen. Abort the signal when the tab closes. It
+  ends with `endedBy: "disconnected"` if Bluetooth drops, and `"unsupported"` if the car reports no live PIDs.
+  Don't run it at the same time as a scan or the test-drive recorder: they share one adapter.
 
 ## 9. Open questions and risks
 
