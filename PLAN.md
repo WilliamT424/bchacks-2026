@@ -669,7 +669,7 @@ type RedFlag = { id: string; severity: Severity; title: string; dealerText: stri
 
 | ID | Condition | Severity | Title (dealer) | Customer text (plain English) |
 |---|---|---|---|---|
-| `RF-PERMANENT-ONLY` | ≥1 permanent DTC **and** 0 stored DTCs | **high** | "Hidden fault: {code} still in memory" | "The warning light is off, but the car's computer still remembers a problem ({plainTitle}). This memory can't be erased with a scan tool. It clears only after the car re-tests itself and passes." |
+| `RF-PERMANENT-ONLY` | ≥1 permanent DTC **and** 0 stored DTCs, and no `mil` step error | **high** | "Hidden fault: {code} still in memory" | "The warning light is off, but the car's computer still remembers a problem ({plainTitle}). This memory can't be erased with a scan tool. It clears only after the car re-tests itself and passes." |
 | `RF-CLEARED-RECENT` | any of: distance since cleared < `CLEARED_KM_THRESHOLD` (default 160 km ≈ 100 mi), warm-ups < 10, minutes < 300 | **high** if `RF-PERMANENT-ONLY` also fires or ≥2 conditions hit; otherwise **medium** | "Codes cleared {distance} ago" | "The car's fault memory was reset recently, either by clearing codes or by disconnecting the battery. Some self-checks haven't finished yet, so we can't confirm everything is OK." |
 | `RF-MONITORS-INCOMPLETE` | ≥2 supported **non-continuous** monitors incomplete | **medium** (exactly 1 → **info**) | "{n} self-tests not finished" | "Your car runs self-tests while you drive. {n} of them haven't finished yet: {list}." |
 | `RF-MIL-ON` | MIL on | **high** | "Check-engine light is ON" | "The check-engine light is on, which means the car has confirmed a fault." |
@@ -1216,6 +1216,7 @@ Every interactive element: ≥44×44 px, visible focus ring (`2px solid var(--fo
 
 **S12 – Test drive** (P1)
 - A start/stop recording screen with elapsed time and a few live values.
+- While recording, live alerts for very hot or still-cold coolant and low or high charging voltage (`src/lib/drive/alerts.ts`). Each states the value read and why it is flagged, as general guidance and not a diagnosis. A reading that is missing or out of date raises nothing. No sound and nothing to tap.
 - Afterwards, findings in plain words, sorted by severity, each with its evidence.
 - Demo mode plays the scripted drives.
 

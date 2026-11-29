@@ -9,12 +9,14 @@ import { api, ApiFailure, asFailure } from "@/components/api";
 import { speedText, tempText } from "@/components/format";
 import { CodeChip, ErrorState, IconTile, Loading, Notice, PageShell, Panel, Pill, primaryButton, StatTile } from "@/components/ui";
 import type { Appraisal } from "@/lib/db/appraisals";
+import { SUSTAINED } from "@/lib/drive/alerts";
 import { demoDriveForVin, recordDemoDrive } from "@/lib/drive/demoRun";
 import type { DriveRecording, DriveSample } from "@/lib/drive/types";
 import type { Units } from "@/lib/rules/types";
 import type { DemoDrive } from "@/lib/sim/drives";
 import { CameraPreview } from "./CameraPreview";
 import { DriveResults, reading } from "./DriveResults";
+import { LiveAlertList } from "./LiveAlertList";
 
 const SPEED = 30;
 
@@ -24,7 +26,8 @@ type Shell = { title: string; back: { href: string; label: string } };
 
 function Recorder({ drive, units, shell }: { drive: DemoDrive; units: Units; shell: Shell }) {
   const [recording, setRecording] = useState(false);
-  const [sample, setSample] = useState<DriveSample | null>(null);
+  const [samples, setSamples] = useState<DriveSample[]>([]);
+  const sample = samples.at(-1);
   const [codes, setCodes] = useState<string[]>([]);
   const [result, setResult] = useState<DriveRecording | null>(null);
   const [failed, setFailed] = useState(false);
@@ -37,7 +40,7 @@ function Recorder({ drive, units, shell }: { drive: DemoDrive; units: Units; she
     const abort = new AbortController();
     controller.current = abort;
     setRecording(true);
-    setSample(null);
+    setSamples([]);
     setCodes([]);
     setResult(null);
     setFailed(false);
@@ -45,7 +48,8 @@ function Recorder({ drive, units, shell }: { drive: DemoDrive; units: Units; she
       const done = await recordDemoDrive(drive, {
         speed: SPEED,
         signal: abort.signal,
-        onSample: setSample,
+        // The first sample is kept too: the alerts need to know how long the drive has run.
+        onSample: (next) => setSamples((all) => (all.length > SUSTAINED ? [all[0], ...all.slice(1 - SUSTAINED), next] : [...all, next])),
         onDtcCheck: (check) => setCodes([...new Set([...check.pending, ...check.stored])]),
       });
       setResult(done);
@@ -123,6 +127,8 @@ function Recorder({ drive, units, shell }: { drive: DemoDrive; units: Units; she
           </Panel>
         )
       )}
+
+      {recording && <LiveAlertList samples={samples} units={units} />}
 
       {failed && (
         <Notice tone="bad" role="alert">

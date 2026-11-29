@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronRight, Copy, FileJson, FileText, PenLine, RotateCcw, ShieldCheck } from "lucide-react";
+import { Check, ChevronRight, Copy, FileJson, FileText, PenLine, Radio, RotateCcw, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { QrCode } from "@/components/QrCode";
@@ -103,6 +103,15 @@ export function SignedReport({ state }: { state: SignedReportState }) {
                   <ShieldCheck size={22} aria-hidden />
                 </span>
                 <span className="flex-1">Open verify page</span>
+                <ChevronRight size={18} strokeWidth={2.5} aria-hidden className="-mr-1 shrink-0 text-faint opacity-70" />
+              </Link>
+            </li>
+            <li>
+              <Link href={`/appraisal/${appraisalId}/handover`} className={actionRow}>
+                <span className={actionIcon}>
+                  <Radio size={22} aria-hidden />
+                </span>
+                <span className="flex-1">Live handover check</span>
                 <ChevronRight size={18} strokeWidth={2.5} aria-hidden className="-mr-1 shrink-0 text-faint opacity-70" />
               </Link>
             </li>

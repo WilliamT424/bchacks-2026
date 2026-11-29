@@ -87,6 +87,11 @@ describe("RF-PERMANENT-ONLY", () => {
     expect(ids(clean({ dtcs: [dtc("P0420", "pending")] }))).not.toContain("RF-PERMANENT-ONLY");
   });
 
+  it("doesn't fire when the trouble-code step failed, so stored codes may be unread", () => {
+    const errors = [{ step: "mil", code: "malformed_response", message: "The car sent an unreadable answer." }];
+    expect(ids(clean({ dtcs: [dtc("P0420", "permanent")], errors }))).not.toContain("RF-PERMANENT-ONLY");
+  });
+
   it("lists each permanent code once, even from two ECUs", () => {
     const scan = clean({ dtcs: [dtc("P0420", "permanent"), { ...dtc("P0420", "permanent"), ecu: "7E9" }, dtc("P0442", "permanent")] });
     expect(find(scan, "RF-PERMANENT-ONLY")?.title).toBe("Hidden fault: P0420, P0442 still in memory");
