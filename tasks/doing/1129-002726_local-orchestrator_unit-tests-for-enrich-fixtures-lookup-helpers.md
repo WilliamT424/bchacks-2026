@@ -38,3 +38,6 @@ Use `expect(...).toBeNull()` / `expect(...).not.toBeNull()` and `expect(...).toE
 
 ## Done when
 `npm run check` passes (typecheck + lint + `vitest run tests/unit/enrich/fixtures.test.ts` shows all tests green).
+
+## Claimed
+By `desktop` at 2026-11-29 00:38.
