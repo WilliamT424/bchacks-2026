@@ -24,6 +24,9 @@ vi.mock("@/lib/report/payload", () => ({
 vi.mock("@/lib/report/sign", () => ({
   signPayload: vi.fn(() => ({ canonical: "CANON", signature: "SIG", kid: "kid-1" })),
 }));
+vi.mock("@/lib/db/photos", () => ({
+  listPhotos: vi.fn(() => []),
+}));
 vi.mock("@/lib/db/signedReports", () => ({
   saveSignedReport: vi.fn(),
 }));

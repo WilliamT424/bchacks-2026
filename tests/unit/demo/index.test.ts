@@ -1,6 +1,6 @@
 // @vitest-environment node
 // Unit tests for the demo scenario helpers (PLAN.md §9.2, §20): listDemoScenarios, getDemoScenario
-// and demoScanAt — the shape of the six scenarios, the lookup failure paths (empty, unknown and
+// and demoScanAt — the shape of the seven scenarios, the lookup failure paths (empty, unknown and
 // wrong-case ids), and the deep-copy guarantee that keeps a fresh demoScanAt from mutating the
 // shared scenario objects the demo flow and API routes depend on.
 
@@ -10,9 +10,9 @@ import { DEMO_NOTICE, DEMO_SCENARIO_IDS, demoScanAt, getDemoScenario, listDemoSc
 describe("listDemoScenarios", () => {
   const scenarios = listDemoScenarios();
 
-  it("returns an array of length 6", () => {
+  it("returns an array of length 7", () => {
     expect(Array.isArray(scenarios)).toBe(true);
-    expect(scenarios).toHaveLength(6);
+    expect(scenarios).toHaveLength(7);
   });
 
   it("every id is a member of DEMO_SCENARIO_IDS, and the sets are equal", () => {
