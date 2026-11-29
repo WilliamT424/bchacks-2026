@@ -1,10 +1,11 @@
 "use client";
 
 // Makes the customer's link (PLAN.md §16.6 S6 and S8). The offer math stays private unless ticked.
-import { Check, Copy, ExternalLink, Link2Off, Share2 } from "lucide-react";
+import { ExternalLink, Link2Off, Share2 } from "lucide-react";
 import { useState } from "react";
 import { api, ApiFailure, asFailure } from "./api";
 import { QrCode } from "./QrCode";
+import { ShareLinkButtons } from "./ShareLinkButtons";
 import { ErrorState, Notice, Panel, primaryButton, secondaryButton, Spinner } from "./ui";
 
 type Share = { url: string; token: string; expiresAt: string };
@@ -13,7 +14,6 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
   const [showOffer, setShowOffer] = useState(false);
   const [share, setShare] = useState<Share | null>(null);
   const [busy, setBusy] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [error, setError] = useState<ApiFailure | null>(null);
 
   async function run(action: () => Promise<void>) {
@@ -30,7 +30,6 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
 
   const create = () =>
     run(async () => {
-      setCopied(false);
       setShare(await api<Share>(`/appraisals/${appraisalId}/share`, "POST", { showOffer: canShareOffer && showOffer }));
     });
 
@@ -39,15 +38,6 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
       await api(`/share/${token}`, "DELETE");
       setShare(null);
     });
-
-  async function copy(url: string) {
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-    } catch {
-      setCopied(false); // no clipboard over plain http; the link is on screen to copy by hand
-    }
-  }
 
   return (
     <Panel title="Customer report" note="A plain-language report for the customer. It leaves out their name, the VIN and your notes.">
@@ -91,23 +81,17 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
               Another phone can&apos;t open a localhost link. Open the app by this computer&apos;s network address, then share again.
             </Notice>
           )}
-          <div className="grid w-full gap-3 sm:grid-cols-3">
-            <a href={`/r/${share.token}`} target="_blank" rel="noreferrer" className={primaryButton}>
+          <div className="grid w-full gap-3 sm:grid-cols-2">
+            <ShareLinkButtons url={share.url} title="Your car's scan report" text="Here is the scan report for your car:" />
+            <a href={`/r/${share.token}`} target="_blank" rel="noreferrer" className={secondaryButton}>
               <ExternalLink size={18} aria-hidden />
               Open report
             </a>
-            <button type="button" onClick={() => copy(share.url)} className={secondaryButton}>
-              {copied ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}
-              {copied ? "Copied" : "Copy link"}
-            </button>
             <button type="button" onClick={() => revoke(share.token)} disabled={busy} className={secondaryButton}>
               <Link2Off size={18} aria-hidden />
               Turn off link
             </button>
           </div>
-          <p className="sr-only" aria-live="polite">
-            {copied ? "Link copied" : ""}
-          </p>
         </div>
       )}
     </Panel>

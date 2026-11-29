@@ -1,10 +1,11 @@
 "use client";
 
-import { Check, Copy, FileText, FileJson, PenLine } from "lucide-react";
+import { FileText, FileJson, PenLine } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
 import { QrCode } from "@/components/QrCode";
+import { ShareLinkButtons } from "@/components/ShareLinkButtons";
 import { ErrorState, Notice, Panel, primaryButton, secondaryButton, Spinner } from "@/components/ui";
 
 type Issued = { reportId: string; url: string; payload: unknown; signature: string; kid: string };
@@ -12,7 +13,6 @@ type Issued = { reportId: string; url: string; payload: unknown; signature: stri
 export function SignedReport({ appraisalId }: { appraisalId: string }) {
   const [report, setReport] = useState<Issued | null>(null);
   const [busy, setBusy] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [error, setError] = useState<ApiFailure | null>(null);
 
   async function create() {
@@ -24,15 +24,6 @@ export function SignedReport({ appraisalId }: { appraisalId: string }) {
       setError(asFailure(err));
     } finally {
       setBusy(false);
-    }
-  }
-
-  async function copy(url: string) {
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-    } catch {
-      setCopied(false); // no clipboard over plain http; the link is on screen to copy by hand
     }
   }
 
@@ -80,10 +71,12 @@ export function SignedReport({ appraisalId }: { appraisalId: string }) {
             <Link href={`/verify/${report.reportId}`} className={primaryButton}>
               Open verify page
             </Link>
-            <button type="button" onClick={() => copy(report.url)} className={secondaryButton}>
-              {copied ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}
-              {copied ? "Copied" : "Copy link"}
-            </button>
+            <ShareLinkButtons
+              url={report.url}
+              title="Signed scan report"
+              text="Check this car's signed scan report:"
+              shareClassName={secondaryButton}
+            />
             <Link href={`/verify/${report.reportId}?print=1`} className={secondaryButton}>
               <FileText size={18} aria-hidden />
               Save as PDF
@@ -94,9 +87,6 @@ export function SignedReport({ appraisalId }: { appraisalId: string }) {
             </button>
           </div>
           <p className="text-center text-[13px] text-muted">The PDF is for reading. The data file is for the &ldquo;Check a copy&rdquo; page.</p>
-          <p className="sr-only" aria-live="polite">
-            {copied ? "Link copied" : ""}
-          </p>
         </div>
       )}
     </Panel>
