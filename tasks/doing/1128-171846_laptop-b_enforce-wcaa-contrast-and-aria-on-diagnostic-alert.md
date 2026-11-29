@@ -6,3 +6,6 @@ The demo flow requires a visible red flag ("codes cleared...") which must be per
 Locate the component rendering diagnostic warnings (likely `src/app/scan/page.tsx` or a shared Alert component in `src/components`). Update Tailwind classes to ensure text/background contrast ratio >= 4.5:1 (e.g., use `bg-red-100 text-gray-900` instead of light red on white). Wrap content in `<div role="alert" aria-live="polite">`. Add visible focus ring styles (`focus-visible:ring-2`) to any interactive buttons near the alert.
 ## Done when
 Manual inspection confirms high contrast ratio on red flags; DevTools DOM inspector shows `role="alert"` and `aria-live` attributes present on critical warning elements.
+
+## Claimed
+By `desktop` at 2026-11-28 18:23.
