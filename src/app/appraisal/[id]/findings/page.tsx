@@ -139,14 +139,20 @@ export default function FindingsPage() {
               The car didn&apos;t give a VIN we could use. Enter the vehicle to check recalls and name it on the report.
             </p>
           )}
-          <VehicleForm
-            appraisalId={id}
-            current={vehicle}
-            onSaved={() => {
-              setEditing(false);
-              load();
-            }}
-          />
+          {editing ? (
+            <VehicleForm
+              appraisalId={id}
+              current={vehicle}
+              onSaved={() => {
+                setEditing(false);
+                load();
+              }}
+            />
+          ) : (
+            <button type="button" onClick={() => setEditing(true)} className={`${secondaryButton} w-full`}>
+              ENTER VEHICLE DETAILS
+            </button>
+          )}
         </Panel>
       )}
 
