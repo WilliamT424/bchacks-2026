@@ -46,7 +46,7 @@ What stays: plug in, scan, red flags (the "codes cleared 9 miles ago" reveal ope
 - **Design tokens:** `src/styles/tokens.css` (PLAN §16.2) and `src/styles/globals.css`. Fonts are self-hosted: Inter (UI), JetBrains Mono (codes, VIN, part numbers), Silkscreen (logo and hero numbers only).
 - **Pages that work (demo mode):** `/`, `/appraisal/new`, `/appraisal/[id]/{connect,scan,findings}` (the signed report and QR code are on findings), `/verify/[reportId]`, `/verify` (check a copy), `/settings` (device card only).
 - **Pages still empty placeholders:** `/appraisal/[id]/{diagnosis,estimate,order}` and `/r/[token]`.
-- **Shared components:** `src/components` (`api.ts` for calls and errors, `ui.tsx`, `QrCode`, `ReportFacts`, `VerifyBanner`). Reuse them for new screens.
+- **Shared components:** `src/components` (`api.ts` for calls and errors, `ui.tsx`, `format.ts`, `QrCode`, `ReportFacts`, `VerifyBanner`). Reuse them for new screens.
 - **Not built yet:** Bluetooth connection; Playwright tests.
 - **Helpers you can import:**
   - `src/lib/units.ts` and `src/lib/money.ts`: formatting
