@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { GET as earlierRoute } from "@/app/api/appraisals/[id]/earlier-reports/route";
 import { POST as issueRoute } from "@/app/api/appraisals/[id]/report/route";
 import { POST as demoRoute } from "@/app/api/demo/appraisals/route";
+import { PUT as scanRoute } from "@/app/api/appraisals/[id]/scan/route";
+import { handoverDemoScanAt } from "@/lib/demo";
 import { GET as proofRoute } from "@/app/api/reports/[reportId]/repair-proof/route";
 import { closeDb } from "@/lib/db/client";
 import type { SignedReportPayload } from "@/lib/report/payload";
@@ -27,6 +29,24 @@ const proofOf = async (after: string, before: string) =>
   readBody<{ proof: RepairProof | null; message: string | null }>(
     await proofRoute(request("GET", `/api/reports/${after}/repair-proof?before=${before}`), ctx({ reportId: after })),
   );
+
+describe("handover lookup", () => {
+  it("offers the report signed before a re-scan, and nothing before that", async () => {
+    const first = await signedDemo("cleared-jetta");
+    const lookUp = async () =>
+      readBody<{ handover: { reportId: string } | null }>(
+        await earlierRoute(request("GET", `/api/appraisals/${first.id}/earlier-reports`), ctx({ id: first.id })),
+      );
+    expect((await lookUp()).handover).toBeNull();
+
+    const res = await scanRoute(
+      request("PUT", `/api/appraisals/${first.id}/scan`, handoverDemoScanAt(new Date(Date.now() + 1000))),
+      ctx({ id: first.id }),
+    );
+    expect(res.status).toBe(200);
+    expect((await lookUp()).handover?.reportId).toBe(first.reportId);
+  });
+});
 
 describe("repair proof", () => {
   it("shows P0420 gone and the self-tests finished after the demo repair", async () => {

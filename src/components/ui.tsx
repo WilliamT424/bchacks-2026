@@ -96,7 +96,7 @@ export function SectionHeader({ title, aside }: { title: ReactNode; aside?: Reac
 }
 
 /** An inset grouped section: title outside the card, an optional count on the right and a footnote below.
- *  `id` makes the panel a link target, e.g. #share for the step bar (issue #36). */
+ *  `id` makes the panel a link target. */
 export function Panel({
   title,
   aside,
