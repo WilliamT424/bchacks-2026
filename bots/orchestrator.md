@@ -39,7 +39,7 @@ the log.
 - [x] `drive/types.ts` (idea 2)
 - [x] `drive/recorder.ts`: poll PIDs and codes during a drive over the same connection as the scan
 - [ ] `drive/analyze.ts`: run the rules (after the workers land them), sort findings (building: c6)
-- [ ] `sim/drives.ts`: a synthetic demo drive (stuck-open thermostat + a code that comes back) until the team records a real one (building: c6)
+- [x] `sim/drives.ts`: two scripted demo drives (hero: P0420 returns at 9 min; civic: stuck-open thermostat + P0128), offline or live via `attachDemoDrive` + `demoClock`
 - [ ] Scan comparison (idea 3): `compare/compareScans.ts`
 - [x] Red-flag seam: wired by the backend; `tests/integration/live-scan-path.test.ts` checks the live mock path gives the backend's expected flags
 
@@ -90,3 +90,5 @@ and serve the demo or the team's direction: don't pad the queue with noise.
 - 2026-11-28 19:05 MST (c6): reviewed merges 050 warmup, 080 fuel trim, 020 BLE UUIDs: clean, fixed tests intact.
   060 and 090 failed in Cline's loop detector while the model searched directories. Requeued them (and reworked 100)
   with the types inline, a skeleton and "don't search directories". Building sim/drives.ts, then drive/analyze.ts.
+- 2026-11-28 19:15 MST (c6): added the scripted demo drives; a live recording of the civic drive through the mock car
+  and the real recorder triggers the worker-built warmup rule. Next: drive/analyze.ts once 060/070/090/100 land.

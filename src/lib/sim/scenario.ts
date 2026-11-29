@@ -18,6 +18,11 @@ export type ScenarioValues = Partial<{
   clearedDistanceKm: number;
   clearedWarmups: number;
   clearedMinutes: number;
+  /** Read during a test drive (drive/recorder.ts). */
+  throttlePct: number;
+  stftPct: number;
+  ltftPct: number;
+  mafGs: number;
 }>;
 
 export interface ScenarioEcu {

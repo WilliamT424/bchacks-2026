@@ -22,7 +22,11 @@ const ENCODERS: Readonly<Record<number, { key: ValueKey; encode: (v: number) => 
   0x04: { key: "loadPct", encode: (v) => [clampByte((v * 255) / 100)] },
   0x05: { key: "coolantC", encode: (v) => [clampByte(v + 40)] },
   0x0c: { key: "rpm", encode: (v) => word(v * 4) },
+  0x06: { key: "stftPct", encode: (v) => [clampByte((v * 128) / 100 + 128)] },
+  0x07: { key: "ltftPct", encode: (v) => [clampByte((v * 128) / 100 + 128)] },
   0x0d: { key: "speedKph", encode: (v) => [clampByte(v)] },
+  0x10: { key: "mafGs", encode: (v) => word(v * 100) },
+  0x11: { key: "throttlePct", encode: (v) => [clampByte((v * 255) / 100)] },
   0x1f: { key: "runtimeS", encode: word },
   0x21: { key: "milDistanceKm", encode: word },
   0x2f: { key: "fuelPct", encode: (v) => [clampByte((v * 255) / 100)] },
@@ -112,6 +116,7 @@ export class MockEcu {
   private echo = true;
   private spaces = true;
   private searched = false;
+  private followers: Array<{ ecuId: string; next: () => EcuUpdate | null }> = [];
   /** A private copy, so `update()` never changes the shared scenario objects. */
   readonly scenario: Scenario;
 
@@ -127,6 +132,18 @@ export class MockEcu {
     if (change.mil !== undefined) ecu.mil = change.mil;
     if (change.stored) ecu.stored = [...change.stored];
     if (change.pending) ecu.pending = [...change.pending];
+  }
+
+  /**
+   * Re-read one ECU's state from `next` before every OBD answer, e.g. to play a scripted test drive
+   * (sim/drives.ts). Returns a function that stops following.
+   */
+  follow(ecuId: string, next: () => EcuUpdate | null): () => void {
+    const follower = { ecuId, next };
+    this.followers.push(follower);
+    return () => {
+      this.followers = this.followers.filter((f) => f !== follower);
+    };
   }
 
   /**
@@ -170,6 +187,10 @@ export class MockEcu {
     this.searched = true;
     if (this.scenario.adapter.behavior?.failInit === "UNABLE_TO_CONNECT") return [...searching, "UNABLE TO CONNECT"];
     if (!/^[0-9A-F]{2,6}$/.test(cmd) || cmd.length % 2 !== 0) return ["?"];
+    for (const { ecuId, next } of this.followers) {
+      const change = next();
+      if (change) this.update(ecuId, change);
+    }
 
     const mode = parseInt(cmd.slice(0, 2), 16);
     const pid = cmd.length >= 4 ? parseInt(cmd.slice(2, 4), 16) : null;
