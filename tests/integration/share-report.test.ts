@@ -71,6 +71,8 @@ describe("hero flow → customer report", () => {
     expect(report.costs.totals).toEqual({ low: 426.75, expected: 1135, high: 2143.75 });
     expect(report.findings[0]).toMatchObject({ code: "P0420", urgencyText: "Keep an eye on it", cost: { expected: 820 } }); // parts + labor; supplies and reserve are not per finding
     expect(report.couldntCheck.unfinishedSelfTests).toEqual(["Catalytic converter", "Fuel vapor (EVAP) system", "Oxygen sensors"]);
+    // Issue #120: three unfinished self-tests on a 2014 car is more than the one allowed.
+    expect(report.emissions).toMatchObject({ verdict: "not_ready", title: "Not ready for an emissions test yet" });
     expect(report.demoData).toBe(true);
     expect(report.recalls.lookupUrl).toBe("https://www.nhtsa.gov/recalls");
   });

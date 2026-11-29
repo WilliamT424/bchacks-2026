@@ -8,6 +8,7 @@ import { causeKey } from "../estimate/estimate";
 import { formatMoney } from "../money";
 import { RECALL_LOOKUP_URL } from "../enrich/recalls";
 import { confidenceForScan } from "../rules/confidence";
+import { emissionsReadiness, type EmissionsVerdict } from "../rules/emissions";
 import { MONITOR_PLAIN } from "../rules/plain";
 import { scanHeadline } from "../rules/redflags";
 import type { MonitorName } from "../scan/types";
@@ -48,6 +49,8 @@ export type ReportData = {
     driveableText: string;
     cost: Range | null;
   }>;
+  // Would it pass the OBD part of an emissions test today (issue #120)? Null without a scan.
+  emissions: { verdict: EmissionsVerdict; title: string; detail: string } | null;
   couldntCheck: { unfinishedSelfTests: string[]; notes: string[] };
   recalls: { count: number; items: Array<{ campaignNumber: string; component: string; summary: string }>; lookupUrl: string; note: string };
   costs: { totals: Range; lines: Array<{ label: string; low: number; expected: number; high: number; note?: string }> } | null;
@@ -66,6 +69,8 @@ export type ReportData = {
   notice: string | null;
   disclaimer: string[];
 };
+
+const pickEmissions = ({ verdict, title, detail }: ReturnType<typeof emissionsReadiness>) => ({ verdict, title, detail });
 
 export type ReportResult = { ok: true; report: ReportData } | { ok: false; reason: "not_found" | "expired" | "revoked" };
 
@@ -136,6 +141,7 @@ export function buildReportData(token: string, now: Date = new Date(), db: Db = 
     confidence: confidence ? { level: confidence.level, label: confidence.label } : null,
     redFlags: (a.redFlags ?? []).map((r) => ({ id: r.id, severity: r.severity, text: r.customerText })),
     findings,
+    emissions: scan ? pickEmissions(emissionsReadiness(scan, a.vehicle?.year ?? null)) : null,
     couldntCheck: { unfinishedSelfTests, notes },
     recalls: {
       count: (a.recalls ?? []).length,
