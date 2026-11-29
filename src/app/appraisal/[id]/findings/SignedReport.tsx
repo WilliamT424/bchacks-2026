@@ -76,10 +76,16 @@ export function SignedReport({ appraisalId }: { appraisalId: string }) {
             <button type="button" onClick={() => copy(report.url)} className={secondaryButton}>
               {copied ? "COPIED" : "COPY LINK"}
             </button>
+            <Link href={`/verify/${report.reportId}?print=1`} className={secondaryButton}>
+              SAVE AS PDF
+            </Link>
             <button type="button" onClick={() => download(report)} className={secondaryButton}>
-              DOWNLOAD FILE
+              DATA FILE (.JSON)
             </button>
           </div>
+          <p className="text-center text-sm text-[var(--text-muted)]">
+            The PDF is for reading. The data file is for the &quot;Check a copy&quot; page.
+          </p>
         </div>
       )}
     </Panel>

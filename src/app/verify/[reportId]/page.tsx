@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
 import { ReportFacts } from "@/components/ReportFacts";
+import { SaveAsPdf } from "@/components/SaveAsPdf";
 import { ErrorState, Loading, PageShell } from "@/components/ui";
 import { VerifyBanner, type Verdict } from "@/components/VerifyBanner";
 import { SignedReportPayloadSchema, type SignedReportPayload } from "@/lib/report/payload";
@@ -63,6 +64,7 @@ export default function VerifyPage() {
           {result.report && result.verdict.status !== "verified" && (
             <p className="font-semibold">Do not rely on the details below: they did not pass the check.</p>
           )}
+          {result.report && result.verdict.status === "verified" && <SaveAsPdf reportId={reportId} />}
           {result.report && <ReportFacts report={result.report} />}
         </>
       )}
