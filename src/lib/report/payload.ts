@@ -47,6 +47,9 @@ export const SignedReportPayloadSchema = z.strictObject({
   // The door-jamb VIN and whether it matches vinFromEcu (null when the car reported no VIN). Optional, so
   // reports signed before it existed still validate and verify (issue #42).
   bodyVin: z.strictObject({ value: z.string(), source: z.enum(["barcode", "typed"]), matchesEcu: z.boolean().nullable() }).optional(),
+  // The adapter log the scan carried (issue #47): its SHA-256 (hex, over the canonical JSON of the lines), how
+  // many lines, and whether the decoded values matched it. Optional, so older reports still verify.
+  rawLog: z.strictObject({ sha256: z.string(), lines: z.number(), check: z.enum(["consistent", "mismatch"]) }).optional(),
   offer: z
     .strictObject({ currency: z.string(), base: z.number(), suggested: z.number(), deduction: z.number(), explanation: z.array(z.string()) })
     .optional(),
@@ -59,6 +62,8 @@ export type PayloadOptions = {
   appVersion: string;
   units: "imperial" | "metric";
   showOffer: boolean;
+  // From issueSignedReport, which hashes the log on the server. Left out when the scan has no log.
+  rawLog?: { sha256: string; lines: number; check: "consistent" | "mismatch" };
 };
 
 const sortedUnique = (codes: string[]) => [...new Set(codes)].sort();
@@ -106,6 +111,7 @@ export function buildSignedPayload(appraisal: Appraisal, opts: PayloadOptions): 
     const ecu = payload.vinFromEcu;
     payload.bodyVin = { value: appraisal.bodyVin.value, source: appraisal.bodyVin.source, matchesEcu: ecu ? ecu === appraisal.bodyVin.value : null };
   }
+  if (opts.rawLog) payload.rawLog = opts.rawLog;
   // A guessed base value is never put on a signed or shared report: only a value the dealer entered.
   if (opts.showOffer && tradeIn && tradeIn.baseSource !== "estimated" && appraisal.estimate) {
     payload.offer = {

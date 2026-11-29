@@ -7,6 +7,7 @@ import { config } from "@/lib/config";
 import { AppraisalEditSchema, deleteAppraisal, getAppraisal, updateAppraisal, type AppraisalPatch } from "@/lib/db/appraisals";
 import { MONITOR_HINT_NOTE, MONITOR_HINT_SOURCES, monitorHintsForScan } from "@/lib/rules/monitorHints";
 import { checkBodyVin } from "@/lib/report/bodyVin";
+import { checkRawLog } from "@/lib/report/rawLogCheck";
 import { handler, json, notFound, readJson, requirePin } from "../../_lib/http";
 import { currentSelection, recompute } from "../../_lib/recompute";
 import { evaluateRedFlags, scanVerdict } from "../../_lib/redflags";
@@ -24,7 +25,8 @@ export const GET = handler<{ id: string }>(async (req, { id }) => {
   // Door-jamb VIN compared with the VIN from the car's computer (issue #42); null until one is entered.
   const ecuVin = appraisal.scan?.vin.source === "obd" ? appraisal.scan.vin.value : null;
   const bodyVinCheck = appraisal.bodyVin ? checkBodyVin(appraisal.bodyVin.value, ecuVin) : null;
-  return json({ ...appraisal, confidence: verdict?.confidence ?? null, headline: verdict?.headline ?? null, units: config.UNITS, monitorHints, bodyVinCheck });
+  const rawLogCheck = appraisal.scan ? checkRawLog(appraisal.scan) : null;
+  return json({ ...appraisal, confidence: verdict?.confidence ?? null, headline: verdict?.headline ?? null, units: config.UNITS, monitorHints, bodyVinCheck, rawLogCheck });
 });
 
 export const PATCH = handler<{ id: string }>(async (req, { id }) => {

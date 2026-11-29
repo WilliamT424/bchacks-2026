@@ -79,7 +79,8 @@ describe("PATCH /api/appraisals/:id", () => {
     expect(getAppraisal(id)?.estimate?.tradeIn?.base).toBe(12000);
     await patch(id, { baseValueCents: null });
     expect(getAppraisal(id)?.baseValueCents).toBeNull();
-    expect(getAppraisal(id)?.estimate?.tradeIn).toBeUndefined();
+    // With no entered value, the trade-in falls back to an estimate that says so (issue #17).
+    expect(getAppraisal(id)?.estimate?.tradeIn?.baseSource).toBe("estimated");
   });
 
   it("rejects an empty or invalid body, an unknown id, and a missing PIN", async () => {

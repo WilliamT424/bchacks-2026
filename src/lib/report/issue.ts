@@ -1,11 +1,14 @@
 // Issues a signed scan report for an appraisal: build the payload, sign it, store it.
 import "server-only";
+import { createHash } from "node:crypto";
 import packageJson from "../../../package.json";
 import { config } from "../config";
 import type { Appraisal } from "../db/appraisals";
 import { newShareToken } from "../db/ids";
 import { saveSignedReport } from "../db/signedReports";
+import { canonicalize } from "./canonical";
 import { buildSignedPayload, type SignedReportPayload } from "./payload";
+import { checkRawLog } from "./rawLogCheck";
 import { signPayload } from "./sign";
 
 // Frontend page a buyer lands on from the QR code.
@@ -23,8 +26,19 @@ export function issueSignedReport(appraisal: Appraisal, opts: { showOffer: boole
     appVersion: packageJson.version,
     units: config.UNITS,
     showOffer: opts.showOffer,
+    rawLog: rawLogEvidence(appraisal),
   });
   const { canonical, signature, kid } = signPayload(payload);
   saveSignedReport({ reportId, appraisalId: appraisal.id, canonical, signature, kid, createdAt: issuedAt });
   return { reportId, payload, signature, kid };
+}
+
+// Hash of the adapter log and the result of re-deriving the scan from it (issue #47). Left out without a log.
+function rawLogEvidence(appraisal: Appraisal): { sha256: string; lines: number; check: "consistent" | "mismatch" } | undefined {
+  const scan = appraisal.scan;
+  if (!scan?.rawLog?.length) return undefined;
+  const result = checkRawLog(scan);
+  if (result.status === "no_log") return undefined;
+  const sha256 = createHash("sha256").update(canonicalize(scan.rawLog)).digest("hex");
+  return { sha256, lines: scan.rawLog.length, check: result.status };
 }
