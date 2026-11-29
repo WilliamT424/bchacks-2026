@@ -10,6 +10,7 @@ import {
   RotateCcw,
   ShieldCheck,
   TriangleAlert,
+  Wrench,
 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -510,6 +511,16 @@ export default function FindingsPage() {
             }
             label="Test drive"
             detail="Record a drive and check it for problems."
+          />
+          <Row
+            href={`/appraisal/${id}/handoff`}
+            icon={
+              <IconTile>
+                <Wrench size={18} aria-hidden />
+              </IconTile>
+            }
+            label="Inspection packet"
+            detail="Print or save this scan for a mechanic."
           />
         </Rows>
       </Panel>
