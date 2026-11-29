@@ -16,6 +16,13 @@ export default function ConnectPage() {
   const router = useRouter();
   const [demo, setDemo] = useState<{ notice: string; scenarios: Scenario[] } | null>(null);
   const [error, setError] = useState<ApiFailure | null>(null);
+  // "Scan again" comes from findings, so back should return there.
+  const [scanned, setScanned] = useState(false);
+  useEffect(() => {
+    api<{ scan: unknown }>(`/appraisals/${id}`)
+      .then((a) => setScanned(Boolean(a.scan)))
+      .catch(() => undefined);
+  }, [id]);
 
   const load = useCallback(() => {
     setError(null);
@@ -30,7 +37,7 @@ export default function ConnectPage() {
     <PageShell
       steps={{ appraisalId: id, current: "scan" }}
       title="Connect the car"
-      back={{ href: "/", label: "Home" }}
+      back={scanned ? { href: `/appraisal/${id}/findings`, label: "Findings" } : { href: "/", label: "Home" }}
       footer={
         <Link href={`/appraisal/${id}/scan?adapter=bluetooth`} className={primaryButton}>
           <Bluetooth size={20} aria-hidden />
@@ -71,7 +78,8 @@ export default function ConnectPage() {
                     <span className="mt-0.5 block text-[15px] leading-5">{s.title}</span>
                   </>
                 }
-                detail={s.description}
+                // The label already names the car.
+                detail={s.description.replace(`${s.vehicleLabel}. `, "")}
               />
             ))}
           </Rows>

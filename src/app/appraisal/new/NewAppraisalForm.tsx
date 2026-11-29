@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
 import { type DistanceUnit, odometerToKm } from "@/components/format";
+import { odometerReadback } from "@/components/odometerReadback";
 import { REGION_GROUPS, regionDefault } from "@/components/regions";
 import { ErrorState, inputClass, labelClass, PageShell, Panel, primaryButton, Spinner } from "@/components/ui";
 
@@ -58,6 +59,7 @@ export function NewAppraisalForm({ defaultUnit, currency, defaultRegion }: Props
     }
   }
 
+  const readback = odometerReadback(odometer, unit);
   const optional = <span className="font-normal text-muted"> (optional)</span>;
   const hint = "mt-2 px-1 text-[13px] leading-[18px] text-muted";
   // No spin arrows on desktop: the number pad on a phone is the way in.
@@ -114,6 +116,14 @@ export function NewAppraisalForm({ defaultUnit, currency, defaultRegion }: Props
               ))}
             </div>
           </div>
+          <p aria-live="polite" className="tnum mt-2 px-1 text-[15px] leading-5 empty:hidden">
+            {readback && (
+              <>
+                {readback.text}
+                {readback.high && <span className="block text-warn">That is very high. Check the dash again.</span>}
+              </>
+            )}
+          </p>
         </Panel>
 
         <Panel title="Customer" note="Stays on this device.">
@@ -189,16 +199,17 @@ export function NewAppraisalForm({ defaultUnit, currency, defaultRegion }: Props
         </Panel>
 
         <Panel flush note="Next: plug in the adapter or pick a demo car.">
-          <label className="flex min-h-[52px] cursor-pointer items-start gap-3.5 px-4 py-3.5 text-[17px] leading-[22px]">
+          <label className="flex min-h-[52px] cursor-pointer items-center gap-3.5 px-4 py-3.5 text-[17px] leading-[22px]">
+            <span className="flex-1">Customer agrees to a read-only diagnostic scan. Nothing on the car is changed.</span>
             <input
               type="checkbox"
+              role="switch"
               name="consent"
               required
               checked={consent}
               onChange={(event) => setConsent(event.target.checked)}
-              className="h-[22px] w-[22px] shrink-0 cursor-pointer accent-[var(--accent-fill)]"
+              className="ios-switch"
             />
-            <span>Customer agrees to a read-only diagnostic scan. Nothing on the car is changed.</span>
           </label>
         </Panel>
 

@@ -49,7 +49,7 @@ const scan = (json: unknown): ScanResult => ScanResultSchema.parse(json);
 const SCENARIOS: DemoScenario[] = [
   {
     id: "cleared-jetta",
-    title: "Cleared codes (hero)",
+    title: "Recently cleared codes",
     description:
       "2014 Volkswagen Jetta 1.8T. Looks perfect: warning light off, no stored codes. But the codes were cleared 15 km ago and P0420 is still in permanent memory.",
     hero: true,

@@ -1,10 +1,11 @@
 "use client";
 
-import { Car, CircleCheck, Lock, OctagonAlert, Plus, ScanLine, Search, Settings, ShieldCheck, TriangleAlert } from "lucide-react";
+import { Car, ChevronsUpDown, CircleCheck, Lock, OctagonAlert, Plus, ScanLine, Search, Settings, ShieldCheck, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
+import { appraisalDate } from "@/components/appraisalDate";
 import { filterAppraisals, isFiltering, NO_FILTER, statusesIn, type AppraisalFilter } from "@/components/appraisalFilter";
 import { NavBar, PAGE_TITLE_ID } from "@/components/NavBar";
 import {
@@ -61,10 +62,6 @@ const STATUS: Record<string, { label: string; tone: Tone }> = {
 function statusOf(status: string) {
   const label = status.replace(/_/g, " ");
   return STATUS[status] ?? { label: label.charAt(0).toUpperCase() + label.slice(1), tone: "neutral" as const };
-}
-
-function formatDate(date: string) {
-  return new Date(date).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 }
 
 // The leading icon says the state in shape as well as colour (severity is never colour alone).
@@ -309,7 +306,7 @@ export default function Home() {
                       <select
                         value={filter.status}
                         onChange={(event) => setFilter({ ...filter, status: event.target.value })}
-                        className={`${chip} appearance-none pr-4`}
+                        className={`${chip} appearance-none pr-10`}
                       >
                         <option value="all">All statuses</option>
                         {statuses.map((status) => (
@@ -318,6 +315,7 @@ export default function Home() {
                           </option>
                         ))}
                       </select>
+                      <ChevronsUpDown size={16} aria-hidden className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-muted" />
                     </label>
                     <label
                       className={`${chip} cursor-pointer has-[:checked]:bg-accent-soft has-[:checked]:text-accent has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--focus-ring)]`}
@@ -367,7 +365,7 @@ export default function Home() {
                             detail={
                               <span className="tnum">
                                 {appraisal.customerFirstName && `${appraisal.customerFirstName} · `}
-                                {odometerText(appraisal.userOdometerKm, units)} · {formatDate(appraisal.createdAt)}
+                                {odometerText(appraisal.userOdometerKm, units)} · {appraisalDate(appraisal.createdAt)}
                               </span>
                             }
                             value={

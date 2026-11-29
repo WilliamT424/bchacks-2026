@@ -295,14 +295,19 @@ export default function FindingsPage() {
             </p>
           )}
           {editing ? (
-            <VehicleForm
-              appraisalId={id}
-              current={vehicle}
-              onSaved={() => {
-                setEditing(false);
-                load();
-              }}
-            />
+            <>
+              <VehicleForm
+                appraisalId={id}
+                current={vehicle}
+                onSaved={() => {
+                  setEditing(false);
+                  load();
+                }}
+              />
+              <button type="button" onClick={() => setEditing(false)} className={`${ghostButton} mt-2 w-full`}>
+                Cancel
+              </button>
+            </>
           ) : (
             <button type="button" onClick={() => setEditing(true)} className={`${tintedButton} w-full`}>
               <Car size={20} aria-hidden />
