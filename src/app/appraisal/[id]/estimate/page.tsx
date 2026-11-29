@@ -11,6 +11,7 @@ import { ErrorState, Loading, PageShell, Panel, primaryButton, Stat } from "@/co
 import type { Appraisal } from "@/lib/db/appraisals";
 import { causeKey, defaultSelectedCauses } from "@/lib/estimate/estimate";
 import { missingNeedKeys, toggleCause } from "./choices";
+import { LaborRate } from "./LaborRate";
 
 export default function EstimatePage() {
   const { id } = useParams<{ id: string }>();
@@ -75,6 +76,18 @@ export default function EstimatePage() {
     setSaving(false);
   }
 
+  async function saveRate(laborRate: number) {
+    setSaving(true);
+    setError(null);
+    try {
+      await api(`/appraisals/${id}/selection`, "PUT", { ...data?.selection, selectedCauses: selected, laborRate });
+      setData(await api<Appraisal>(`/appraisals/${id}`));
+    } catch (err) {
+      setError(asFailure(err));
+    }
+    setSaving(false);
+  }
+
   return (
     <PageShell eyebrow="ESTIMATE" title="REPAIR ESTIMATE" back={back}>
       {demoPrices && <p className="text-sm font-semibold text-[var(--warn)]">Parts prices are demo data, not real listings.</p>}
@@ -90,6 +103,7 @@ export default function EstimatePage() {
           Range {money(totals.low)} – {money(totals.high)} {estimate.currency}
         </p>
         {saving && <Loading label="UPDATING..." />}
+        <LaborRate key={estimate.laborRate} rate={estimate.laborRate} currency={estimate.currency} disabled={saving} onSave={saveRate} />
       </Panel>
 
       <Panel title="Suggested offer">
