@@ -9,7 +9,7 @@
 - **Tech stack:** Next.js, TypeScript, Tailwind, SQLite, Claude API, Web Bluetooth (planned, see [PLAN.md](PLAN.md))
 - **Event:** AFTERLIFE hackathon, "Give old tech a second life"
 - **Demo:** _link to video or deployed app_
-- **Status:** backend API working in demo mode (appraisals, scan storage, VIN and recalls, AI diagnosis, parts, estimate, parts order CSV, share links, signed scan reports); UI screens in progress
+- **Status:** backend API working in demo mode (appraisals, scan storage, red flags and trade-in confidence, VIN and recalls, AI diagnosis, parts, estimate, parts order CSV, share links, signed scan reports); UI screens in progress
 
 ## Getting started
 

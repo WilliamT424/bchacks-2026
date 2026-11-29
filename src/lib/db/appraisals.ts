@@ -8,6 +8,7 @@ import { EstimateSchema, type Estimate } from "../estimate/estimate";
 import { OrderSchema, type Order } from "../order/order";
 import { SelectionSchema, type Selection } from "../order/selection";
 import { PartsResultListSchema, type PartsResult } from "../parts/types";
+import { confidenceForScan, type TradeInConfidence } from "../rules/confidence";
 import { ScanResultSchema, type ScanResult } from "../scan/types";
 import { getDb, type Db } from "./client";
 import { newAppraisalId } from "./ids";
@@ -56,6 +57,8 @@ export type AppraisalSummary = {
   vehicle: Pick<VehicleInfo, "year" | "make" | "model" | "trim"> | null;
   flagCounts: { high: number; medium: number; info: number };
   dtcCount: number;
+  // Trade-in Confidence chip (§16.6 S1); null before a scan.
+  confidence: TradeInConfidence | null;
 };
 
 export type AppraisalPatch = Partial<
@@ -141,6 +144,7 @@ export function listAppraisals(limit = 50, db: Db = getDb()): AppraisalSummary[]
         : null,
       flagCounts,
       dtcCount: new Set((a.scan?.dtcs ?? []).map((d) => d.code)).size,
+      confidence: a.scan ? confidenceForScan(a.scan, a.redFlags ?? []) : null,
     };
   });
 }

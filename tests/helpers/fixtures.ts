@@ -1,6 +1,7 @@
 // Shared test data built from the hero scenario (PLAN.md §9.2 cleared-jetta).
 import type { Appraisal } from "@/lib/db/appraisals";
-import type { RedFlag } from "@/lib/db/schemas";
+import { evaluate } from "@/lib/rules/redflags";
+import type { RedFlag } from "@/lib/rules/types";
 import { ScanResultSchema, type ScanResult } from "@/lib/scan/types";
 import heroScanJson from "../fixtures/scans/cleared-jetta.json";
 
@@ -16,25 +17,8 @@ export const heroVehicle = {
   source: "fixture" as const,
 };
 
-// What the rules engine (§11) would say about the hero car. The engine isn't built yet.
-export const heroRedFlags: RedFlag[] = [
-  {
-    id: "RF-PERMANENT-ONLY",
-    severity: "high",
-    title: "Hidden fault: P0420 still in memory",
-    dealerText: "P0420 is in permanent memory with no stored codes.",
-    customerText: "The warning light is off, but the car's computer still remembers a problem.",
-    evidence: [{ label: "Permanent code", value: "P0420" }],
-  },
-  {
-    id: "RF-CLEARED-RECENT",
-    severity: "high",
-    title: "Codes cleared 9 miles ago",
-    dealerText: "Distance since codes cleared: 15 km.",
-    customerText: "The car's fault memory was reset recently.",
-    evidence: [{ label: "Distance since codes cleared", value: "15 km (9 mi)" }],
-  },
-];
+// What the rules engine (§11) says about the hero car (no recalls, imperial units).
+export const heroRedFlags: RedFlag[] = evaluate(heroScan, { units: "imperial", recalls: [] });
 
 export function makeAppraisal(overrides: Partial<Appraisal> = {}): Appraisal {
   return {
