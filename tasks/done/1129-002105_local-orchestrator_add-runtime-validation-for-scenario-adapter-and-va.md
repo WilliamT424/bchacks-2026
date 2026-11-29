@@ -43,3 +43,6 @@ Create **`tests/unit/sim/validate.test.ts`** with at least these cases:
 
 ## Claimed
 By `desktop` at 2026-11-29 00:35.
+
+## Result
+Merged from `task/1129-002105_local-orchestrator_add-runtime-validation-for-scenario-adapter-and-va_003536` by `desktop`.
