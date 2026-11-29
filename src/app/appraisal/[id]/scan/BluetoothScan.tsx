@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
 import { ErrorState, Loading, PageShell, Panel, primaryButton, secondaryButton } from "@/components/ui";
+import { useWakeLock } from "@/components/useWakeLock";
 import { ERROR_CATALOG, scanErrorFor } from "@/lib/errors/catalog";
 import { DEFAULT_BLE_SERVICES, isWebBluetoothSupported, WebBluetoothTransport } from "@/lib/obd/transports/webbluetooth";
 import { runScan, ScanFailedError, type ScanEvent } from "@/lib/scan/orchestrator";
@@ -28,6 +29,8 @@ export function BluetoothScan({ extraServices }: { extraServices: Array<number |
   const resultRef = useRef<ScanResult | null>(null); // the latest scan, kept for resume and re-save
   const unsavedRef = useRef(false);
   const mounted = useRef(true);
+  // A sleeping phone can drop the Bluetooth link.
+  useWakeLock(phase === "connecting" || phase === "scanning");
 
   useEffect(() => {
     mounted.current = true;

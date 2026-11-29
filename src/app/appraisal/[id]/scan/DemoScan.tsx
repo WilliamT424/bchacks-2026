@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
 import { ErrorState, PageShell, secondaryButton } from "@/components/ui";
+import { useWakeLock } from "@/components/useWakeLock";
 import type { ScanResult } from "@/lib/scan/types";
 import { StepList, STEPS, type StepState } from "./StepList";
 
@@ -34,6 +35,8 @@ export function DemoScan({ scenarioId }: { scenarioId: string }) {
   const [done, setDone] = useState(0);
   const [error, setError] = useState<ApiFailure | null>(null);
   const [attempt, setAttempt] = useState(0);
+  // Keep the screen on from the start of a scan until it finishes or fails.
+  useWakeLock(!error && done < STEPS.length);
 
   const retry = useCallback(() => {
     setError(null);
