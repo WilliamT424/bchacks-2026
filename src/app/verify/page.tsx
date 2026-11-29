@@ -4,6 +4,7 @@ import { useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
 import { ErrorState, PageShell, Panel, secondaryButton } from "@/components/ui";
 import { VerifyBanner, type Verdict } from "@/components/VerifyBanner";
+import { TryToCheat } from "./TryToCheat";
 
 type SignedCopy = { payload: unknown; signature: string; kid: string };
 
@@ -93,6 +94,8 @@ export default function CheckCopyPage() {
           </>
         )}
       </div>
+
+      <TryToCheat />
     </PageShell>
   );
 }
