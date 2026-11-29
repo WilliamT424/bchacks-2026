@@ -297,6 +297,11 @@ scan and empty when the scan has none for it. The page explains each status it s
 `emissions` (`{ verdict, title, detail }`, null without a scan) says whether the car would pass the OBD part of an
 emissions test today (#120): `verdict` is `ready`, `not_ready`, `fail` (check-engine light on) or `unknown`. Show
 `EMISSIONS_NOTE` from `@/lib/rules/emissions` with it, since rules vary by province and state.
+
+`?lang=fr` (issue #53) returns `lang: "fr"` with the fixed text, red flags, headline, confidence label, urgency and
+self-test names in French. A red flag or headline that can't be matched to its stored English stays in English
+with `inEnglish: true` / `headlineInEnglish: true`. Text the AI or the dealer wrote (summary, explanations, repairs,
+cost lines, parts) is always English; the page marks it "en anglais". The page itself is `/r/<token>?lang=fr`.
 Errors: `404 not_found`, `410 expired`, `410 revoked`.
 
 ### GET /api/reports/:reportId · GET /api/report-key

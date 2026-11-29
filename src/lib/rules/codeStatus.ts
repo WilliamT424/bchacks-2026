@@ -21,6 +21,10 @@ export const CODE_STATUS: Record<DtcKind, { label: string; meaning: string }> = 
 export const CODE_STATUS_CAVEAT =
   "No status on its own shows what caused a code, which part has failed, or what anyone intended.";
 
+/** The wording of the status key, so the French report can pass its own. */
+export type CodeStatusCopy = { statuses: typeof CODE_STATUS; title: string; caveat: string };
+export const CODE_STATUS_COPY: CodeStatusCopy = { statuses: CODE_STATUS, title: "What the statuses mean", caveat: CODE_STATUS_CAVEAT };
+
 /** The statuses actually reported, once each, in a fixed order. Nothing is added for a status the car didn't give. */
 export function reportedStatuses(kinds: Iterable<DtcKind>): DtcKind[] {
   const seen = new Set(kinds);

@@ -11,10 +11,22 @@ const VERDICT = {
   unknown: { Icon: CircleHelp, color: "var(--text-muted)" },
 } as const;
 
-export function EmissionsReadiness({ verdict, title, detail }: { verdict: EmissionsVerdict; title: string; detail: string }) {
+export function EmissionsReadiness({
+  verdict,
+  title,
+  detail,
+  heading = "Emissions test",
+  note = EMISSIONS_NOTE,
+}: {
+  verdict: EmissionsVerdict;
+  title: string;
+  detail: string;
+  heading?: string;
+  note?: string;
+}) {
   const { Icon, color } = VERDICT[verdict];
   return (
-    <Panel title="Emissions test" note={EMISSIONS_NOTE}>
+    <Panel title={heading} note={note}>
       <div className="flex items-start gap-3.5">
         <Icon size={28} aria-hidden className="mt-px shrink-0" style={{ color }} />
         <div className="min-w-0">
