@@ -42,3 +42,6 @@ it("still rejects 8-digit values outside the 32-bit Bluetooth range", () => {
 
 ## Done when
 `npm run check` passes (typecheck + lint + all Vitest tests green), including the three new assertions above. The existing 16-bit and 128-bit tests still pass unchanged.
+
+## Claimed
+By `desktop` at 2026-11-29 00:50.
