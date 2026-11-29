@@ -33,6 +33,7 @@ test("demo car through to a verified signed report", async ({ page }) => {
   await page.getByRole("navigation", { name: "Appraisal steps" }).getByRole("link", { name: /Findings/ }).click();
   await page.getByRole("button", { name: "Create signed report" }).click();
   await expect(page.getByRole("img", { name: /QR code/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copy for your listing" })).toBeVisible();
   await page.getByRole("link", { name: "Open verify page" }).click();
 
   // Verify

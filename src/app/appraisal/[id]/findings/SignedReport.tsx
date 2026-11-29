@@ -6,6 +6,7 @@ import { useState } from "react";
 import { QrCode } from "@/components/QrCode";
 import { ReadOnlyNote } from "@/components/ReadOnlyNote";
 import { ErrorState, IconTile, Loading, Notice, Panel, Spinner, tintedButton } from "@/components/ui";
+import { ListingCopy } from "./ListingCopy";
 import type { Issued, SignedReportState } from "./useSignedReport";
 
 // An action row in an inset list: blue label with its icon, like the actions on an iOS contact card.
@@ -115,6 +116,9 @@ export function SignedReport({ state }: { state: SignedReportState }) {
                   Couldn&apos;t copy here. Press and hold the link above to copy it.
                 </p>
               )}
+            </li>
+            <li>
+              <ListingCopy key={report.reportId} payload={report.payload} url={report.url} className={actionRow} iconClassName={actionIcon} />
             </li>
             <li>
               <Link href={`/verify/${report.reportId}?print=1&from=${appraisalId}`} className={actionRow}>
