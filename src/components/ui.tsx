@@ -12,7 +12,8 @@ export const primaryButton = `inline-flex min-h-12 items-center justify-center g
 
 export const secondaryButton = `inline-flex min-h-12 items-center justify-center gap-2 rounded-[12px] border border-separator bg-surface-2 px-5 text-base font-semibold text-fg hover:border-line hover:bg-line ${pressable} ${disabled}`;
 
-const ghostBase = `inline-flex min-h-11 items-center justify-center gap-1.5 rounded-sm px-2 text-[15px] font-semibold hover:bg-surface-2 ${pressable} ${disabled}`;
+/** A text-only button without a colour, for when the colour comes from the caller (e.g. `text-bad`). */
+export const ghostBase = `inline-flex min-h-11 items-center justify-center gap-1.5 rounded-sm px-2 text-[15px] font-semibold hover:bg-surface-2 ${pressable} ${disabled}`;
 
 export const ghostButton = `${ghostBase} text-peach`;
 
@@ -211,6 +212,23 @@ export function SeverityBadge({ severity }: { severity: Severity }) {
     <Pill tone={tone} icon={<Icon size={14} aria-hidden />}>
       {label}
     </Pill>
+  );
+}
+
+const LIKELIHOOD = { low: 1, medium: 2, high: 3 } as const;
+
+/** Three segments plus a label, so likelihood never relies on colour alone. */
+export function LikelihoodMeter({ likelihood }: { likelihood: keyof typeof LIKELIHOOD }) {
+  const filled = LIKELIHOOD[likelihood];
+  return (
+    <span className="inline-flex items-center gap-2 whitespace-nowrap text-[13px] font-medium text-muted">
+      <span aria-hidden className="flex gap-0.5">
+        {[1, 2, 3].map((n) => (
+          <span key={n} className={`h-2 w-3 rounded-[2px] ${n <= filled ? "bg-peach" : "bg-line"}`} />
+        ))}
+      </span>
+      {likelihood.charAt(0).toUpperCase() + likelihood.slice(1)} likelihood
+    </span>
   );
 }
 
