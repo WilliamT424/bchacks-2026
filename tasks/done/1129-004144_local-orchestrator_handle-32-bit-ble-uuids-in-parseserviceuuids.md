@@ -45,3 +45,6 @@ it("still rejects 8-digit values outside the 32-bit Bluetooth range", () => {
 
 ## Claimed
 By `desktop` at 2026-11-29 00:50.
+
+## Result
+Merged from `task/1129-004144_local-orchestrator_handle-32-bit-ble-uuids-in-parseserviceuuids_005004` by `desktop`.

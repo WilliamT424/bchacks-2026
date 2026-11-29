@@ -31,6 +31,10 @@ export function parseServiceUuids(csv: string | undefined): Array<number | strin
     } else if (/^0000[0-9a-f]{4}$/i.test(uuid)) {
       const num = parseInt(uuid.slice(-4), 16);
       result.add(num);
+    } else if (/^[1-3][0-9a-f]{7}$/i.test(uuid)) {
+      // 32-bit Bluetooth SIG UUID (0x10000000 – 0x3FFFFFFF)
+      const num = parseInt(uuid, 16);
+      result.add(num);
     }
     // Invalid entries are ignored
   }

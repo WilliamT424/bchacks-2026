@@ -45,12 +45,29 @@ describe("parseServiceUuids", () => {
   });
 
   it("ignores 8-digit hex that is not a zero-padded 16-bit id", () => {
-    expect(parseServiceUuids("12345678")).toEqual([]);
+    // 0x99999999 is outside the 32-bit Bluetooth SIG range, so it must stay ignored
+    expect(parseServiceUuids("99999999")).toEqual([]);
   });
 
   it("still parses 128-bit UUIDs that begin with zero-padded octets", () => {
     expect(parseServiceUuids("00001800-0000-1000-8000-00805f9b34fb")).toEqual([
       "00001800-0000-1000-8000-00805f9b34fb",
     ]);
+  });
+
+  it("parses a 32-bit Bluetooth SIG UUID (e.g. 0x18000000)", () => {
+    const result = parseServiceUuids("18000000");
+    expect(result).toContain(0x18000000);
+  });
+
+  it("parses a 32-bit UUID with 0x prefix", () => {
+    const result = parseServiceUuids("0x20000000");
+    expect(result).toContain(0x20000000);
+  });
+
+  it("still rejects 8-digit values outside the 32-bit Bluetooth range", () => {
+    // 0x40000000 is outside the Bluetooth SIG 32-bit range
+    const result = parseServiceUuids("40000000");
+    expect(result).toHaveLength(0);
   });
 });
