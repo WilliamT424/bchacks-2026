@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
 import { ErrorState, Loading, PageShell, Panel, secondaryButton } from "@/components/ui";
+import { useWakeLock } from "@/components/useWakeLock";
 import type { ScanResult } from "@/lib/scan/types";
 
 // The visible steps of PLAN.md §10.1, with the ids a scan failure reports.
@@ -47,6 +48,8 @@ function Scan() {
   const [done, setDone] = useState(0);
   const [error, setError] = useState<ApiFailure | null>(null);
   const [attempt, setAttempt] = useState(0);
+  // Keep the screen on from the start of a scan until it finishes or fails.
+  useWakeLock(Boolean(scenarioId) && !error && done < STEPS.length);
 
   const retry = useCallback(() => {
     setError(null);
