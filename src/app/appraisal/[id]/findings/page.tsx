@@ -1,13 +1,15 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
+import { speedText, tempText } from "@/components/format";
 import { CodeChip, ErrorState, Loading, PageShell, Panel, primaryButton, secondaryButton, SeverityBadge, severityColor, Stat } from "@/components/ui";
 import type { Appraisal } from "@/lib/db/appraisals";
 import type { TradeInConfidence } from "@/lib/rules/confidence";
-import { distanceText, odometerText } from "@/lib/rules/format";
+import { distanceText, odometerText, voltsText } from "@/lib/rules/format";
 import { MONITOR_PLAIN, plainForCode } from "@/lib/rules/plain";
 import type { RedFlag, Units } from "@/lib/rules/types";
 import { MONITOR_NAMES, type ScanResult } from "@/lib/scan/types";
@@ -28,8 +30,11 @@ function RedFlagCard({ flag, scan, units }: { flag: RedFlag; scan: ScanResult; u
       <h3 className="mt-2 text-lg font-semibold">{flag.title}</h3>
       <p className="mt-1 text-sm leading-6 text-[var(--text-muted)]">{flag.dealerText}</p>
       {flag.evidence.length > 0 && (
-        <details className="mt-2">
-          <summary className="flex min-h-11 cursor-pointer items-center font-mono-code text-xs tracking-wider">EVIDENCE</summary>
+        <details className="group mt-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-mono-code text-xs tracking-wider underline [&::-webkit-details-marker]:hidden">
+            SHOW EVIDENCE
+            <ChevronDown size={16} aria-hidden className="transition-transform group-open:rotate-180" />
+          </summary>
           <dl className="space-y-1 text-sm">
             {flag.evidence.map((e) => (
               <div key={e.label} className="flex flex-wrap justify-between gap-x-4">
@@ -94,6 +99,12 @@ export default function FindingsPage() {
   });
   const live = scan.live;
   const volts = live.moduleV ?? scan.adapter.voltage;
+  const frame = scan.freezeFrame?.dtc ? scan.freezeFrame : null;
+  const snapshot: Array<[string, string]> = [];
+  if (frame?.speedKph !== undefined) snapshot.push(["SPEED", speedText(frame.speedKph, units)]);
+  if (frame?.rpm !== undefined) snapshot.push(["RPM", String(Math.round(frame.rpm))]);
+  if (frame?.coolantC !== undefined) snapshot.push(["COOLANT", tempText(frame.coolantC, units)]);
+  if (frame?.loadPct !== undefined) snapshot.push(["ENGINE LOAD", `${Math.round(frame.loadPct)}%`]);
 
   return (
     <PageShell
@@ -148,6 +159,9 @@ export default function FindingsPage() {
       )}
 
       <Panel title="Fault codes">
+        <p className="mb-3 text-sm">
+          Check-engine light: <strong>{scan.mil.on ? "on" : "off"}</strong> at the time of this scan.
+        </p>
         {scan.dtcs.length === 0 ? (
           <p className="text-[var(--text-muted)]">No fault codes reported.</p>
         ) : (
@@ -162,6 +176,17 @@ export default function FindingsPage() {
           </ul>
         )}
       </Panel>
+
+      {snapshot.length > 0 && (
+        <Panel title="Snapshot with the code">
+          <p className="mb-3 text-sm text-[var(--text-muted)]">What the car recorded when it set {scan.freezeFrame?.dtc}.</p>
+          <dl className="grid grid-cols-2 gap-3">
+            {snapshot.map(([label, value]) => (
+              <Stat key={label} label={label} value={value} />
+            ))}
+          </dl>
+        </Panel>
+      )}
 
       <Panel title="Self-tests">
         {monitors.length === 0 ? (
@@ -180,8 +205,8 @@ export default function FindingsPage() {
 
       <Panel title="Live data">
         <dl className="grid grid-cols-2 gap-3">
-          <Stat label="BATTERY / CHARGING" value={volts === null ? "Not reported" : `${volts} V`} />
-          <Stat label="COOLANT" value={live.coolantC === undefined ? "Not reported" : `${live.coolantC} °C`} />
+          <Stat label="BATTERY / CHARGING" value={volts === null ? "Not reported" : voltsText(volts)} />
+          <Stat label="COOLANT" value={live.coolantC === undefined ? "Not reported" : tempText(live.coolantC, units)} />
           <Stat label="RPM" value={live.rpm === undefined ? "Not reported" : String(live.rpm)} />
           <Stat label="ENGINE RUNNING" value={scan.engineRunning === null ? "Not reported" : scan.engineRunning ? "Yes" : "No"} />
         </dl>
