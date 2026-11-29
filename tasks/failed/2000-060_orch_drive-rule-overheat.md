@@ -90,3 +90,37 @@ describe("checkOverheat", () => {
 
 ## Claimed
 By `laptop-a` at 2026-11-28 18:38.
+
+## Result
+Code is on `task/2000-060_orch_drive-rule-overheat_183840`. Worker: `laptop-a`.
+
+```
+
+up to date in 2s
+
+> trade-in-truth@0.1.0 check
+> npm run typecheck && npm run lint && npm run test
+
+
+> trade-in-truth@0.1.0 typecheck
+> tsc --noEmit
+
+src/lib/drive/rules/overheat.ts(8,24): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+check failed: npm run check
+
+```
+
+End of the Cline output:
+
+```
+[2m.[0m
+[36m[run_commands][0m Get-ChildItem -Path 'C:\Users\William\Desktop\BCHacks 26\bchacks-2026\src' -Filter '*.ts' | Select-String -Pattern '^...
+   [90m⎿ [0m[32mok[0m
+[2m[thinking] [0m[2mLet[0m[2m me[0m[2m try[0m[2m a[0m[2m different[0m[2m approach[0m[2m and[0m[2m search[0m[2m for[0m[2m files[0m[2m that[0m[2m import[0m[2m from[0m[2m the[0m[2m lib[0m[2m directory[0m[2m to[0m[2m understand[0m[2m how[0m[2m modules[0m[2m are[0m[2m imported[0m[2m.[0m
+[36m[run_commands][0m Get-ChildItem -Path 'C:\Users\William\Desktop\BCHacks 26\bchacks-2026\src' -Filter '*.ts' | Select-String -Pattern '^...
+   [90m⎿ [0m[32mok[0m
+[2m[thinking] [0m[2mLet[0m[2m me[0m[2m try[0m[2m a[0m[2m different[0m[2m approach[0m[2m and[0m[2m search[0m[2m for[0m[2m files[0m[2m that[0m[2m import[0m[2m from[0m[2m the[0m[2m lib[0m[2m directory[0m[2m to[0m[2m understand[0m[2m how[0m[2m modules[0m[2m are[0m[2m imported[0m[2m.[0m
+[36m[run_commands][0m Get-ChildItem -Path 'C:\Users\William\Desktop\BCHacks 26\bchacks-2026\src' -Filter '*.ts' | Select-String -Pattern '^...
+[2m[abort] aborted by another client[0m
+```
