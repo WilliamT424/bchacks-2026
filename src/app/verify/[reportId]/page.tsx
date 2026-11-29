@@ -1,5 +1,6 @@
 "use client";
 
+import { ShieldCheck } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
@@ -54,27 +55,33 @@ export default function VerifyPage() {
       title="Report check"
       subtitle="A public verification page for this vehicle scan. Check whether the report is unchanged since it was signed."
     >
-      <section className="report-light report-check-surface space-y-6 rounded-lg bg-bg p-4 text-fg shadow-[0_18px_48px_rgba(0,0,0,0.28)] sm:p-6">
       {error && <ErrorState error={error} onRetry={load} />}
       {!result && !error && <Loading label="Checking the signature…" />}
       {result && (
         <>
-          <VerifyBanner verdict={result.verdict} scannedAt={result.report?.scannedAt} />
-          {result.report && (
-            <p className="px-1 text-[15px] leading-6 text-muted">
-              {result.checkedOnDevice ? "Checked by your device and by the server." : "Checked by the server."} A pass means the report
-              has not changed since it was signed. It is not a mechanical inspection.
-            </p>
-          )}
+          <section aria-label="Result" className="space-y-2">
+            <VerifyBanner verdict={result.verdict} scannedAt={result.report?.scannedAt} />
+            {result.report && (
+              <p className="flex items-start gap-2 px-4 text-[13px] leading-[18px] text-muted">
+                <ShieldCheck size={16} aria-hidden className="mt-px shrink-0" />
+                <span>
+                  {result.checkedOnDevice ? "Checked by your device and by the server." : "Checked by the server."} A pass means the report
+                  has not changed since it was signed. It is not a mechanical inspection.
+                </span>
+              </p>
+            )}
+          </section>
           {result.report && result.verdict.status !== "verified" && (
             <Notice tone="bad">Do not rely on the details below: they did not pass the check.</Notice>
           )}
           {result.report && result.verdict.status === "verified" && <SaveAsPdf reportId={reportId} />}
           {result.report && result.verdict.status === "verified" && (
-            <Panel title="What to ask the seller">
-              <ul className="list-disc space-y-2 pl-5 text-[15px] leading-6 marker:text-faint">
+            <Panel title="What to ask the seller" flush>
+              <ul className="ios-rows">
                 {sellerQuestions(result.report).map((q) => (
-                  <li key={q}>{q}</li>
+                  <li key={q} className="px-4 py-3 text-[17px] leading-[22px]">
+                    {q}
+                  </li>
                 ))}
               </ul>
             </Panel>
@@ -82,7 +89,6 @@ export default function VerifyPage() {
           {result.report && <ReportFacts report={result.report} />}
         </>
       )}
-      </section>
     </PageShell>
   );
 }

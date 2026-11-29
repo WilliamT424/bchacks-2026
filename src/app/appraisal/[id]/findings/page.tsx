@@ -1,6 +1,16 @@
 "use client";
 
-import { Car, ChevronRight, CircleCheck, CircleDashed, QrCode as QrCodeIcon, RotateCcw } from "lucide-react";
+import {
+  Car,
+  ChevronDown,
+  CircleCheck,
+  CircleDashed,
+  OctagonAlert,
+  QrCode as QrCodeIcon,
+  RotateCcw,
+  ShieldCheck,
+  TriangleAlert,
+} from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -11,7 +21,9 @@ import {
   CodeChip,
   ErrorState,
   ghostButton,
+  IconTile,
   Loading,
+  navButton,
   Notice,
   PageShell,
   Panel,
@@ -20,15 +32,16 @@ import {
   Row,
   Rows,
   secondaryButton,
+  SectionHeader,
   SeverityBadge,
-  severityColor,
   StatTile,
+  tintedButton,
   VinDisplay,
 } from "@/components/ui";
 import { UnsavedScanOffer } from "@/components/UnsavedScanOffer";
 import type { Appraisal } from "@/lib/db/appraisals";
 import type { TradeInConfidence } from "@/lib/rules/confidence";
-import { distanceText, odometerText, voltsText } from "@/lib/rules/format";
+import { distanceShort, odometerText, voltsText } from "@/lib/rules/format";
 import { MONITOR_PLAIN, plainForCode } from "@/lib/rules/plain";
 import type { RedFlag, Units } from "@/lib/rules/types";
 import { MONITOR_NAMES, type ScanResult } from "@/lib/scan/types";
@@ -37,11 +50,16 @@ import { VehicleForm } from "./VehicleForm";
 
 type Findings = Appraisal & { confidence: TradeInConfidence | null; units: Units };
 
+// Status is icon shape and a word as well as colour (severity is never colour alone).
 const MONITOR_STATE = {
   complete: { label: "Complete", Icon: CircleCheck, color: "var(--ok)" },
   incomplete: { label: "Not finished", Icon: CircleDashed, color: "var(--warn)" },
 } as const;
-const CONFIDENCE_TONE = { low: "bad", medium: "warn", high: "ok" } as const;
+const CONFIDENCE = {
+  low: { Icon: OctagonAlert, color: "var(--bad)" },
+  medium: { Icon: TriangleAlert, color: "var(--warn)" },
+  high: { Icon: ShieldCheck, color: "var(--ok)" },
+} as const;
 const KIND = {
   stored: { label: "Stored", tone: "warn" },
   pending: { label: "Pending", tone: "info" },
@@ -49,45 +67,79 @@ const KIND = {
 } as const;
 const NOT_REPORTED = "—";
 
+// "83 °C" → a big "83" and a small "°C", the way Health shows a reading.
+function reading(text: string): { value: string; unit?: string } {
+  const space = text.lastIndexOf(" ");
+  return space > 0 ? { value: text.slice(0, space), unit: text.slice(space + 1) } : { value: text };
+}
+
+// Rows with a hairline above, inset from the left like an iOS grouped list.
+const hairline = "ml-4 border-t-[0.5px] border-separator pr-4";
+
 function RedFlagCard({ flag, scan, units }: { flag: RedFlag; scan: ScanResult; units: Units }) {
   const km = scan.sinceCleared.distanceKm;
-  const hero = flag.id === "RF-CLEARED-RECENT" && km !== null ? distanceText(km, units) : null;
+  const hero = flag.id === "RF-CLEARED-RECENT" && km !== null ? reading(distanceShort(km, units)) : null;
   return (
-    <li className="overflow-hidden rounded-md border border-separator bg-surface shadow-card">
-      <div className="border-l-4 p-4" style={{ borderColor: severityColor(flag.severity) }}>
+    <li className="overflow-hidden rounded-lg bg-surface">
+      <div className="p-4">
         <SeverityBadge severity={flag.severity} />
-        {hero && <p className="font-silkscreen tnum mt-3 text-4xl uppercase text-peach">{hero}</p>}
-        <h3 className="mt-2 text-[17px] font-semibold leading-snug">{flag.title}</h3>
-        <p className="mt-1 text-[15px] leading-6 text-muted">{flag.dealerText}</p>
-        {flag.evidence.length > 0 && (
-          <details className="group mt-3">
-            <summary className={`${ghostButton} -ml-2 cursor-pointer`}>
-              <ChevronRight size={18} aria-hidden className="transition-transform duration-150 group-open:rotate-90" />
-              Evidence
-            </summary>
-            <dl className="mt-2 divide-y divide-separator rounded-sm bg-surface-2">
-              {flag.evidence.map((e) => (
-                <div key={e.label} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 px-3 py-2.5 text-[15px]">
-                  <dt className="text-muted">{e.label}</dt>
-                  <dd className="tnum font-medium">{e.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </details>
+        {hero && (
+          <p className="font-rounded tnum text-display mt-3 text-[48px] font-bold leading-[52px] tracking-tight">
+            {hero.value}
+            {hero.unit && <span className="ml-1.5 text-title2 font-semibold text-muted">{hero.unit}</span>}
+          </p>
         )}
+        <h3 className={`text-headline ${hero ? "mt-1" : "mt-2.5"}`}>{flag.title}</h3>
+        <p className="mt-1 text-[15px] leading-[21px] text-muted">{flag.dealerText}</p>
       </div>
+      {flag.evidence.length > 0 && (
+        <details className="group">
+          <summary className={`${hairline} flex min-h-12 cursor-pointer items-center justify-between gap-3 text-[17px] text-accent`}>
+            Evidence
+            <ChevronDown size={20} aria-hidden className="shrink-0 transition-transform duration-200 group-open:rotate-180" />
+          </summary>
+          <dl className="pb-1">
+            {flag.evidence.map((e) => (
+              <div key={e.label} className={`${hairline} flex items-baseline justify-between gap-4 py-3 text-[15px] leading-5`}>
+                <dt>{e.label}</dt>
+                <dd className="tnum text-right text-muted">{e.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      )}
     </li>
   );
 }
 
 function Count({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
-    <div className="flex flex-col-reverse px-2 py-3 text-center">
-      <dt className="mt-0.5 text-[13px] text-muted">{label}</dt>
-      <dd className="tnum text-2xl font-semibold tracking-tight" style={color ? { color } : undefined}>
+    <div className="flex flex-col-reverse justify-end rounded-md bg-surface-2 px-3 py-3">
+      <dt className="mt-0.5 text-[13px] leading-[18px] text-muted">{label}</dt>
+      <dd className="font-rounded tnum text-[28px] font-bold leading-8 tracking-tight" style={color ? { color } : undefined}>
         {value}
       </dd>
     </div>
+  );
+}
+
+function Confidence({ confidence }: { confidence: TradeInConfidence }) {
+  const { Icon, color } = CONFIDENCE[confidence.level];
+  return (
+    <>
+      <p className="text-[15px] font-semibold text-muted">Trade-in confidence</p>
+      <p className="font-rounded text-display mt-0.5 flex items-center gap-2 text-title1" style={{ color }}>
+        <Icon size={26} strokeWidth={2.25} aria-hidden className="shrink-0" />
+        {confidence.label}
+      </p>
+      {confidence.why.length > 0 && (
+        <ul className="mt-2.5 list-disc space-y-1 pl-5 text-[15px] leading-5 text-muted marker:text-faint">
+          {confidence.why.map((why) => (
+            <li key={why}>{why}</li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 
@@ -122,16 +174,22 @@ export default function FindingsPage() {
 
   if (!scan) {
     return (
-      <PageShell steps={{ appraisalId: id, current: "findings" }} title="No scan yet" back={home}>
+      <PageShell
+        steps={{ appraisalId: id, current: "findings" }}
+        title="No scan yet"
+        back={home}
+        footer={
+          <Link href={`/appraisal/${id}/connect`} className={primaryButton}>
+            Scan the car
+          </Link>
+        }
+      >
         {scanError && (
           <Notice tone="bad" role="alert">
             The last scan failed: {scanError.message} {scanError.action}
           </Notice>
         )}
         {unsaved}
-        <Link href={`/appraisal/${id}/connect`} className={`${primaryButton} w-full`}>
-          Scan the car
-        </Link>
       </PageShell>
     );
   }
@@ -175,7 +233,7 @@ export default function FindingsPage() {
       }
       back={home}
       action={
-        <Link href={`/appraisal/${id}/connect`} className={ghostButton}>
+        <Link href={`/appraisal/${id}/connect`} className={navButton}>
           <RotateCcw size={18} aria-hidden />
           Scan again
         </Link>
@@ -211,7 +269,7 @@ export default function FindingsPage() {
       {(!vehicle || editing) && (
         <Panel title="Enter the vehicle">
           {!vehicle && (
-            <p className="mb-3 text-[15px] leading-6 text-muted">
+            <p className="mb-4 text-[15px] leading-5 text-muted">
               The car didn&apos;t give a VIN we could use. Enter the vehicle to check recalls and name it on the report.
             </p>
           )}
@@ -225,7 +283,7 @@ export default function FindingsPage() {
               }}
             />
           ) : (
-            <button type="button" onClick={() => setEditing(true)} className={`${secondaryButton} w-full`}>
+            <button type="button" onClick={() => setEditing(true)} className={`${tintedButton} w-full`}>
               <Car size={20} aria-hidden />
               Enter vehicle details
             </button>
@@ -233,24 +291,9 @@ export default function FindingsPage() {
         </Panel>
       )}
 
-      <section aria-label="Summary" className="overflow-hidden rounded-md border border-separator bg-surface shadow-card">
-        {confidence && (
-          <div className="p-4">
-            <p className="text-[13px] font-medium text-muted">Trade-in confidence</p>
-            <p className="mt-1 flex items-center gap-2.5 text-[28px] font-bold tracking-tight">
-              <span aria-hidden className="h-3 w-3 rounded-full" style={{ background: `var(--${CONFIDENCE_TONE[confidence.level]})` }} />
-              {confidence.label}
-            </p>
-            {confidence.why.length > 0 && (
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-[15px] leading-6 text-muted marker:text-faint">
-                {confidence.why.map((why) => (
-                  <li key={why}>{why}</li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
-        <dl className={`grid grid-cols-3 divide-x divide-separator ${confidence ? "border-t border-separator" : ""}`}>
+      <section aria-label="Summary" className="rounded-lg bg-surface p-4">
+        {confidence && <Confidence confidence={confidence} />}
+        <dl className={`grid grid-cols-3 gap-2.5 ${confidence ? "mt-4" : ""}`}>
           <Count
             label={flags.length === 1 ? "Red flag" : "Red flags"}
             value={String(flags.length)}
@@ -267,7 +310,7 @@ export default function FindingsPage() {
 
       {flags.length > 0 && (
         <section>
-          <h2 className="mb-2 px-1 text-xl font-semibold tracking-tight">Red flags</h2>
+          <SectionHeader title="Red flags" aside={flags.length} />
           <ul className="space-y-3">
             {flags.map((flag) => (
               <RedFlagCard key={flag.id} flag={flag} scan={scan} units={units} />
@@ -298,7 +341,7 @@ export default function FindingsPage() {
         <Panel title="Snapshot with the code" note={`What the car recorded when it set ${scan.freezeFrame?.dtc}.`}>
           <dl className="grid grid-cols-2 gap-3">
             {snapshot.map(([label, value]) => (
-              <StatTile key={label} label={label} value={value} />
+              <StatTile key={label} label={label} {...reading(value)} />
             ))}
           </dl>
         </Panel>
@@ -313,27 +356,34 @@ export default function FindingsPage() {
         {supported.length === 0 ? (
           <p className="text-muted">This car did not report its self-tests.</p>
         ) : (
-          <ul className="divide-y divide-separator">
+          <Rows icons>
             {supported.map(({ name, state }) => {
               const { label, Icon, color } = MONITOR_STATE[state];
               return (
-                <li key={name} className="flex min-h-12 items-center justify-between gap-3 px-4 py-2.5">
-                  <span className="text-[16px]">{MONITOR_PLAIN[name].label}</span>
-                  <span className="flex items-center gap-1.5 whitespace-nowrap text-[15px]" style={{ color }}>
-                    <Icon size={18} aria-hidden />
-                    {label}
-                  </span>
-                </li>
+                <Row
+                  key={name}
+                  icon={
+                    <span className="flex w-[30px] justify-center" style={{ color }}>
+                      <Icon size={22} aria-hidden />
+                    </span>
+                  }
+                  label={MONITOR_PLAIN[name].label}
+                  value={
+                    <span className="text-[15px]" style={state === "incomplete" ? { color } : undefined}>
+                      {label}
+                    </span>
+                  }
+                />
               );
             })}
-          </ul>
+          </Rows>
         )}
       </Panel>
 
       <Panel title="Live data" note="“—” means this car didn't report it.">
         <dl className="grid grid-cols-2 gap-3">
-          <StatTile label="Battery / charging" value={volts === null ? NOT_REPORTED : voltsText(volts)} />
-          <StatTile label="Coolant" value={live.coolantC === undefined ? NOT_REPORTED : tempText(live.coolantC, units)} />
+          <StatTile label="Battery / charging" {...reading(volts === null ? NOT_REPORTED : voltsText(volts))} />
+          <StatTile label="Coolant" {...reading(live.coolantC === undefined ? NOT_REPORTED : tempText(live.coolantC, units))} />
           <StatTile
             label="Engine speed"
             value={live.rpm === undefined ? NOT_REPORTED : live.rpm.toLocaleString()}
@@ -357,7 +407,7 @@ export default function FindingsPage() {
             )}
             Verify recalls through the official Canadian database:{" "}
             <a
-              className="font-medium text-peach underline underline-offset-2"
+              className="font-medium text-accent underline underline-offset-2"
               href="https://recalls-rappels.canada.ca/en"
               target="_blank"
               rel="noreferrer"
@@ -381,19 +431,19 @@ export default function FindingsPage() {
                 label={<span className="font-semibold">{recall.component}</span>}
                 detail={
                   <>
-                    <span translate="no" className="font-mono-code">
+                    <span translate="no" className="font-mono-code text-[13px]">
                       {recall.campaignNumber}
                     </span>
                     {recall.source === "fixture" && " · Demo data"}
-                    <span className="mt-1 block text-[15px] leading-6">{recall.summary}</span>
+                    <span className="mt-1.5 block">{recall.summary}</span>
                     {recall.consequence && (
-                      <span className="mt-1 block text-[15px] leading-6 text-fg">
+                      <span className="mt-1.5 block text-fg">
                         <span className="font-semibold">Risk: </span>
                         {recall.consequence}
                       </span>
                     )}
                     {recall.remedy && (
-                      <span className="mt-1 block text-[15px] leading-6 text-fg">
+                      <span className="mt-1.5 block text-fg">
                         <span className="font-semibold">Remedy: </span>
                         {recall.remedy}
                       </span>
@@ -411,10 +461,20 @@ export default function FindingsPage() {
 
       <SignedReport appraisalId={id} />
 
-      <Link href={`/appraisal/${id}/drive`} className={`${secondaryButton} w-full`}>
-        <Car size={20} aria-hidden />
-        Test drive
-      </Link>
+      <Panel flush>
+        <Rows icons>
+          <Row
+            href={`/appraisal/${id}/drive`}
+            icon={
+              <IconTile>
+                <Car size={18} aria-hidden />
+              </IconTile>
+            }
+            label="Test drive"
+            detail="Record a drive and check it for problems."
+          />
+        </Rows>
+      </Panel>
     </PageShell>
   );
 }

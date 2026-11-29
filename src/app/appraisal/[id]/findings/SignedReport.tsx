@@ -1,11 +1,16 @@
 "use client";
 
-import { Check, Copy, FileText, FileJson, PenLine } from "lucide-react";
+import { Check, ChevronRight, Copy, FileJson, FileText, PenLine, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
 import { QrCode } from "@/components/QrCode";
-import { ErrorState, Notice, Panel, primaryButton, secondaryButton, Spinner } from "@/components/ui";
+import { ErrorState, IconTile, Notice, Panel, Spinner, tintedButton } from "@/components/ui";
+
+// An action row in an inset list: blue label with its icon, like the actions on an iOS contact card.
+const actionRow =
+  "flex min-h-[52px] w-full items-center gap-3.5 px-4 text-left text-[17px] text-accent transition-colors hover:bg-fill active:bg-surface-2";
+const actionIcon = "flex w-[30px] shrink-0 justify-center";
 
 type Issued = { reportId: string; url: string; payload: unknown; signature: string; kid: string };
 
@@ -51,53 +56,92 @@ export function SignedReport({ appraisalId }: { appraisalId: string }) {
     <Panel
       id="signed-report"
       title="Signed scan report"
-      note="Give the buyer or seller the QR code. It opens a page that shows whether this report changed since it was signed."
+      flush={!!report}
+      note={
+        <>
+          Give the buyer or seller the QR code. It opens a page that shows whether this report changed since it was signed.
+          {report && <span className="mt-1 block">The PDF is for reading. The data file is for the &ldquo;Check a copy&rdquo; page.</span>}
+        </>
+      }
     >
       {error && (
-        <div className="mb-4">
+        <div className={report ? "p-4 pb-0" : "mb-4"}>
           <ErrorState error={error} onRetry={create} />
         </div>
       )}
       {!report ? (
-        <button type="button" onClick={create} disabled={busy} className={`${primaryButton} w-full`}>
-          {busy ? <Spinner /> : <PenLine size={20} aria-hidden />}
-          {busy ? "Signing…" : "Create signed report"}
-        </button>
+        <>
+          <div className="flex items-center gap-3.5">
+            <IconTile color="var(--surface-3)">
+              <PenLine size={18} aria-hidden />
+            </IconTile>
+            <div className="min-w-0">
+              <p className="text-headline">Not signed yet</p>
+              <p className="text-[15px] leading-5 text-muted">Sign this scan to get a QR code and a link.</p>
+            </div>
+          </div>
+          <button type="button" onClick={create} disabled={busy} className={`${tintedButton} mt-4 w-full`}>
+            {busy ? <Spinner /> : <PenLine size={20} aria-hidden />}
+            {busy ? "Signing…" : "Create signed report"}
+          </button>
+        </>
       ) : (
-        <div className="flex flex-col items-center gap-4">
-          <div className="rounded-md bg-white p-3 shadow-card">
-            <QrCode text={report.url} label="QR code that opens the verification page for this report" />
+        <>
+          <div className="flex flex-col items-center gap-3 px-4 pb-4 pt-5">
+            <div className="rounded-md bg-white p-3">
+              <QrCode text={report.url} label="QR code that opens the verification page for this report" />
+            </div>
+            <p className="flex items-center gap-1.5 text-[15px] font-semibold text-ok">
+              <ShieldCheck size={18} aria-hidden />
+              Signed
+            </p>
+            <p translate="no" className="max-w-full break-all text-center font-mono-code text-[13px] leading-[18px] text-muted">
+              {report.url}
+            </p>
+            {/localhost|127\.0\.0\.1/.test(report.url) && (
+              <Notice tone="warn">
+                This link only opens on this phone. For another phone to scan it, the app has to be opened at a public HTTPS address.
+              </Notice>
+            )}
           </div>
-          <p translate="no" className="max-w-full break-all text-center font-mono-code text-[13px] text-muted">
-            {report.url}
-          </p>
-          {/localhost|127\.0\.0\.1/.test(report.url) && (
-            <Notice tone="warn">
-              This link only opens on this phone. For another phone to scan it, the app has to be opened at a public HTTPS address.
-            </Notice>
-          )}
-          <div className="grid w-full gap-3 sm:grid-cols-2">
-            <Link href={`/verify/${report.reportId}`} className={primaryButton}>
-              Open verify page
-            </Link>
-            <button type="button" onClick={() => copy(report.url)} className={secondaryButton}>
-              {copied ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}
-              {copied ? "Copied" : "Copy link"}
-            </button>
-            <Link href={`/verify/${report.reportId}?print=1`} className={secondaryButton}>
-              <FileText size={18} aria-hidden />
-              Save as PDF
-            </Link>
-            <button type="button" onClick={() => download(report)} className={secondaryButton}>
-              <FileJson size={18} aria-hidden />
-              Data file (.json)
-            </button>
-          </div>
-          <p className="text-center text-[13px] text-muted">The PDF is for reading. The data file is for the &ldquo;Check a copy&rdquo; page.</p>
+          <div className="ml-4 h-[0.5px] bg-separator" />
+          <ul className="ios-rows ios-rows-icons">
+            <li>
+              <Link href={`/verify/${report.reportId}`} className={actionRow}>
+                <span className={actionIcon}>
+                  <ShieldCheck size={22} aria-hidden />
+                </span>
+                <span className="flex-1">Open verify page</span>
+                <ChevronRight size={18} strokeWidth={2.5} aria-hidden className="-mr-1 shrink-0 text-faint opacity-70" />
+              </Link>
+            </li>
+            <li>
+              <button type="button" onClick={() => copy(report.url)} className={actionRow}>
+                <span className={actionIcon}>{copied ? <Check size={22} aria-hidden /> : <Copy size={22} aria-hidden />}</span>
+                {copied ? "Copied" : "Copy link"}
+              </button>
+            </li>
+            <li>
+              <Link href={`/verify/${report.reportId}?print=1`} className={actionRow}>
+                <span className={actionIcon}>
+                  <FileText size={22} aria-hidden />
+                </span>
+                Save as PDF
+              </Link>
+            </li>
+            <li>
+              <button type="button" onClick={() => download(report)} className={actionRow}>
+                <span className={actionIcon}>
+                  <FileJson size={22} aria-hidden />
+                </span>
+                Data file (.json)
+              </button>
+            </li>
+          </ul>
           <p className="sr-only" aria-live="polite">
             {copied ? "Link copied" : ""}
           </p>
-        </div>
+        </>
       )}
     </Panel>
   );
