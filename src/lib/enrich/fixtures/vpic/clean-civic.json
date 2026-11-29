@@ -1,0 +1,26 @@
+{
+  "_fixture": "FIXTURE: synthetic demo VIN, not a real vehicle. Shaped like a vPIC DecodeVinValues response.",
+  "Count": 1,
+  "Message": "FIXTURE data",
+  "SearchCriteria": "VIN:2HGFC2F55HH512345",
+  "Results": [
+    {
+      "ErrorCode": "0",
+      "VIN": "2HGFC2F55HH512345",
+      "ModelYear": "2017",
+      "Make": "HONDA",
+      "Model": "Civic",
+      "Trim": "LX",
+      "Series": "",
+      "BodyClass": "Sedan/Saloon",
+      "DriveType": "FWD/Front-Wheel Drive",
+      "DisplacementL": "2.0",
+      "EngineCylinders": "4",
+      "EngineModel": "2.0L I4",
+      "FuelTypePrimary": "Gasoline",
+      "ElectrificationLevel": "",
+      "TransmissionStyle": "CVT",
+      "PlantCountry": "UNITED STATES (USA)"
+    }
+  ]
+}

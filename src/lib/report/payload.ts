@@ -1,0 +1,109 @@
+// Signed scan report payload: what a buyer can check was not changed after the scan reached the
+// server. Facts from the car's own computer, never the customer's name, offer math only on request.
+// Pure (types only from server modules), so the browser can validate the shape too.
+import { z } from "zod/v4";
+import type { Appraisal } from "../db/appraisals";
+import { MonitorStateSchema } from "../scan/types";
+
+export const REPORT_PAYLOAD_VERSION = 1;
+
+const nullableNumber = z.number().nullable();
+
+export const SignedReportPayloadSchema = z.strictObject({
+  schemaVersion: z.literal(REPORT_PAYLOAD_VERSION),
+  reportId: z.string(),
+  issuedAt: z.string(),
+  scannedAt: z.string(),
+  appVersion: z.string(),
+  // true when the scan came from the built-in demo car, not a real vehicle.
+  demo: z.boolean(),
+  // Read from the engine computer (Mode 09). A typed VIN is kept apart and is not evidence.
+  vinFromEcu: z.string().nullable(),
+  vinEnteredByUser: z.string().nullable(),
+  vehicle: z.strictObject({ year: z.number(), make: z.string(), model: z.string(), trim: z.string().optional() }).nullable(),
+  units: z.enum(["imperial", "metric"]),
+  odometer: z.strictObject({ userKm: z.number(), pidKm: nullableNumber }),
+  mil: z.strictObject({ on: z.boolean(), dtcCount: z.number() }),
+  dtcs: z.strictObject({ stored: z.array(z.string()), pending: z.array(z.string()), permanent: z.array(z.string()) }),
+  monitors: z.record(z.string(), MonitorStateSchema),
+  resetEvidence: z.strictObject({
+    distanceSinceClearedKm: nullableNumber,
+    warmupsSinceCleared: nullableNumber,
+    minutesSinceCleared: nullableNumber,
+    distanceWithMilKm: nullableNumber,
+  }),
+  redFlags: z.array(
+    z.strictObject({
+      id: z.string(),
+      severity: z.enum(["high", "medium", "info"]),
+      title: z.string(),
+      evidence: z.array(z.strictObject({ label: z.string(), value: z.string() })),
+    }),
+  ),
+  scanComplete: z.boolean(),
+  offer: z
+    .strictObject({ currency: z.string(), base: z.number(), suggested: z.number(), deduction: z.number(), explanation: z.array(z.string()) })
+    .optional(),
+});
+export type SignedReportPayload = z.infer<typeof SignedReportPayloadSchema>;
+
+export type PayloadOptions = {
+  reportId: string;
+  issuedAt: string;
+  appVersion: string;
+  units: "imperial" | "metric";
+  showOffer: boolean;
+};
+
+const sortedUnique = (codes: string[]) => [...new Set(codes)].sort();
+
+// Fields are picked one by one: nothing from the appraisal rides along unless it's listed here.
+export function buildSignedPayload(appraisal: Appraisal, opts: PayloadOptions): SignedReportPayload {
+  const scan = appraisal.scan;
+  if (!scan) throw new Error("buildSignedPayload needs a scan");
+  const byKind = (kind: "stored" | "pending" | "permanent") => sortedUnique(scan.dtcs.filter((d) => d.kind === kind).map((d) => d.code));
+  const monitors: Record<string, z.infer<typeof MonitorStateSchema>> = {};
+  for (const [name, status] of Object.entries(scan.monitors)) if (status) monitors[name] = status.state;
+  const v = appraisal.vehicle;
+  const tradeIn = appraisal.estimate?.tradeIn;
+
+  const payload: SignedReportPayload = {
+    schemaVersion: REPORT_PAYLOAD_VERSION,
+    reportId: opts.reportId,
+    issuedAt: opts.issuedAt,
+    scannedAt: scan.finishedAt,
+    appVersion: opts.appVersion,
+    demo: scan.transport === "mock",
+    vinFromEcu: scan.vin.source === "obd" ? scan.vin.value : null,
+    vinEnteredByUser: scan.vin.source === "manual" ? scan.vin.value : null,
+    vehicle: v ? { year: v.year, make: v.make, model: v.model, ...(v.trim ? { trim: v.trim } : {}) } : null,
+    units: opts.units,
+    odometer: { userKm: appraisal.userOdometerKm, pidKm: scan.odometer.pidKm },
+    mil: { on: scan.mil.on, dtcCount: scan.mil.dtcCount },
+    dtcs: { stored: byKind("stored"), pending: byKind("pending"), permanent: byKind("permanent") },
+    monitors,
+    resetEvidence: {
+      distanceSinceClearedKm: scan.sinceCleared.distanceKm,
+      warmupsSinceCleared: scan.sinceCleared.warmups,
+      minutesSinceCleared: scan.sinceCleared.minutes,
+      distanceWithMilKm: scan.withMil.distanceKm,
+    },
+    redFlags: (appraisal.redFlags ?? []).map((r) => ({
+      id: r.id,
+      severity: r.severity,
+      title: r.title,
+      evidence: r.evidence.map((e) => ({ label: e.label, value: e.value })),
+    })),
+    scanComplete: scan.complete,
+  };
+  if (opts.showOffer && tradeIn && appraisal.estimate) {
+    payload.offer = {
+      currency: appraisal.estimate.currency,
+      base: tradeIn.base,
+      suggested: tradeIn.suggested,
+      deduction: tradeIn.deduction,
+      explanation: tradeIn.explanation,
+    };
+  }
+  return SignedReportPayloadSchema.parse(payload);
+}

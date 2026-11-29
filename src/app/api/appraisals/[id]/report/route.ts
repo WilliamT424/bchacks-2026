@@ -1,0 +1,19 @@
+// POST /api/appraisals/:id/report { showOffer? } → { reportId, url, payload, signature, kid }:
+// issues a tamper-evident signed scan report (docs/signed-report.md). Dealer route (APP_PIN gate).
+import { z } from "zod/v4";
+import { getAppraisal } from "@/lib/db/appraisals";
+import { issueSignedReport, VERIFY_PAGE_PATH } from "@/lib/report/issue";
+import { ApiError, handler, json, notFound, publicOrigin, readJson, requirePin } from "../../../_lib/http";
+
+const ReportBodySchema = z.object({ showOffer: z.boolean().default(false) });
+
+export const POST = handler<{ id: string }>(async (req, { id }) => {
+  requirePin(req);
+  const appraisal = getAppraisal(id);
+  if (!appraisal) throw notFound();
+  if (!appraisal.scan) throw new ApiError(409, "scan_required", "Scan the car before creating a signed report.");
+  const { showOffer } = await readJson(req, ReportBodySchema, { optional: true });
+
+  const report = issueSignedReport(appraisal, { showOffer });
+  return json({ ...report, url: `${publicOrigin(req)}${VERIFY_PAGE_PATH}/${report.reportId}` }, 201);
+});

@@ -9,7 +9,7 @@
 - **Tech stack:** Next.js, TypeScript, Tailwind, SQLite, Claude API, Web Bluetooth (planned, see [PLAN.md](PLAN.md))
 - **Event:** AFTERLIFE hackathon, "Give old tech a second life"
 - **Demo:** _link to video or deployed app_
-- **Status:** scaffolded with a placeholder home page; features not built yet
+- **Status:** backend API working in demo mode (appraisals, scan storage, VIN and recalls, AI diagnosis, parts, estimate, parts order CSV, share links, signed scan reports); UI screens in progress
 
 ## Getting started
 
@@ -20,6 +20,9 @@ npm install
 npm run dev      # start the app
 npm run check    # typecheck, lint, test
 ```
+
+In VS Code, open the folder (`code .`) and install the recommended extensions when asked: ESLint, Tailwind CSS IntelliSense, Vitest and Playwright.
+The workspace settings in `.vscode/` use the project's TypeScript, fix lint on save and keep LF line endings on Windows.
 
 If the project needs environment variables, list their names (never their values) in `.env.example`, then copy it to `.env`.
 
@@ -32,7 +35,12 @@ If the project needs environment variables, list their names (never their values
 | `DECISIONS.md` | Judgement calls and deviations from the plan |
 | `GOALS.md` | What the overnight planners should work toward |
 | `bots/` | Overnight agent loops ([setup guide](bots/README.md)) |
-| `tasks/` | Task queue: `todo/`, `done/`, `failed/` |
+| `tasks/` | Bot task queue: `todo/`, `done/`, `failed/` |
+| `tasks/frontend/` | UI backlog for the frontend developer (bots don't read it) |
+| `kb/` | Trouble-code knowledge base and part taxonomy |
+| `docs/` | Feature notes, e.g. [signed scan reports](docs/signed-report.md) |
+| `scripts/` | Human-run tools, e.g. the live AI eval (`npm run eval:ai`) |
+| `.claude/skills/` | Claude Code skills shared by the team (see Credits) |
 
 ## Documentation rules: every commit
 
@@ -103,3 +111,10 @@ Comment code only where the reason isn't obvious from reading it.
 ## Credits
 
 _List third-party libraries, APIs, datasets, assets, and AI tools used. Hackathons often require this._
+
+- [Anthropic Claude API](https://docs.claude.com) via `@anthropic-ai/sdk`: diagnosis and parts search (live mode)
+- [NHTSA vPIC](https://vpic.nhtsa.dot.gov/api/) VIN decoding and [NHTSA recalls](https://api.nhtsa.gov/recalls/recallsByVehicle) API (live mode)
+- SQLite via `better-sqlite3` and `drizzle-orm`; validation with `zod`
+- Claude Code skills in `.claude/skills/`, copied unchanged:
+  - `webapp-testing` from [anthropics/skills](https://github.com/anthropics/skills) (commit e4bb5d9, Apache-2.0, licence in the folder)
+  - `vercel-react-best-practices` and `web-design-guidelines` from [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) (commit 5a37a63, MIT)
