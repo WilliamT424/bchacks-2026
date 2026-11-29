@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
-import { CodeChip, ErrorState, Loading, PageShell, Panel, primaryButton, SeverityBadge, severityColor, Stat } from "@/components/ui";
+import { CodeChip, ErrorState, Loading, PageShell, Panel, primaryButton, secondaryButton, SeverityBadge, severityColor, Stat } from "@/components/ui";
 import type { Appraisal } from "@/lib/db/appraisals";
 import type { TradeInConfidence } from "@/lib/rules/confidence";
 import { distanceText, odometerText } from "@/lib/rules/format";
@@ -125,9 +125,16 @@ export default function FindingsPage() {
         </Panel>
       )}
 
-      <a href="#signed-report" className={`${primaryButton} w-full`}>
-        SIGNED REPORT AND QR CODE ↓
-      </a>
+      <div className="space-y-3">
+        {scan.dtcs.length > 0 && (
+          <Link href={`/appraisal/${id}/diagnosis`} className={`${primaryButton} w-full`}>
+            SEE LIKELY REPAIRS & PARTS →
+          </Link>
+        )}
+        <a href="#signed-report" className={`${scan.dtcs.length > 0 ? secondaryButton : primaryButton} w-full`}>
+          SIGNED REPORT AND QR CODE ↓
+        </a>
+      </div>
 
       {redFlags && redFlags.length > 0 && (
         <section>
