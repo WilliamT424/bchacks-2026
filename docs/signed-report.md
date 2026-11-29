@@ -53,6 +53,14 @@ public key (`GET /api/report-key`), and checks the signature itself. An edited c
   makes faking harder, not impossible: a modified app could fake the log as well as the values.
 - Demo-car scans are signed too, but carry `demo: true` so the verify page can say so.
 
+## Codes that couldn't be read
+
+A finished scan with an error in the `mil` step (warning light or trouble codes not fully read) gets the red flag
+`RF-CODES-UNREAD`, "Some checks couldn't be read". The signed payload records it as that flag in `redFlags`, so the
+payload shape is unchanged and older reports still verify. The verify page, listing text, link card, handover
+comparison and repair comparison read the flag and don't claim there are no codes or that a code has gone away.
+Limit: a report signed from a scan whose red flags were stored before this rule existed doesn't carry it.
+
 ## Listing summary
 
 **Copy for your listing** on the signed report panel shares (or copies) two lines built only from the signed payload

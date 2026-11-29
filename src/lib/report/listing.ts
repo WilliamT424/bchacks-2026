@@ -2,11 +2,13 @@
 // customer name. There are no options to leave facts out: a recent reset or a partial scan is always stated.
 // Wording follows src/lib/rules/copy.ts: it reports what the scan read and never calls a car good or perfect.
 import { APP_NAME } from "../brand";
+import { flaggedCodesUnread } from "../rules/unread";
 import type { SignedReportPayload } from "./payload";
 
 export function listingSummary(report: SignedReportPayload, verifyUrl: string): string {
   const { dtcs, monitors, resetEvidence: reset, redFlags, mil, scanComplete, demo, scannedAt } = report;
   const flagged = (id: string) => redFlags.some((f) => f.id === id);
+  const unread = flaggedCodesUnread(redFlags);
 
   const codes = [...new Set([...dtcs.stored, ...dtcs.pending, ...dtcs.permanent])].sort();
   const tests = Object.values(monitors).filter((state) => state !== "unsupported");
@@ -18,7 +20,8 @@ export function listingSummary(report: SignedReportPayload, verifyUrl: string): 
 
   const facts = [
     ...(scanComplete ? [] : ["scan incomplete"]),
-    codes.length ? `fault ${codes.length === 1 ? "code" : "codes"} ${codes.join(", ")}` : scanComplete ? "no fault codes" : "no fault codes read",
+    ...(unread ? ["some checks couldn't be read"] : []),
+    codes.length ? `fault ${codes.length === 1 ? "code" : "codes"} ${codes.join(", ")}` : scanComplete && !unread ? "no fault codes" : "no fault codes read",
     ...(mil.on ? ["check-engine light on"] : []),
     tests.length ? `${complete} of ${tests.length} self-tests complete` : "self-tests not reported",
     flagged("RF-CLEARED-RECENT")

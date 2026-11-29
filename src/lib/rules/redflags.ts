@@ -6,6 +6,7 @@ import { clearedPermanentCustomer, clearedPermanentDealer, COPY, CONFIDENCE_COPY
 import { distanceEvidence, formatInt, minutesText, odometerText, voltsText } from "./format";
 import { MONITOR_PLAIN } from "./plain";
 import { DEFAULT_RULES_CONFIG, SEVERITY_RANK, type Evidence, type RedFlag, type RedFlagId, type RulesConfig, type Severity } from "./types";
+import { codesUnread } from "./unread";
 
 // Fixed thresholds from §11. CLEARED_KM_THRESHOLD is configurable (RulesConfig.clearedKmThreshold).
 export const THRESHOLDS = {
@@ -196,6 +197,16 @@ export function evaluate(scan: ScanResult, ctx: EvaluateContext = {}): RedFlag[]
     );
   }
 
+  // RF-CODES-UNREAD
+  if (codesUnread(scan)) {
+    flags.push(
+      flag("RF-CODES-UNREAD", "info", FLAG_COPY.codesUnread.title(), FLAG_COPY.codesUnread.dealer(), FLAG_COPY.codesUnread.customer(), [
+        { label: "Warning light and trouble codes", value: "Not fully read" },
+        ...scan.errors.filter((e) => e.step === "mil").map((e) => ({ label: "Problem (mil)", value: e.message })),
+      ]),
+    );
+  }
+
   // RF-RECALLS
   const recalls = ctx.recalls?.length ?? 0;
   if (recalls > 0) {
@@ -236,11 +247,15 @@ export function scanHeadline(scan: ScanResult, flags: readonly RedFlag[], units:
     return { dealer: clearedPermanentDealer(reset, permanent, units), customer: clearedPermanentCustomer(permanent) };
   }
   const serious = flags.some((f) => f.severity !== "info");
-  if (!serious && scan.dtcs.length === 0 && incompleteMonitors(scan).incomplete.length === 0 && scan.complete) {
+  if (!serious && scan.dtcs.length === 0 && incompleteMonitors(scan).incomplete.length === 0 && scan.complete && !codesUnread(scan)) {
     return { dealer: COPY.cleanCar, customer: COPY.cleanCar };
   }
   const top = [...flags].sort((a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity])[0];
   const stored = codesOf(scan, "stored");
+  // Checked on the scan itself, so flags stored before this rule existed can't give the clean-car line either.
+  if (codesUnread(scan) && !serious && stored.length === 0) {
+    return { dealer: FLAG_COPY.codesUnread.title(), customer: COPY.codesUnread };
+  }
   if (stored.length > 0 && (!top || top.severity === "info")) {
     return {
       dealer: CONFIDENCE_COPY.storedCodes(stored),

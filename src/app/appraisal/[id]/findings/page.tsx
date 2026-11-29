@@ -48,6 +48,7 @@ import { emissionsReadiness } from "@/lib/rules/emissions";
 import { distanceShort, odometerText, voltsText } from "@/lib/rules/format";
 import { MONITOR_PLAIN, plainForCode } from "@/lib/rules/plain";
 import type { RedFlag, Units } from "@/lib/rules/types";
+import { codesUnread } from "@/lib/rules/unread";
 import { MONITOR_NAMES, type ScanResult } from "@/lib/scan/types";
 import { DoorVin } from "./DoorVin";
 import { Photos } from "./Photos";
@@ -229,6 +230,7 @@ export default function FindingsPage() {
   const live = scan.live;
   const volts = live.moduleV ?? scan.adapter.voltage;
   const hasCodes = scan.dtcs.length > 0;
+  const unread = codesUnread(scan);
   const frame = scan.freezeFrame?.dtc ? scan.freezeFrame : null;
   const snapshot: Array<[string, string]> = [];
   if (frame?.speedKph !== undefined) snapshot.push(["Speed", speedText(frame.speedKph, units)]);
@@ -284,10 +286,11 @@ export default function FindingsPage() {
     >
       {unsaved}
 
-      {(scan.transport === "mock" || !scan.complete) && (
+      {(scan.transport === "mock" || !scan.complete || unread) && (
         <div className="space-y-2">
           {scan.transport === "mock" && <Notice tone="warn">Demo data, not a real vehicle.</Notice>}
           {!scan.complete && <Notice tone="warn">Partial scan: some checks did not run.</Notice>}
+          {unread && <Notice tone="warn">Some checks couldn&apos;t be read. Scan the car again.</Notice>}
         </div>
       )}
 
@@ -331,7 +334,7 @@ export default function FindingsPage() {
           />
           <Count
             label={scan.dtcs.length === 1 ? "Fault code" : "Fault codes"}
-            value={String(scan.dtcs.length)}
+            value={unread && !hasCodes ? NOT_REPORTED : String(scan.dtcs.length)}
             color={scan.dtcs.length > 0 ? "var(--warn)" : undefined}
           />
           <Count label="Self-tests done" value={supported.length ? `${completeCount}/${supported.length}` : NOT_REPORTED} />
@@ -351,9 +354,9 @@ export default function FindingsPage() {
 
       <Panel title="Fault codes" aside={scan.dtcs.length || undefined} note="The check-engine light is as it was during this scan." flush>
         <Rows>
-          <Row label="Check-engine light" value={<Pill tone={scan.mil.on ? "bad" : "neutral"}>{scan.mil.on ? "On" : "Off"}</Pill>} />
+          <Row label="Check-engine light" value={<Pill tone={scan.mil.on ? "bad" : "neutral"}>{scan.mil.on ? "On" : unread ? "Not confirmed" : "Off"}</Pill>} />
           {!hasCodes ? (
-            <Row label={<span className="text-muted">No fault codes reported.</span>} />
+            <Row label={<span className="text-muted">{unread ? "Fault codes weren't fully read." : "No fault codes reported."}</span>} />
           ) : (
             scan.dtcs.map((dtc) => (
               <Row

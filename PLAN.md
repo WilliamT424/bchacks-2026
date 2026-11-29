@@ -637,10 +637,11 @@ type RedFlag = { id: string; severity: Severity; title: string; dealerText: stri
 | `RF-ODO-MISMATCH` | odometer PID available and abs(pid − user) > max(500 km, 2 % of user) | **high** | "Odometer mismatch" | "The mileage stored in the engine computer ({pid}) doesn't match the dashboard reading ({user})." |
 | `RF-BATTERY` | engine off & V < 12.2 → "Battery low"; running & V < 13.0 → "Not charging properly"; running & V > 15.0 → "Over-charging" | **medium** | as named | "The battery/charging system reading was {v} V, outside the normal range." |
 | `RF-NETWORK` | any U-code | **medium** | "Network communication fault" | "Some of the car's computers aren't talking to each other properly. Often wiring." |
+| `RF-CODES-UNREAD` | `scan.complete` and an error in the `mil` step | **info** | "Some checks couldn't be read" | "Some checks couldn't be read, so the warning light or trouble codes may be missing. Ask for a second scan." Never shows the clean-car headline. |
 | `RF-RECALLS` | ≥1 recall for make/model/year | **info** | "{n} recall(s) for this model" | "There are {n} safety recalls for this model and year. They may already have been fixed. Check with the manufacturer using the VIN." |
 | `RF-SCAN-INCOMPLETE` | `scan.complete === false` | **info** | "Scan incomplete" | "We couldn't finish every check." |
 
-**Trade-in Confidence** (`confidence.ts`): **Low** if any high flag; **Medium** if any medium flag or any stored DTC; **High** otherwise. Always shown together with "why" (the top 2 reasons).
+**Trade-in Confidence** (`confidence.ts`): **Low** if any high flag; **Medium** if any medium flag or any stored DTC; **High** otherwise (never High for an unfinished scan or with `RF-CODES-UNREAD`). Always shown together with "why" (the top 2 reasons).
 
 **Units:** all copy goes through `units.ts` (`UNITS=imperial|metric`). In imperial mode, 15 km shows as "9 miles".
 
