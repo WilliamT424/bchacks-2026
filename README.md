@@ -90,7 +90,7 @@ follow the address the phone used (the `x-forwarded-host` header).
 | `src/lib/errors/` | The error catalog: codes, HTTP statuses, messages and actions (pure) |
 | `src/lib/report/` | Signed scan reports: payload, signing, verify states, browser check |
 | `src/lib/{db,ai,enrich,parts}` | Server only: SQLite, AI diagnosis, VIN and recalls, parts finder |
-| `src/lib/{estimate,order}` | Estimate and parts-order math (pure) |
+| `src/lib/{estimate,order}` | Estimate, vehicle value estimate and parts-order math (pure) |
 | `src/lib/{obd,sim,scan}` | OBD layer, mock car and scan orchestrator (bots); `scan/types.ts` is the ScanResult schema |
 | `tests/` | Vitest unit and integration tests, fixtures and helpers |
 | `.claude/skills/` | Claude Code skills shared by the team (see Credits) |

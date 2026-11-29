@@ -7,6 +7,7 @@
 // reserve as their own lines.
 import { z } from "zod/v4";
 import type { Cause, Diagnosis, Finding } from "../ai/schemas";
+import type { ValueEstimate } from "./value";
 
 export type Money = { amount: number; currency: string };
 
@@ -41,6 +42,8 @@ export type EstimateInput = {
   selectedCauses?: string[];
   overrides?: Record<string, NeedOverride>;
   baseValue?: number | null;
+  // Used only when baseValue is missing (the owner didn't enter one). Marks the trade-in as estimated.
+  valueEstimate?: ValueEstimate | null;
   settings: EstimateSettings;
 };
 
@@ -59,7 +62,16 @@ export const EstimateSchema = z.object({
   lines: z.array(EstimateLineSchema),
   totals: z.object({ low: z.number(), expected: z.number(), high: z.number() }),
   tradeIn: z
-    .object({ base: z.number(), suggested: z.number(), deduction: z.number(), explanation: z.array(z.string()) })
+    .object({
+      base: z.number(),
+      suggested: z.number(),
+      deduction: z.number(),
+      explanation: z.array(z.string()),
+      // "estimated": the base value came from estimateVehicleValue(), not the owner. Absent = entered.
+      baseSource: z.enum(["entered", "estimated"]).optional(),
+      baseRange: z.object({ low: z.number(), high: z.number() }).optional(),
+      baseNotes: z.array(z.string()).optional(),
+    })
     .optional(),
 });
 export type EstimateLine = z.infer<typeof EstimateLineSchema>;
@@ -223,8 +235,10 @@ export function computeEstimate(input: EstimateInput): Estimate {
     totals: { low: fromCents(totals.low), expected: fromCents(totals.expected), high: fromCents(totals.high) },
   };
 
-  if (input.baseValue !== undefined && input.baseValue !== null) {
-    const base = cents(input.baseValue);
+  const entered = input.baseValue !== undefined && input.baseValue !== null;
+  const guess = !entered ? input.valueEstimate : null;
+  if (entered || guess) {
+    const base = cents(entered ? input.baseValue! : guess!.base);
     const suggested = Math.max(0, base - totals.expected);
     const deductions = [
       ...perFinding,
@@ -239,7 +253,14 @@ export function computeEstimate(input: EstimateInput): Estimate {
       base: fromCents(base),
       suggested: fromCents(suggested),
       deduction: fromCents(base - suggested),
-      explanation: deductions,
+      // Existing screens only render `explanation`, so an estimated base value is disclosed here too.
+      explanation: guess
+        ? [
+            `Base value is a rough estimate (${formatWhole(cents(guess.low), settings.currency)} to ${formatWhole(cents(guess.high), settings.currency)}): ${guess.explanation[0]}, ${guess.explanation[1]}. Enter a real value to replace it.`,
+            ...deductions,
+          ]
+        : deductions,
+      ...(guess && { baseSource: "estimated" as const, baseRange: { low: guess.low, high: guess.high }, baseNotes: guess.explanation }),
     };
   }
   return estimate;
