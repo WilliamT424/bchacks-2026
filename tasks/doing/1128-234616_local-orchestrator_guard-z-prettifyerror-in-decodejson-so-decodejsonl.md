@@ -33,3 +33,6 @@ Then use `formatZodError(parsed.error)` in the `StoredDataError` constructor. Th
 
 ## Done when
 `npm run check` passes (typecheck + lint + `vitest run tests/unit/db/json.test.ts` green). The new test file contains at least the six cases above and asserts `err instanceof StoredDataError` for every throw path.
+
+## Claimed
+By `desktop` at 2026-11-28 23:47.
