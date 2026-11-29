@@ -40,3 +40,6 @@ Create **one test file** `tests/unit/drive/rules/codesCameBack.test.ts` with thr
 
 ## Done when
 `npm run check` passes (typecheck + lint + vitest). The three test cases above are green. No other files are modified.
+
+## Claimed
+By `desktop` at 2026-11-29 00:46.
