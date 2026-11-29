@@ -34,3 +34,6 @@ describe("fetchJson input validation", () => {
 
 ## Done when
 `npm run check` passes (typecheck, lint, and the new test in `tests/unit/enrich/http.test.ts` is green). The test proves that a bad URL produces a `LookupUnavailableError` rather than an uncaught `TypeError`.
+
+## Claimed
+By `desktop` at 2026-11-29 00:26.
