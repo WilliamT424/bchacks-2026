@@ -66,3 +66,6 @@ Write these test groups:
 
 ## Done when
 `npm run check` passes (typecheck + lint + `vitest run tests/unit/ai/cache.test.ts` shows all tests green, 0 failures).
+
+## Claimed
+By `desktop` at 2026-11-29 01:00.
