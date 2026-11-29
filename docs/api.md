@@ -120,6 +120,23 @@ Newest 50: `200 { appraisals: AppraisalSummary[] }`, each
 
 Errors: `404 not_found`.
 
+### PATCH /api/appraisals/:id
+
+Corrects a mistake after the fact. Body: any of `{ userOdometerKm?: number (> 0, km), customerFirstName?: string | null,
+baseValueCents?: integer | null }`, at least one. `null` clears the name or value. `200` the updated appraisal, same
+shape as GET.
+- A new `userOdometerKm` is also written into the saved scan (`scan.odometer.userKm`) and the red flags are re-run,
+  so a false `RF-ODO-MISMATCH` from a typo goes away (and a real mismatch appears). Diagnosis, parts and estimate are kept.
+- A new `baseValueCents` refreshes a saved estimate and parts order, so the trade-in numbers match.
+- Reports already issued are not changed: a signed report keeps the reading it was signed with.
+
+Errors: `400 invalid_request` (also for an empty body), `404 not_found`.
+
+### DELETE /api/appraisals/:id
+
+`204`. Removes the appraisal for good. Its customer share links stop opening and its signed reports stop verifying
+(`report_not_found`), because they are deleted with it. `404 not_found`.
+
 ### PUT /api/appraisals/:id/scan
 
 Body: a `ScanResult` ([scan-format.md](scan-format.md)). The server validates it, decodes the VIN and looks up

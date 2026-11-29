@@ -74,10 +74,21 @@ export type AppraisalSummary = {
   confidence: TradeInConfidence | null;
 };
 
+// What PATCH /api/appraisals/:id may change (issue #25). null clears the optional ones.
+export const AppraisalEditSchema = z
+  .object({
+    userOdometerKm: NewAppraisalSchema.shape.userOdometerKm,
+    customerFirstName: z.string().trim().max(60).nullable(),
+    baseValueCents: z.number().int().nonnegative().max(10_000_000_000).nullable(),
+  })
+  .partial()
+  .refine((v) => Object.values(v).some((x) => x !== undefined), { message: "Send at least one field to change." });
+export type AppraisalEdit = z.infer<typeof AppraisalEditSchema>;
+
 export type AppraisalPatch = Partial<
   Pick<
     Appraisal,
-    "status" | "scenarioId" | "vehicle" | "scan" | "redFlags" | "recalls" | "diagnosis" | "parts" | "selection" | "estimate" | "order" | "scanError"
+    "userOdometerKm" | "customerFirstName" | "baseValueCents" | "status" | "scenarioId" | "vehicle" | "scan" | "redFlags" | "recalls" | "diagnosis" | "parts" | "selection" | "estimate" | "order" | "scanError"
   >
 >;
 
@@ -170,6 +181,9 @@ export function listAppraisals(limit = 50, db: Db = getDb()): AppraisalSummary[]
 // Applies a partial update. JSON fields are validated before anything is written.
 export function updateAppraisal(id: string, patch: AppraisalPatch, db: Db = getDb()): Appraisal | null {
   const set: Partial<Row> = { updatedAt: new Date().toISOString() };
+  if (patch.userOdometerKm !== undefined) set.userOdometerKm = patch.userOdometerKm;
+  if (patch.customerFirstName !== undefined) set.customerFirstName = patch.customerFirstName ? patch.customerFirstName : null;
+  if (patch.baseValueCents !== undefined) set.baseValueCents = patch.baseValueCents;
   if (patch.status !== undefined) set.status = patch.status;
   if (patch.scenarioId !== undefined) set.scenarioId = patch.scenarioId;
   if (patch.vehicle !== undefined) set.vehicleJson = encodeOrNull(VehicleInfoSchema, patch.vehicle);
@@ -184,4 +198,10 @@ export function updateAppraisal(id: string, patch: AppraisalPatch, db: Db = getD
   if (patch.scanError !== undefined) set.scanErrorJson = encodeOrNull(ScanErrorSchema, patch.scanError);
   const result = db.update(appraisals).set(set).where(eq(appraisals.id, id)).run();
   return result.changes > 0 ? getAppraisal(id, db) : null;
+}
+
+// Deletes the appraisal. Its share links and signed reports go with it (their foreign keys cascade), so
+// the links stop opening and the report ids stop verifying. Returns false if there was no such appraisal.
+export function deleteAppraisal(id: string, db: Db = getDb()): boolean {
+  return db.delete(appraisals).where(eq(appraisals.id, id)).run().changes > 0;
 }
