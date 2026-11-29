@@ -119,3 +119,6 @@ describe("test-drive PID decoders", () => {
 ## Done when
 - `npm run check` passes, including the fixed test above (already written for you; don't edit it).
 - The only files you change are `src/lib/obd/pids.ts` and the one line in `tests/unit/drive/recorder.test.ts`.
+
+## Claimed
+By `desktop` at 2026-11-29 00:00.
