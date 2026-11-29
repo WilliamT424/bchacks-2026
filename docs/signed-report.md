@@ -68,6 +68,16 @@ was no recent reset (`src/lib/report/repairProof.ts`). A link without `?before` 
 
 Demo: sign the cleared Jetta, then run the "Jetta after the repair" demo car, sign it and tap **Compare with …**.
 
+## Scan history
+
+A verified report with a VIN read from the car links to `/verify/<reportId>/history`: every signed report on this
+server with that VIN, oldest first, with odometer, codes, self-tests and how the codes differ from earlier scans
+(`src/lib/report/timeline.ts`). Demo and real cars are never mixed, reports that fail the check are left out, and
+nothing new is stored or signed. A value that was not read shows as unavailable.
+
+The page is public, so **anyone with one report link can find the car's other signed reports**, including any that
+carry offer math.
+
 ## Inspection packet
 
 `/appraisal/<id>/handoff` (dealer screen, linked from findings) puts one scan on a page a mechanic can be handed as a

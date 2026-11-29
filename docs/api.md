@@ -340,6 +340,13 @@ bytes (public; the id is a 128-bit random token).
 both real, and `before` is the earlier scan. The verify page shows it at `/verify/<reportId>?before=<reportId>`.
 `proven` needs codes gone, none left or new, every self-test finished, a complete scan and no recent reset.
 
+**`GET /api/reports/:reportId/timeline`** (one car's signed scans, public, nothing stored) → `200 { timeline, message }`.
+`timeline` is `{ vin, demo, vehicle, entries }`, or `null` with the reason in `message` unless the report verifies and has a
+VIN read from the car. `entries` is every verified report with that VIN (demo and real kept apart), oldest scan first:
+`{ reportId, scannedAt, units, scanComplete, sameScan, odometer: { pidKm, userKm }, codes, selfTests, changes }`.
+`codes`, `selfTests` and the odometer values are `null` when not read. `changes` is `{ first, stayed, again, missing }`
+against earlier scans, or `null`. The page is `/verify/<reportId>/history`.
+
 **On the device:** `checkReportInBrowser({ payload, signature, kid }, await (await fetch("/api/report-key")).json())`
 gives the same `{ status, reason, message, action }` with WebCrypto (needs HTTPS), so the buyer's own browser
 does the check.
