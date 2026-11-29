@@ -189,6 +189,20 @@ Errors: `404 not_found`, `409 scan_required`, `500 report_generation_failed`.
 `POST /api/recalls { make, model, year }` → `200 { recalls: Recall[], lookupUrl }`; error `503 lookup_unavailable`.
 PUT scan already does both, so the UI rarely needs them.
 
+### POST /api/odometer-photo
+
+Reads the odometer from a dashboard photo. Body: `{ image: base64 (no data: prefix, ≤ about 5 MB), mediaType:
+"image/jpeg" | "image/png" | "image/webp" }`. `200 { source: "ai" | "mock" | "unavailable", suggestion: { km, shown,
+unit: "km" | "mi", confidence, note } | null, notice, privacy }`.
+- It only suggests a number and saves nothing. Show `suggestion.shown` and `unit` and let the user confirm or correct
+  it, then send the confirmed km with `POST /api/appraisals` (or `PATCH`). Never fill the field silently.
+- `AI_MODE=mock` returns the hero demo reading (180,890 km) without sending the photo anywhere. `AI_MODE=live` calls
+  Claude vision with `AI_MODEL_EXTRACT`, which costs money.
+- An unreadable photo or an AI problem is still `200`, with `suggestion: null` and a `notice` to type the reading.
+- Show `privacy` before the photo is taken: in live mode the photo goes to the AI provider, so frame only the dashboard.
+
+Errors: `400 invalid_request`, `401 pin_required`.
+
 ## Public routes
 
 ### GET /api/report/:token
