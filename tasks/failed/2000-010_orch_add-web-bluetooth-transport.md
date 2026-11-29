@@ -74,3 +74,37 @@ Create `tests/unit/obd/webbluetooth.test.ts` with a fake `BluetoothLike` built f
 
 ## Claimed
 By `desktop` at 2026-11-28 23:39.
+
+## Result
+Code is on `task/2000-010_orch_add-web-bluetooth-transport_233911`. Worker: `desktop`.
+
+```
+
+up to date in 676ms
+
+> trade-in-truth@0.1.0 check
+> npm run typecheck && npm run lint && npm run test
+
+
+> trade-in-truth@0.1.0 typecheck
+> tsc --noEmit
+
+src/lib/obd/transports/webbluetooth.ts(196,5): error TS2322: Type 'Promise<unknown>' is not assignable to type 'Promise<void>'.
+  Type 'unknown' is not assignable to type 'void'.
+tests/unit/obd/webbluetooth.test.ts(113,44): error TS2339: Property 'properties' does not exist on type 'object'.
+tests/unit/obd/webbluetooth.test.ts(114,43): error TS2339: Property 'properties' does not exist on type 'object'.
+check failed: npm run check
+
+```
+
+End of the Cline output:
+
+```
+0m[2m core[0m[2m issue[0m[2m is[0m[2m that[0m[2m the[0m[2m adapter[0m[2m only[0m[2m supports[0m[2m the[0m[2m first[0m[2m service[0m[2m,[0m[2m which[0m[2m works[0m[2m fine[0m[2m,[0m[2m but[0m[2m the[0m[2m extra[0m[2m cru[0m[2mft[0m[2m needs[0m[2m to[0m[2m be[0m[2m cleaned[0m[2m up[0m[2m.[0m[2m
+
+I[0m[2m should[0m[2m rewrite[0m[2m the[0m[2m whole[0m[2m test[0m[2m file[0m[2m from[0m[2m scratch[0m[2m with[0m[2m a[0m[2m cleaner[0m[2m structure[0m[2m.[0m[2m For[0m[2m the[0m[2m `[0m[2mdisconnect[0m[2m`[0m[2m method[0m[2m,[0m[2m I[0m[2m'll[0m[2m just[0m[2m have[0m[2m it[0m[2m increment[0m[2m a[0m[2m counter[0m[2m to[0m[2m track[0m[2m calls[0m[2m rather[0m[2m than[0m[2m the[0m[2m complex[0m[2m approach[0m[2m I[0m[2m was[0m[2m using[0m[2m.[0m
+That draft got messy. Let me rewrite the test file cleanly from scratch:
+[36m[editor][0m {"new_text":"// Web Bluetooth transport (PLAN.md §8.1, §8...
+   [90m⎿ [0m[2m{"query":"edit:C:\\Users\\Anthony\\bot-clone\\tests\\unit\\obd\\webbluetooth.test.ts","result":"E...[0m
+[31merror:[0m no user query found in messages
+```
