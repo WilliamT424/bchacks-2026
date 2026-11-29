@@ -15,6 +15,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
+import { CodeStatusKey } from "@/components/CodeStatusKey";
 import { speedText, tempText } from "@/components/format";
 import { EmissionsReadiness } from "@/components/EmissionsReadiness";
 import { ShareReport } from "@/components/ShareReport";
@@ -46,18 +47,26 @@ import type { BodyVinCheck } from "@/lib/report/bodyVin";
 import type { TradeInConfidence } from "@/lib/rules/confidence";
 import { emissionsReadiness } from "@/lib/rules/emissions";
 import { distanceShort, odometerText, voltsText } from "@/lib/rules/format";
+import type { DrivingGuidance } from "@/lib/rules/monitorHints";
 import { MONITOR_PLAIN, plainForCode } from "@/lib/rules/plain";
+import { CODE_STATUS } from "@/lib/rules/codeStatus";
 import type { RedFlag, Units } from "@/lib/rules/types";
 import { codesUnread } from "@/lib/rules/unread";
 import { MONITOR_NAMES, type ScanResult } from "@/lib/scan/types";
 import { DoorVin } from "./DoorVin";
 import { Photos } from "./Photos";
 import { RepairCompare } from "./RepairCompare";
+import { DrivingHelp } from "./DrivingHelp";
 import { SignedReport } from "./SignedReport";
 import { useSignedReport } from "./useSignedReport";
 import { VehicleForm } from "./VehicleForm";
 
-type Findings = Appraisal & { confidence: TradeInConfidence | null; units: Units; bodyVinCheck: BodyVinCheck | null };
+type Findings = Appraisal & {
+  confidence: TradeInConfidence | null;
+  units: Units;
+  bodyVinCheck: BodyVinCheck | null;
+  monitorHints: DrivingGuidance | null;
+};
 
 // Status is icon shape and a word as well as colour (severity is never colour alone).
 const MONITOR_STATE = {
@@ -69,11 +78,7 @@ const CONFIDENCE = {
   medium: { Icon: TriangleAlert, color: "var(--warn)" },
   high: { Icon: ShieldCheck, color: "var(--ok)" },
 } as const;
-const KIND = {
-  stored: { label: "Stored", tone: "warn" },
-  pending: { label: "Pending", tone: "info" },
-  permanent: { label: "Permanent", tone: "bad" },
-} as const;
+const KIND_TONE = { stored: "warn", pending: "info", permanent: "bad" } as const;
 const NOT_REPORTED = "—";
 
 // "83 °C" → a big "83" and a small "°C", the way Health shows a reading.
@@ -363,12 +368,14 @@ export default function FindingsPage() {
                 key={`${dtc.kind}-${dtc.ecu}-${dtc.code}`}
                 icon={<CodeChip code={dtc.code} />}
                 label={<span className="block first-letter:uppercase">{plainForCode(dtc.code).title}</span>}
-                value={<Pill tone={KIND[dtc.kind].tone}>{KIND[dtc.kind].label}</Pill>}
+                value={<Pill tone={KIND_TONE[dtc.kind]}>{CODE_STATUS[dtc.kind].label}</Pill>}
               />
             ))
           )}
         </Rows>
       </Panel>
+
+      <CodeStatusKey kinds={scan.dtcs.map((dtc) => dtc.kind)} />
 
       {snapshot.length > 0 && (
         <Panel title="Snapshot with the code" note={`What the car recorded when it set ${scan.freezeFrame?.dtc}.`}>
@@ -414,6 +421,8 @@ export default function FindingsPage() {
           </Rows>
         )}
       </Panel>
+
+      {data.monitorHints && <DrivingHelp guidance={data.monitorHints} />}
 
       <Panel title="Live data" note="“—” means this car didn't report it.">
         <dl className="grid grid-cols-2 gap-3">

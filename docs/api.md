@@ -102,9 +102,11 @@ AI request.
 ### GET /api/appraisals/:id
 
 `200 Appraisal & { confidence, headline, units, monitorHints }` (`units` is `imperial` or `metric`, from `UNITS`).
-`monitorHints` is `{ hints: [{ monitor, label, hint }], note, sources: [{ title, url }] } | null`: how to finish each
-unfinished self-test (general guidance, with the public sources it is based on). It is `null` before a scan or when every
-self-test has finished. Show `note` with the hints.
+`monitorHints` is `{ status: "guidance"|"unknown", scope: "general", vehicleNote, hints: [{ monitor, label, hint }],
+driveCycle, tipsNote, note, sources: [{ title, url }] } | null`: driving that may finish the unfinished self-tests.
+Null before a scan or when every supported self-test has finished; `unknown` when the car reported none. It is always
+general guidance (there is no vehicle-specific data) and never promises a distance or time. `driveCycle` follows the
+New York DMV page; the per-test `hint`s are not taken from a cited page.
 
 
 
@@ -281,6 +283,9 @@ Customer report data for `/r/[token]` (server components can call `buildReportDa
 `offer.repairChoice` (`{ low, high, deduction, note }`) puts the shop repair range next to the offer deduction, so the
 seller can choose between repairing first and taking the deduction. `note` is a neutral sentence that promises no
 particular value. Show it next to the offer.
+Each of `findings` has `statuses`: how the car reported that code (`stored`, `pending`, `permanent`), taken from the
+scan and empty when the scan has none for it. The page explains each status it shows.
+
 `emissions` (`{ verdict, title, detail }`, null without a scan) says whether the car would pass the OBD part of an
 emissions test today (#120): `verdict` is `ready`, `not_ready`, `fail` (check-engine light on) or `unknown`. Show
 `EMISSIONS_NOTE` from `@/lib/rules/emissions` with it, since rules vary by province and state.

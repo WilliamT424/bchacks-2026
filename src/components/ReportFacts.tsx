@@ -1,18 +1,16 @@
 // What a signed report says the car's computer reported (docs/signed-report.md).
 import { CircleCheck, CircleDashed } from "lucide-react";
+import { CODE_STATUS } from "@/lib/rules/codeStatus";
 import { odometerText } from "@/lib/rules/format";
 import { MONITOR_PLAIN, plainForCode } from "@/lib/rules/plain";
 import { flaggedCodesUnread } from "@/lib/rules/unread";
 import type { SignedReportPayload } from "@/lib/report/payload";
 import { MONITOR_NAMES } from "@/lib/scan/types";
+import { CodeStatusKey } from "./CodeStatusKey";
 import { ReadOnlyNote } from "./ReadOnlyNote";
 import { CodeChip, Field, Notice, Panel, Pill, Row, Rows, SeverityBadge, VinDisplay } from "./ui";
 
-const KINDS = [
-  ["stored", "Stored"],
-  ["pending", "Pending"],
-  ["permanent", "Permanent"],
-] as const;
+const KINDS = ["stored", "pending", "permanent"] as const;
 
 const MONITOR_STATE = {
   complete: { label: "Complete", Icon: CircleCheck, className: "text-ok" },
@@ -26,7 +24,7 @@ export function ReportFacts({ report }: { report: SignedReportPayload }) {
   const { units, vehicle, resetEvidence: reset } = report;
   const unread = flaggedCodesUnread(report.redFlags);
   const distance = (km: number | null) => (km === null ? "Not reported" : odometerText(km, units));
-  const codes = KINDS.flatMap(([kind, label]) => report.dtcs[kind].map((code) => ({ code, kind, label })));
+  const codes = KINDS.flatMap((kind) => report.dtcs[kind].map((code) => ({ code, kind })));
   const monitors = MONITOR_NAMES.flatMap((name) => {
     const state = report.monitors[name];
     return state && state !== "unsupported" ? [{ name, state }] : [];
@@ -91,17 +89,19 @@ export function ReportFacts({ report }: { report: SignedReportPayload }) {
           <p className="text-[17px] text-muted">{unread ? "Fault codes weren't fully read." : "No fault codes reported."}</p>
         ) : (
           <Rows>
-            {codes.map(({ code, kind, label }) => (
+            {codes.map(({ code, kind }) => (
               <Row
                 key={`${kind}-${code}`}
                 icon={<CodeChip code={code} />}
                 label={<span className="block first-letter:uppercase">{plainForCode(code).title}</span>}
-                value={<Pill tone={kind === "permanent" ? "bad" : kind === "pending" ? "info" : "warn"}>{label}</Pill>}
+                value={<Pill tone={kind === "permanent" ? "bad" : kind === "pending" ? "info" : "warn"}>{CODE_STATUS[kind].label}</Pill>}
               />
             ))}
           </Rows>
         )}
       </Panel>
+
+      <CodeStatusKey kinds={codes.map((c) => c.kind)} />
 
       <Panel title="Reset history" flush>
         <dl className="ios-rows">

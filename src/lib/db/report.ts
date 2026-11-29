@@ -7,13 +7,14 @@ import { config } from "../config";
 import { causeKey } from "../estimate/estimate";
 import { formatMoney } from "../money";
 import { RECALL_LOOKUP_URL } from "../enrich/recalls";
+import { reportedStatuses } from "../rules/codeStatus";
 import { confidenceForScan } from "../rules/confidence";
 import { COPY } from "../rules/copy";
 import { emissionsReadiness, type EmissionsVerdict } from "../rules/emissions";
 import { MONITOR_PLAIN } from "../rules/plain";
 import { scanHeadline } from "../rules/redflags";
 import { codesUnread } from "../rules/unread";
-import type { MonitorName } from "../scan/types";
+import type { DtcKind, MonitorName } from "../scan/types";
 import { getAppraisal } from "./appraisals";
 import { getDb, type Db } from "./client";
 import { checkShareToken } from "./share";
@@ -44,6 +45,8 @@ export type ReportData = {
   findings: Array<{
     code: string;
     title: string;
+    // How the car's computer reported this code. Empty when the scan has no status for it.
+    statuses: DtcKind[];
     plainEnglish: string;
     likelyFix: string | null;
     urgency: Urgency;
@@ -98,6 +101,7 @@ export function buildReportData(token: string, now: Date = new Date(), db: Db = 
     return {
       code: f.code,
       title: f.title,
+      statuses: reportedStatuses((scan?.dtcs ?? []).filter((d) => d.code === f.code).map((d) => d.kind)),
       plainEnglish: f.plainEnglish,
       likelyFix: fixes.join("; ") || null,
       urgency: f.urgency,
