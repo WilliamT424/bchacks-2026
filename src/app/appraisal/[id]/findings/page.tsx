@@ -50,6 +50,7 @@ import { MONITOR_PLAIN, plainForCode } from "@/lib/rules/plain";
 import type { RedFlag, Units } from "@/lib/rules/types";
 import { MONITOR_NAMES, type ScanResult } from "@/lib/scan/types";
 import { DoorVin } from "./DoorVin";
+import { Photos } from "./Photos";
 import { RepairCompare } from "./RepairCompare";
 import { SignedReport } from "./SignedReport";
 import { useSignedReport } from "./useSignedReport";
@@ -491,6 +492,8 @@ export default function FindingsPage() {
       {!hasCodes && <ShareReport appraisalId={id} />}
 
       <DoorVin appraisalId={id} check={data.bodyVinCheck} onChanged={load} />
+
+      <Photos appraisalId={id} />
 
       <SignedReport state={signed} />
 

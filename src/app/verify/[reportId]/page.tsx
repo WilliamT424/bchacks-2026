@@ -7,6 +7,7 @@ import { api, ApiFailure, asFailure } from "@/components/api";
 import { HandoverCheck } from "@/components/HandoverCheck";
 import { RepairProofPanel } from "@/components/RepairProofPanel";
 import { ReportFacts } from "@/components/ReportFacts";
+import { ReportPhotos } from "@/components/ReportPhotos";
 import { SaveAsPdf } from "@/components/SaveAsPdf";
 import { ErrorState, Loading, Notice, PageShell, Panel } from "@/components/ui";
 import { VerifyBanner, type Verdict } from "@/components/VerifyBanner";
@@ -112,6 +113,7 @@ export default function VerifyPage() {
               />
             </div>
           )}
+          {result.report && result.verdict.status === "verified" && result.report.photos && <ReportPhotos reportId={reportId} />}
           {result.report && <ReportFacts report={result.report} />}
         </>
       )}
