@@ -10,6 +10,7 @@ import { BANNED_WORDS } from "../rules/copy";
 import { DTC_CODE_PATTERN } from "../scan/types";
 import { cacheKey, readAiCache, writeAiCache } from "./cache";
 import { createMessage as sdkCreateMessage, type CreateMessage } from "./client";
+import { fitNarrationInput } from "./fit";
 import { scrubText } from "./postValidate";
 import type { DiagnosisRequest } from "./schemas";
 import { assembleSkill } from "./skills/load";
@@ -191,6 +192,7 @@ export async function narrateDrive(r: DriveNarrationRequest, opts: NarrateOption
       toolDescription: "Submit the plain-English narration of the test drive: one point per finding given.",
       schema: DriveNarrationSchema,
       check: checkNarration(r),
+      fit: fitNarrationInput,
       create: opts.createMessage ?? sdkCreateMessage,
       timeoutMs: opts.timeoutMs ?? DEFAULT_TIMEOUT_MS,
     });

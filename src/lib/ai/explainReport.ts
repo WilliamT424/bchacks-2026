@@ -11,6 +11,7 @@ import type { SignedReportPayload } from "../report/payload";
 import { BANNED_WORDS, COPY, FLAG_COPY } from "../rules/copy";
 import { cacheKey, readAiCache, writeAiCache } from "./cache";
 import { createMessage as sdkCreateMessage, type CreateMessage } from "./client";
+import { fitExplanationInput } from "./fit";
 import { scrubText } from "./postValidate";
 import { assembleSkill, recentlyReset, type SkillContext } from "./skills/load";
 import { callTool, checkTexts } from "./toolCall";
@@ -214,6 +215,7 @@ export async function explainReport(facts: ReportFacts, opts: ExplainOptions = {
       toolDescription: "Submit the plain-English explanation of the scan report for an owner or buyer.",
       schema: ReportExplanationSchema,
       check: checkExplanation,
+      fit: fitExplanationInput,
       create: opts.createMessage ?? sdkCreateMessage,
       timeoutMs: opts.timeoutMs ?? DEFAULT_TIMEOUT_MS,
     });

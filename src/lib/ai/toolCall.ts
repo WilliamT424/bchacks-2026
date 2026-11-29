@@ -14,6 +14,9 @@ export type ToolCallOptions<T> = {
   toolName: string;
   toolDescription: string;
   schema: z.ZodType<T>;
+  // Trims over-long text and extra list items before validation (strict tools can't carry length limits,
+  // so the model can overshoot them; see fit.ts). Structural problems still fail validation.
+  fit?: (input: unknown) => unknown;
   // Fixes what it can and returns problems to send back for the repair attempt.
   check?: (value: T) => { value: T; warnings: string[]; errors: string[] };
   create: CreateMessage;
@@ -46,7 +49,7 @@ export async function callTool<T>(o: ToolCallOptions<T>): Promise<ToolCallOutcom
     if (!toolUse) {
       problem = `There was no ${o.toolName} call in your reply. Call ${o.toolName} now with your complete answer.`;
     } else {
-      const parsed = o.schema.safeParse(toolUse.input);
+      const parsed = o.schema.safeParse(o.fit ? o.fit(toolUse.input) : toolUse.input);
       if (parsed.success) {
         const checked = o.check ? o.check(parsed.data) : { value: parsed.data, warnings: [], errors: [] };
         if (checked.errors.length === 0) return { ok: true, value: checked.value, warnings: [...warnings, ...checked.warnings] };

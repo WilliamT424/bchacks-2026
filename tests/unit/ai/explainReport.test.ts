@@ -144,3 +144,13 @@ describe("live mode with a stubbed client", () => {
     expect(bad).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("over-long answers", () => {
+  it("are trimmed and kept, not sent back for repair", async () => {
+    const create = vi.fn<CreateMessage>(async () => toolCall({ ...answer, summary: "word ".repeat(150) }));
+    const result = await explainReport(heroFacts, { mode: "live", createMessage: create, db });
+    expect(result.source).toBe("ai");
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(result.explanation.summary.length).toBeLessThanOrEqual(500);
+  });
+});
