@@ -8,3 +8,10 @@ Add vin.ts.
 
 ## Done when
 Tests: the four scenario VINs are valid, a mutated one is flagged but not rejected.
+
+## Result
+No branch.
+
+```
+the agent changed no files
+```
