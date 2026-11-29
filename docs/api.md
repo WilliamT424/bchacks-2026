@@ -225,6 +225,15 @@ Every check answers exactly one `status`. Map each to one UI state:
 `{ valid: boolean, status, reason: string|null, message, action: string|null }`. Errors: `400 invalid_request`
 (body isn't `{ payload: object, signature, kid }`), `500 report_verification_failed`.
 
+**`POST /api/reports/:reportId/compare { scan: ScanResult } | { demo: true }`** (handover re-scan, public, nothing
+stored) → `200 { status, reason, message, comparison }`. `comparison` is `null` unless the stored report verifies:
+`{ scannedBefore, scannedAfter, sameVin: boolean|null, vinBefore, vinAfter, newCodes, goneCodes, clearedSince:
+boolean|null, odometerChangeKm: number|null, odometerSource: "engine-computer"|"entered"|null, summary: string[] }`.
+`clearedSince` is true when a reset counter went down after the report. `summary` holds neutral sentences for the
+screen. `{ demo: true }` uses the hero car's handover demo scan (240 km later, codes cleared again, a new pending
+P0456) and only works for a demo report (else `400 invalid_request`). Logic: `compareWithReport()` in
+`src/lib/report/compare.ts`.
+
 **On the device:** `checkReportInBrowser({ payload, signature, kid }, await (await fetch("/api/report-key")).json())`
 gives the same `{ status, reason, message, action }` with WebCrypto (needs HTTPS), so the buyer's own browser
 does the check.

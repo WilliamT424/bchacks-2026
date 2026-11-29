@@ -7,6 +7,7 @@ import type { ConfidenceLevel } from "../rules/confidence";
 import type { RedFlagId } from "../rules/types";
 import { ScanResultSchema, type ScanResult } from "../scan/types";
 import cleanCivic from "./scenarios/clean-civic.json";
+import clearedJettaHandover from "./scenarios/cleared-jetta-handover.json";
 import clearedJetta from "./scenarios/cleared-jetta.json";
 import failedScan from "./scenarios/failed-scan.json";
 import incompleteScan from "./scenarios/incomplete-scan.json";
@@ -128,6 +129,18 @@ export function getDemoScenario(id: string): DemoScenario | null {
 export function demoScanAt(scenario: DemoScenario, now: Date = new Date()): ScanResult | null {
   if (!scenario.scan) return null;
   const copy = structuredClone(scenario.scan);
+  copy.finishedAt = now.toISOString();
+  copy.startedAt = new Date(now.getTime() - copy.durationMs).toISOString();
+  return copy;
+}
+
+// The hero car scanned again at handover (issue #43): 240 km later, codes cleared again, P0420 still in
+// permanent memory and a new pending P0456. Not a scenario of its own: it is only for comparing with the
+// hero's signed report, so the comparison can be shown without a car.
+export const HANDOVER_DEMO_SCAN: ScanResult = scan(clearedJettaHandover);
+
+export function handoverDemoScanAt(now: Date = new Date()): ScanResult {
+  const copy = structuredClone(HANDOVER_DEMO_SCAN);
   copy.finishedAt = now.toISOString();
   copy.startedAt = new Date(now.getTime() - copy.durationMs).toISOString();
   return copy;

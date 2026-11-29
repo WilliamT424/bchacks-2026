@@ -23,6 +23,9 @@ public key (`GET /api/report-key`), and checks the signature itself. An edited c
   `unable_to_verify` (we can't run the check, which is neither proof of an edit nor a pass).
   `GET /api/reports/:reportId/verify` answers for a stored report (the QR page), `POST /api/reports/verify`
   for an uploaded copy, and `checkReportInBrowser()` in `verifyBrowser.ts` gives the same answer on the device.
+- **Handover re-scan** (`src/lib/report/compare.ts`): `POST /api/reports/:reportId/compare` checks a new scan
+  against a verified stored report: same VIN, new and gone codes, a reset since the report, and the odometer change.
+  It proves what changed since the report, not why.
 - **Key**: `REPORT_SIGNING_KEY` (PKCS8 PEM). If it is unset, the server generates a key once into
   `./data/report-signing-key.pem` (gitignored); tests use a throwaway key. `kid` is the first 16 hex
   characters of SHA-256 over the public key (SPKI DER).
