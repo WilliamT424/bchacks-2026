@@ -142,7 +142,8 @@ summary::-webkit-details-marker {
     0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
-/* The scroll-edge effect behind the top and bottom bars: content fades and blurs as it slides under. */
+/* The scroll-edge effect behind the top and bottom bars: content fades as it slides under. A gradient only:
+   a full-width backdrop blur repaints on every scroll frame and made old phones stutter (issue #130). */
 /* No position here: the bars are `sticky`, which already anchors the ::before layer. */
 .scroll-edge-top,
 .scroll-edge-bottom {
@@ -156,8 +157,6 @@ summary::-webkit-details-marker {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
 }
 
 .scroll-edge-top::before {
@@ -172,6 +171,40 @@ summary::-webkit-details-marker {
   background: linear-gradient(to top, rgba(0, 0, 0, 0.88) 40%, rgba(0, 0, 0, 0));
   -webkit-mask-image: linear-gradient(to top, #000 60%, transparent);
   mask-image: linear-gradient(to top, #000 60%, transparent);
+}
+
+/* A yes/no switch like iOS: a real checkbox (role="switch") drawn as a track and knob. */
+.ios-switch {
+  appearance: none;
+  position: relative;
+  width: 51px;
+  height: 31px;
+  flex-shrink: 0;
+  cursor: pointer;
+  border-radius: 999px;
+  background: var(--fill-strong);
+  transition: background-color 200ms ease-out;
+}
+
+.ios-switch::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  transition: transform 200ms ease-out;
+}
+
+.ios-switch:checked {
+  background: var(--ok);
+}
+
+.ios-switch:checked::before {
+  transform: translateX(20px);
 }
 
 /* Inset separators between list rows, starting at the text like iOS (16 px, or 60 px past an icon tile). */

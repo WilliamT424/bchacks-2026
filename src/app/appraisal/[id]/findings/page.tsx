@@ -202,6 +202,15 @@ export default function FindingsPage() {
           </Notice>
         )}
         {unsaved}
+        <div className="flex flex-col items-center rounded-lg bg-surface px-5 py-8 text-center">
+          <IconTile color="var(--surface-3)">
+            <Car size={18} aria-hidden />
+          </IconTile>
+          <h2 className="mt-3 text-headline">Scan the car to see findings</h2>
+          <p className="mt-1 max-w-xs text-[15px] leading-5 text-muted">
+            Fault codes, warning signs and recalls show up here after the scan.
+          </p>
+        </div>
       </PageShell>
     );
   }
@@ -286,14 +295,19 @@ export default function FindingsPage() {
             </p>
           )}
           {editing ? (
-            <VehicleForm
-              appraisalId={id}
-              current={vehicle}
-              onSaved={() => {
-                setEditing(false);
-                load();
-              }}
-            />
+            <>
+              <VehicleForm
+                appraisalId={id}
+                current={vehicle}
+                onSaved={() => {
+                  setEditing(false);
+                  load();
+                }}
+              />
+              <button type="button" onClick={() => setEditing(false)} className={`${ghostButton} mt-2 w-full`}>
+                Cancel
+              </button>
+            </>
           ) : (
             <button type="button" onClick={() => setEditing(true)} className={`${tintedButton} w-full`}>
               <Car size={20} aria-hidden />

@@ -38,7 +38,7 @@ describe("GET /api/demo/scenarios", () => {
     expect(body.demo).toBe(true);
     expect(body.notice).toMatch(/^Demo data/);
     expect(body.scenarios.map((s) => s.id)).toEqual(["cleared-jetta", "misfire-f150", "lean-camry", "clean-civic", "incomplete-scan", "failed-scan"]);
-    expect(body.scenarios[0]).toMatchObject({ title: "Cleared codes (hero)", expected: { outcome: "scan", confidence: "low" } });
+    expect(body.scenarios[0]).toMatchObject({ title: "Recently cleared codes", expected: { outcome: "scan", confidence: "low" } });
     expect(body.scenarios[0]).not.toHaveProperty("scan");
   });
 });

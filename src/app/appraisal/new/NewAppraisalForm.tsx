@@ -3,9 +3,11 @@
 import { ChevronsUpDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { api, ApiFailure, asFailure } from "@/components/api";
 import { type DistanceUnit, odometerToKm } from "@/components/format";
+import { odometerReadback } from "@/components/odometerReadback";
 import { REGION_GROUPS, regionDefault } from "@/components/regions";
-import { inputClass, labelClass, Notice, PageShell, Panel, primaryButton, Spinner } from "@/components/ui";
+import { ErrorState, inputClass, labelClass, PageShell, Panel, primaryButton, Spinner } from "@/components/ui";
 
 function currencySymbol(currency: string): string {
   const part = new Intl.NumberFormat("en-CA", { style: "currency", currency, currencyDisplay: "narrowSymbol" })
@@ -28,12 +30,12 @@ export function NewAppraisalForm({ defaultUnit, currency, defaultRegion }: Props
   const [region, setRegion] = useState(preset.value);
 
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<ApiFailure | null>(null);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    setError("");
+    setError(null);
     setLoading(true);
 
     try {
@@ -48,29 +50,16 @@ export function NewAppraisalForm({ defaultUnit, currency, defaultRegion }: Props
         ...(region && { region }),
       };
 
-      const response = await fetch("/api/appraisals", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(body),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        setError(data.error?.message || "Failed to create appraisal.");
-        return;
-      }
-
-      router.push(`/appraisal/${data.id}/connect`);
-    } catch {
-      setError("Couldn't create appraisal. Please try again.");
-    } finally {
+      const created = await api<{ id: string }>("/appraisals", "POST", body);
+      // Stays busy until the next screen replaces this one, so a second tap can't make a second appraisal.
+      router.push(`/appraisal/${created.id}/connect`);
+    } catch (err) {
+      setError(asFailure(err));
       setLoading(false);
     }
   }
 
+  const readback = odometerReadback(odometer, unit);
   const optional = <span className="font-normal text-muted"> (optional)</span>;
   const hint = "mt-2 px-1 text-[13px] leading-[18px] text-muted";
   // No spin arrows on desktop: the number pad on a phone is the way in.
@@ -127,6 +116,14 @@ export function NewAppraisalForm({ defaultUnit, currency, defaultRegion }: Props
               ))}
             </div>
           </div>
+          <p aria-live="polite" className="tnum mt-2 px-1 text-[15px] leading-5 empty:hidden">
+            {readback && (
+              <>
+                {readback.text}
+                {readback.high && <span className="block text-warn">That is very high. Check the dash again.</span>}
+              </>
+            )}
+          </p>
         </Panel>
 
         <Panel title="Customer" note="Stays on this device.">
@@ -202,24 +199,21 @@ export function NewAppraisalForm({ defaultUnit, currency, defaultRegion }: Props
         </Panel>
 
         <Panel flush note="Next: plug in the adapter or pick a demo car.">
-          <label className="flex min-h-[52px] cursor-pointer items-start gap-3.5 px-4 py-3.5 text-[17px] leading-[22px]">
+          <label className="flex min-h-[52px] cursor-pointer items-center gap-3.5 px-4 py-3.5 text-[17px] leading-[22px]">
+            <span className="flex-1">Customer agrees to a read-only diagnostic scan. Nothing on the car is changed.</span>
             <input
               type="checkbox"
+              role="switch"
               name="consent"
               required
               checked={consent}
               onChange={(event) => setConsent(event.target.checked)}
-              className="h-[22px] w-[22px] shrink-0 cursor-pointer accent-[var(--accent-fill)]"
+              className="ios-switch"
             />
-            <span>Customer agrees to a read-only diagnostic scan. Nothing on the car is changed.</span>
           </label>
         </Panel>
 
-        {error && (
-          <Notice tone="bad" role="alert">
-            {error}
-          </Notice>
-        )}
+        {error && <ErrorState error={error} />}
       </form>
     </PageShell>
   );

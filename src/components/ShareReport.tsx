@@ -5,7 +5,7 @@ import { Check, Copy, ExternalLink, Link2Off, Share2, Users } from "lucide-react
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "./api";
 import { QrCode } from "./QrCode";
-import { ErrorState, IconTile, Loading, Notice, Panel, Spinner, tintedButton } from "./ui";
+import { ErrorState, IconTile, Loading, Notice, Panel, secondaryButton, Spinner, tintedButton } from "./ui";
 
 // An action row in an inset list: label with its icon, like the actions on an iOS contact card.
 const actionRow =
@@ -21,6 +21,9 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<ApiFailure | null>(null);
+  // Turning a link off can't be undone, so it takes a second tap (#104).
+  const [confirming, setConfirming] = useState(false);
+  const [revoked, setRevoked] = useState(false);
 
   const load = useCallback(async () => {
     const { share: open } = await api<{ share: Share | null }>(`/appraisals/${appraisalId}/share`);
@@ -55,6 +58,7 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
   const create = () =>
     run(async () => {
       setCopied(false);
+      setRevoked(false);
       const offer = canShareOffer && showOffer;
       const created = await api<Share>(`/appraisals/${appraisalId}/share`, "POST", { showOffer: offer });
       setShare({ ...created, showOffer: offer });
@@ -63,6 +67,8 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
   const revoke = (token: string) =>
     run(async () => {
       await api(`/share/${token}`, "DELETE");
+      setConfirming(false);
+      setRevoked(true);
       // An older link may still be open: show it, so it can be turned off too.
       await load();
     });
@@ -91,6 +97,11 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
           <ErrorState error={error} />
         </div>
       )}
+      {revoked && (
+        <div role="status" className={share ? "p-4 pb-0" : "mb-4"}>
+          <Notice tone="ok">Link turned off. The old link no longer opens.</Notice>
+        </div>
+      )}
       {share === undefined ? (
         <Loading label="Checking for a link…" />
       ) : !share ? (
@@ -109,9 +120,10 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
               Share offer math with customer
               <input
                 type="checkbox"
+                role="switch"
                 checked={showOffer}
                 onChange={(event) => setShowOffer(event.target.checked)}
-                className="h-[22px] w-[22px] shrink-0 accent-[var(--accent-fill)]"
+                className="ios-switch"
               />
             </label>
           )}
@@ -161,10 +173,27 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
               )}
             </li>
             <li>
-              <button type="button" onClick={() => revoke(share.token)} disabled={busy} className={`${actionRow} text-bad`}>
-                <span className={actionIcon}>{busy ? <Spinner size={20} /> : <Link2Off size={22} aria-hidden />}</span>
-                Turn off link
-              </button>
+              {confirming ? (
+                <div className="px-4 py-3">
+                  <p className="text-[15px] leading-5 text-muted">The customer&apos;s link and QR code will stop opening. This can&apos;t be undone.</p>
+                  <div className="mt-3 flex gap-3">
+                    <button type="button" onClick={() => setConfirming(false)} disabled={busy} className={`${secondaryButton} flex-1 px-3`}>
+                      Keep link
+                    </button>
+                    <button type="button" onClick={() => revoke(share.token)} disabled={busy} className={`${secondaryButton} flex-1 px-3 !text-bad`}>
+                      {busy && <Spinner />}
+                      Turn off
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setConfirming(true)} className={`${actionRow} text-bad`}>
+                  <span className={actionIcon}>
+                    <Link2Off size={22} aria-hidden />
+                  </span>
+                  Turn off link
+                </button>
+              )}
             </li>
           </ul>
           <p className="sr-only" aria-live="polite">
