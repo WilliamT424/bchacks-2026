@@ -210,6 +210,16 @@ Show `notice` when it isn't null (demo or offline). Clears parts, selection, est
 [ai-skill.md](ai-skill.md)), `diagnose-v2` when it is off.
 Errors: `404 not_found`, `409 scan_required`.
 
+### POST /api/appraisals/:id/drive/narrate
+
+Plain-English narration of a recorded test drive, from the appraisal skill ([ai-skill.md](ai-skill.md)). The
+phone runs the drive rules (`src/lib/drive`) and sends what they produced. Body:
+`{ summary: { minutes, distanceKm, maxSpeedKph: number|null, maxCoolantC: number|null, codesSeen: string[] }, findings: DriveFinding[] }`
+(at most 12 findings). The AI writes one point per finding and never adds one; mock mode and any AI problem give a
+standard summary from the findings' own text. Nothing is stored. `200 DriveNarrationResult`:
+`{ source: "ai"|"template", model: string|null, promptVersion, createdAt, cached, notice: string|null, narration: { summary, points: Array<{ findingId, text }>, nextSteps: string[] } }`,
+points ordered high → medium → info. Errors: `400 invalid_request`, `404 not_found`.
+
 ### POST /api/appraisals/:id/parts
 
 Body (optional): `{ needKeys?: string[] }`; default: the needs of the high/medium causes. Results merge into what

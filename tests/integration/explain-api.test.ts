@@ -1,8 +1,10 @@
 // @vitest-environment node
 // Protects the public explanation routes: GET /api/reports/:reportId/explain (verify page) and
-// GET /api/report/:token/explain (customer report). Mock mode: the standard explanation, never an error.
+// GET /api/report/:token/explain (customer report), plus POST /api/appraisals/:id/drive/narrate.
+// Mock mode: the standard text, never an AI error.
 
 import { beforeEach, describe, expect, it } from "vitest";
+import { POST as narrateRoute } from "@/app/api/appraisals/[id]/drive/narrate/route";
 import { POST as createRoute } from "@/app/api/appraisals/route";
 import { POST as issueRoute } from "@/app/api/appraisals/[id]/report/route";
 import { PUT as scanRoute } from "@/app/api/appraisals/[id]/scan/route";
@@ -11,6 +13,7 @@ import { GET as customerExplainRoute } from "@/app/api/report/[token]/explain/ro
 import { GET as reportExplainRoute } from "@/app/api/reports/[reportId]/explain/route";
 import { DELETE as revokeRoute } from "@/app/api/share/[token]/route";
 import { EXPLAIN_LABELS } from "@/lib/ai/explainReport";
+import { config } from "@/lib/config";
 import { closeDb } from "@/lib/db/client";
 import heroScan from "../fixtures/scans/cleared-jetta.json";
 import { ctx, noParams, readBody, request } from "../helpers/api";
@@ -68,5 +71,38 @@ describe("GET /api/report/:token/explain", () => {
     const { token } = await readBody<{ token: string }>(await shareRoute(request("POST", `/api/appraisals/${id}/share`, {}), ctx({ id })));
     const res = await customerExplainRoute(request("GET", `/api/report/${token}/explain`), ctx({ token }));
     expect(res.status).toBe(409);
+  });
+});
+
+describe("POST /api/appraisals/:id/drive/narrate", () => {
+  const body = {
+    summary: { minutes: 12, distanceKm: 9.4, maxSpeedKph: 72, maxCoolantC: 70, codesSeen: [] },
+    findings: [{ id: "DRIVE-WARMUP", severity: "medium", title: "Engine never reached normal temperature", detail: "The coolant only reached 70 °C.", likelyCause: "Often a thermostat stuck open.", evidence: [] }],
+  };
+
+  it("narrates the drive findings (mock: the standard summary)", async () => {
+    const id = await appraisal();
+    const res = await narrateRoute(request("POST", `/api/appraisals/${id}/drive/narrate`, body), ctx({ id }));
+    expect(res.status).toBe(200);
+    const out = await readBody<{ source: string; narration: { points: Array<{ findingId: string }> } }>(res);
+    expect(out.source).toBe("template");
+    expect(out.narration.points.map((p) => p.findingId)).toEqual(["DRIVE-WARMUP"]);
+  });
+
+  it("rejects a malformed body and an unknown appraisal", async () => {
+    const id = await appraisal();
+    const bad = await narrateRoute(request("POST", `/api/appraisals/${id}/drive/narrate`, { findings: "nope" }), ctx({ id }));
+    expect(bad.status).toBe(400);
+    expect((await narrateRoute(request("POST", "/api/appraisals/missing/drive/narrate", body), ctx({ id: "missing" }))).status).toBe(404);
+  });
+
+  it("needs the PIN when one is set", async () => {
+    const id = await appraisal();
+    config.APP_PIN = "1234";
+    try {
+      expect((await narrateRoute(request("POST", `/api/appraisals/${id}/drive/narrate`, body), ctx({ id }))).status).toBe(401);
+    } finally {
+      config.APP_PIN = undefined;
+    }
   });
 });

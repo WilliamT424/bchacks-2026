@@ -6,26 +6,28 @@ import type { Appraisal } from "../db/appraisals";
 import { kbLookup } from "./kb";
 import type { DiagnosisRequest } from "./schemas";
 
+// The vehicle as the AI may see it. Explicit fields (not a spread) so nothing unexpected can ride along
+// to the AI provider. Shared by every AI task.
+export function vehicleForAi(appraisal: Appraisal): DiagnosisRequest["vehicle"] {
+  const v = appraisal.vehicle;
+  if (!v) return null;
+  return {
+    year: v.year,
+    make: v.make,
+    model: v.model,
+    trim: v.trim,
+    engine: v.engine,
+    fuel: v.fuel,
+    drive: v.drive,
+    body: v.body,
+    electrification: v.electrification,
+  };
+}
+
 export function buildDiagnosisRequest(appraisal: Appraisal): DiagnosisRequest {
   const scan = appraisal.scan;
   if (!scan) throw new Error("buildDiagnosisRequest needs a scan");
-
-  let vehicle: DiagnosisRequest["vehicle"] = null;
-  if (appraisal.vehicle) {
-    // Explicit fields (not a spread) so nothing unexpected can ride along to the AI provider.
-    const v = appraisal.vehicle;
-    vehicle = {
-      year: v.year,
-      make: v.make,
-      model: v.model,
-      trim: v.trim,
-      engine: v.engine,
-      fuel: v.fuel,
-      drive: v.drive,
-      body: v.body,
-      electrification: v.electrification,
-    };
-  }
+  const vehicle = vehicleForAi(appraisal);
 
   const seen = new Set<string>();
   const dtcs: DiagnosisRequest["dtcs"] = [];
