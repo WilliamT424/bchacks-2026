@@ -57,3 +57,21 @@ test("a condition photo is saved, signed and checked on the verify page", async 
   await expect(page.getByRole("img", { name: "Front bumper" })).toBeVisible();
   await expect(page.getByText("Unchanged", { exact: true })).toBeVisible();
 });
+
+test("a live handover check shows both phones the same code until it ends", async ({ page, context }) => {
+  await openDemoCar(page);
+  await page.getByRole("button", { name: "Create signed report" }).click();
+  await page.getByRole("link", { name: "Live handover check" }).click();
+  await page.getByRole("button", { name: "Start live check" }).click();
+  const code = page.getByText(/^\d{3} \d{3}$/);
+  await expect(code).toBeVisible();
+
+  const buyer = await context.newPage();
+  await buyer.goto((await page.getByRole("link", { name: /\/handover\// }).getAttribute("href"))!);
+  await expect(buyer.getByText(await code.innerText())).toBeVisible();
+  await expect(buyer.getByText("VIN read from the car")).toBeVisible();
+
+  await page.getByRole("button", { name: "End session" }).click();
+  await expect(buyer.getByText("Session ended")).toBeVisible();
+  await expect(buyer.getByText(/^\d{3} \d{3}$/)).toBeHidden();
+});

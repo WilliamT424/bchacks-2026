@@ -46,6 +46,7 @@ export function sellerQuestions(facts: Facts): SellerQuestion[] {
   }
   if (has(facts, "RF-RECALLS")) add("recalls", "There are open safety recalls for this model. Have they been done? A dealer can check by VIN.");
   if (has(facts, "RF-BATTERY")) add("battery", "The battery voltage was low during the scan. How old is the battery, and has the car had trouble starting?");
+  if (has(facts, "RF-CODES-UNREAD")) add("codes-unread", "The trouble codes weren't all read. Ask for a second scan before deciding.");
   if (!facts.scanComplete || has(facts, "RF-SCAN-INCOMPLETE")) add("scan-incomplete", "Part of the scan didn't finish. Ask for a second scan before deciding.");
 
   // Always worth asking, and gives a clean car a short list too.

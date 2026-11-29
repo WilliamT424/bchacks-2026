@@ -669,7 +669,7 @@ type RedFlag = { id: string; severity: Severity; title: string; dealerText: stri
 
 | ID | Condition | Severity | Title (dealer) | Customer text (plain English) |
 |---|---|---|---|---|
-| `RF-PERMANENT-ONLY` | ≥1 permanent DTC **and** 0 stored DTCs | **high** | "Hidden fault: {code} still in memory" | "The warning light is off, but the car's computer still remembers a problem ({plainTitle}). This memory can't be erased with a scan tool. It clears only after the car re-tests itself and passes." |
+| `RF-PERMANENT-ONLY` | ≥1 permanent DTC **and** 0 stored DTCs, and no `mil` step error | **high** | "Hidden fault: {code} still in memory" | "The warning light is off, but the car's computer still remembers a problem ({plainTitle}). This memory can't be erased with a scan tool. It clears only after the car re-tests itself and passes." |
 | `RF-CLEARED-RECENT` | any of: distance since cleared < `CLEARED_KM_THRESHOLD` (default 160 km ≈ 100 mi), warm-ups < 10, minutes < 300 | **high** if `RF-PERMANENT-ONLY` also fires or ≥2 conditions hit; otherwise **medium** | "Codes cleared {distance} ago" | "The car's fault memory was reset recently, either by clearing codes or by disconnecting the battery. Some self-checks haven't finished yet, so we can't confirm everything is OK." |
 | `RF-MONITORS-INCOMPLETE` | ≥2 supported **non-continuous** monitors incomplete | **medium** (exactly 1 → **info**) | "{n} self-tests not finished" | "Your car runs self-tests while you drive. {n} of them haven't finished yet: {list}." |
 | `RF-MIL-ON` | MIL on | **high** | "Check-engine light is ON" | "The check-engine light is on, which means the car has confirmed a fault." |
@@ -678,10 +678,11 @@ type RedFlag = { id: string; severity: Severity; title: string; dealerText: stri
 | `RF-ODO-MISMATCH` | odometer PID available and abs(pid − user) > max(500 km, 2 % of user) | **high** | "Odometer mismatch" | "The mileage stored in the engine computer ({pid}) doesn't match the dashboard reading ({user})." |
 | `RF-BATTERY` | engine off & V < 12.2 → "Battery low"; running & V < 13.0 → "Not charging properly"; running & V > 15.0 → "Over-charging" | **medium** | as named | "The battery/charging system reading was {v} V, outside the normal range." |
 | `RF-NETWORK` | any U-code | **medium** | "Network communication fault" | "Some of the car's computers aren't talking to each other properly. Often wiring." |
+| `RF-CODES-UNREAD` | `scan.complete` and an error in the `mil` step | **info** | "Some checks couldn't be read" | "Some checks couldn't be read, so the warning light or trouble codes may be missing. Ask for a second scan." Never shows the clean-car headline. |
 | `RF-RECALLS` | ≥1 recall for make/model/year | **info** | "{n} recall(s) for this model" | "There are {n} safety recalls for this model and year. They may already have been fixed. Check with the manufacturer using the VIN." |
 | `RF-SCAN-INCOMPLETE` | `scan.complete === false` | **info** | "Scan incomplete" | "We couldn't finish every check." |
 
-**Trade-in Confidence** (`confidence.ts`): **Low** if any high flag; **Medium** if any medium flag or any stored DTC; **High** otherwise. Always shown together with "why" (the top 2 reasons).
+**Trade-in Confidence** (`confidence.ts`): **Low** if any high flag; **Medium** if any medium flag or any stored DTC; **High** otherwise (never High for an unfinished scan or with `RF-CODES-UNREAD`). Always shown together with "why" (the top 2 reasons).
 
 **Units:** all copy goes through `units.ts` (`UNITS=imperial|metric`). In imperial mode, 15 km shows as "9 miles".
 
@@ -1218,6 +1219,7 @@ Every interactive element: ≥44×44 px, visible focus ring (`2px solid var(--fo
 
 **S12 – Test drive** (P1)
 - A start/stop recording screen with elapsed time and a few live values.
+- While recording, live alerts for very hot or still-cold coolant and low or high charging voltage (`src/lib/drive/alerts.ts`). Each states the value read and why it is flagged, as general guidance and not a diagnosis. A reading that is missing or out of date raises nothing. No sound and nothing to tap.
 - Afterwards, findings in plain words, sorted by severity, each with its evidence.
 - Demo mode plays the scripted drives.
 
