@@ -11,6 +11,7 @@
 - **Demo:** _link to video or deployed app_
 - **Status:** backend API working in demo mode (appraisals, scan storage, red flags and trade-in confidence, VIN and recalls, AI diagnosis, parts, estimate, parts order CSV, share links, signed scan reports); demo flow works from the home demo button or new appraisal through scan, findings, diagnosis, estimate, parts order, customer report link, signed report QR code and verify page; verify links carry a preview card for chat apps; sellers can copy a listing summary; findings show the recall source and lookup time and cross-reference recall notices whose text mentions what a code read is about (a shared mention, not a cause); a PIN-protected kiosk mode for a service desk; before-and-after comparison of two signed scans of one car; condition photos can be added on findings and are checked on the verify page; a handover check lists what changed when a car is scanned again after signing (demo reports have a demo re-scan on the verify page); the VIN on the door label can be photographed (barcode, Chrome on Android) or typed and is compared with the car's computer; the signed report panel, verify page and customer report say the scan was read-only; Bluetooth scanning works on one real car (dropping and reconnecting tested against a fake adapter only); a Bluetooth scan that fails to upload is kept on the phone and offered again
 - **Test drive:** from the findings screen, the Jetta and Civic demo cars play a scripted drive, show live alerts for coolant temperature and charging voltage while it records, and then show what it found, with an idle-and-rolling comparison of the same drive; real cars are not supported yet
+- **AI chat:** "Ask about this car" on the findings and repairs screens opens a chat about that one scanned car, with starter questions built from the scan and answers that stream in; in demo mode the answers are saved examples and say so ([docs/ai.md](docs/ai.md#the-chat))
 
 ## Screenshots
 
@@ -77,7 +78,8 @@ AI_MODE=live
 ANTHROPIC_API_KEY=your-key-here
 ```
 
-`npm run eval:ai` runs the live diagnosis eval with the same file (it costs money; never in tests).
+`npm run eval:ai` runs the live diagnosis eval and `npm run chat:check` the live chat check with the same file (they
+cost money; never in tests). How every AI feature works, costs and the Windows live-AI lessons: [docs/ai.md](docs/ai.md).
 
 Web Bluetooth needs HTTPS on the phone, so reach the laptop through an HTTPS tunnel; share and report links
 follow the address the phone used (the `x-forwarded-host` header).
@@ -124,8 +126,8 @@ If the adapter connects but isn't recognised, add its Bluetooth service UUID to 
 | `tasks/` | Bot task queue: `todo/`, `done/`, `failed/` |
 | `tasks/frontend/` | UI backlog for the frontend developer (bots don't read it) |
 | `kb/` | Trouble-code knowledge base and part taxonomy |
-| `docs/` | [API reference](docs/api.md), [scan format](docs/scan-format.md), [signed scan reports](docs/signed-report.md), [Devpost draft](docs/devpost.md), `screenshots/` |
-| `scripts/` | Human-run tools: the live AI eval (`npm run eval:ai`), `db:reset` |
+| `docs/` | [API reference](docs/api.md), [scan format](docs/scan-format.md), [signed scan reports](docs/signed-report.md), [AI features](docs/ai.md), [Devpost draft](docs/devpost.md), `screenshots/` |
+| `scripts/` | Human-run tools: the live AI eval (`npm run eval:ai`), the live chat check (`npm run chat:check`), `db:reset` |
 | `src/app/` | Pages and layouts (frontend); route handlers in `src/app/api`, shared helpers in `src/app/api/_lib` |
 | `src/lib/rules/` | Red-flag rules, trade-in confidence and the copy deck (pure, runs in the browser too) |
 | `src/lib/demo/` | Demo car scans (`scenarios/*.json`, demo data) for demo mode |

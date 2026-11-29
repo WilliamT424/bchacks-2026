@@ -67,6 +67,16 @@ CREATE TABLE IF NOT EXISTS ai_cache (
 CREATE TABLE IF NOT EXISTS parts_cache (
   key TEXT PRIMARY KEY, json TEXT NOT NULL, created_at TEXT NOT NULL, expires_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id TEXT PRIMARY KEY,
+  appraisal_id TEXT NOT NULL REFERENCES appraisals (id) ON DELETE CASCADE,
+  role TEXT NOT NULL,
+  content TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  source TEXT NULL,
+  audience TEXT NOT NULL DEFAULT 'dealer'
+);
+CREATE INDEX IF NOT EXISTS chat_messages_appraisal ON chat_messages (appraisal_id);
 `;
 
 // Columns added after a database may already exist. CREATE TABLE IF NOT EXISTS doesn't add them, so

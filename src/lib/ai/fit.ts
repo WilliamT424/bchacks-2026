@@ -1,4 +1,4 @@
-// Fits a submit_diagnosis tool input to DiagnosisSchema's size limits before validation.
+// Fits strict-tool inputs (submit_diagnosis and the smaller AI tasks) to their schemas' size limits before validation.
 // Strict tool use can't carry maxLength / maxItems / minimum / maximum / pattern (client.ts strips them),
 // so the model never sees those limits and can overshoot them by a few characters. Rejecting a whole good
 // diagnosis for that wastes the call, so over-long text is shortened, extra list items are dropped and numbers
@@ -65,5 +65,28 @@ export function fitDiagnosisInput(input: unknown): unknown {
     findings: Array.isArray(input.findings) ? input.findings.map(fitFinding) : input.findings,
     generalNotes: Array.isArray(input.generalNotes) ? input.generalNotes.slice(0, 5).map((s) => shorten(s, 240)) : input.generalNotes,
     disclaimer: shorten(input.disclaimer, 240),
+  };
+}
+
+// Shortens each string in a list and drops items past `max`. Non-lists pass through for zod to reject.
+export const fitList = (list: unknown, max: number, maxLen: number): unknown =>
+  Array.isArray(list) ? list.slice(0, max).map((s) => shorten(s, maxLen)) : list;
+
+// submit_report_explanation (src/lib/ai/explainReport.ts): limits from ReportExplanationSchema.
+export function fitExplanationInput(input: unknown): unknown {
+  if (!isObj(input)) return input;
+  return { ...input, summary: shorten(input.summary, 500), points: fitList(input.points, 4, 240), askTheSeller: fitList(input.askTheSeller, 3, 200) };
+}
+
+// submit_drive_narration (src/lib/ai/narrateDrive.ts): limits from DriveNarrationSchema.
+export function fitNarrationInput(input: unknown): unknown {
+  if (!isObj(input)) return input;
+  return {
+    ...input,
+    summary: shorten(input.summary, 500),
+    points: Array.isArray(input.points)
+      ? input.points.slice(0, 12).map((p) => (isObj(p) ? { ...p, findingId: shorten(p.findingId, 60), text: shorten(p.text, 300) } : p))
+      : input.points,
+    nextSteps: fitList(input.nextSteps, 3, 200),
   };
 }

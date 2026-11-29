@@ -11,6 +11,12 @@ const envSchema = z.object({
   AI_MODEL_DIAGNOSE: z.string().default("claude-sonnet-5-5"),
   AI_MODEL_PARTS: z.string().default("claude-sonnet-5-5"),
   AI_MODEL_EXTRACT: z.string().default("claude-haiku-5-5"),
+  // Report explanations and test-drive narration (src/lib/ai/explainReport.ts, narrateDrive.ts).
+  AI_MODEL_EXPLAIN: z.string().default("claude-sonnet-5-5"),
+  // The chat about one appraisal (src/lib/ai/chat.ts).
+  AI_MODEL_CHAT: z.string().default("claude-sonnet-5-5"),
+  // The trade-in appraisal skill for the AI's system prompt (docs/ai.md). off = the short v2 prompt.
+  AI_SKILL: z.enum(["on", "off"]).default("on"),
   PARTS_MAX_SEARCHES_PER_NEED: z.coerce.number().int().positive().default(4),
   PARTS_MAX_NEEDS_PER_APPRAISAL: z.coerce.number().int().positive().default(8),
   // Web search tool version for the live parts finder. The newer version needs a recent model.

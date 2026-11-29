@@ -33,8 +33,13 @@ export function json(data: unknown, status = 200, headers: Record<string, string
   return Response.json(data, { status, headers: { "cache-control": "no-store", ...headers } });
 }
 
+// The { error: { code, message, action } } body, also sent as an SSE error event by streaming routes.
+export function errorBody(err: ApiError): { error: { code: ApiErrorCode; message: string; action: string } } {
+  return { error: { code: err.code, message: err.message, action: err.action } };
+}
+
 export function errorResponse(err: ApiError): Response {
-  return json({ error: { code: err.code, message: err.message, action: err.action } }, err.status);
+  return json(errorBody(err), err.status);
 }
 
 function toErrorResponse(err: unknown): Response {

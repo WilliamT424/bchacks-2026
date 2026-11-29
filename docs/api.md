@@ -36,7 +36,7 @@ If `APP_PIN` is set in the server's environment, **dealer routes** need the PIN;
 - Or send the header `x-app-pin: <pin>` on each request.
 - Without it a dealer route answers `401 pin_required`: send the user to the PIN screen.
 
-Public (no PIN): `/api/pin`, `/api/report/:token`, `/api/reports/**`, `/api/handover/:sessionId`, `/api/report-key`, `/api/demo/**` (except `POST /api/demo/reset`, which deletes data).
+Public (no PIN): `/api/pin`, `/api/report/:token` (and its `/explain`), `/api/reports/**`, `/api/handover/:sessionId`, `/api/report-key`, `/api/demo/**` (except `POST /api/demo/reset`, which deletes data).
 
 ## Types to import
 
@@ -81,6 +81,8 @@ Server-only modules: use **`import type`** only (a value import breaks the clien
 - **Demo car, with the scan animation:** `POST /appraisals` → `GET /demo/scenarios/:id/scan` → animate →
   `PUT /appraisals/:id/scan` with `scan` (or `scan-status` with `failure` for failed-scan).
 - **Buyer with a QR code:** `/verify/<reportId>` page → `GET /reports/:reportId/verify`.
+- **Chat about a scanned car:** `GET /appraisals/:id/chat` (history and chips) → `POST /appraisals/:id/chat
+  {message}` with `Accept: text/event-stream` → append `delta` text → replace it with `done.message`.
 
 ## Dealer routes (PIN gate)
 
@@ -204,7 +206,86 @@ No body. Mock fixture in `AI_MODE=mock`, a live answer (cached) in `AI_MODE=live
 the knowledge base, never an error. `200 DiagnosisResult`:
 `{ source: "ai"|"fixture"|"kb-fallback", model: string|null, promptVersion, createdAt, cached, notice: string|null, unverifiedCodes: string[], warnings: string[], diagnosis: Diagnosis }`.
 Show `notice` when it isn't null (demo or offline). Clears parts, selection, estimate and order.
+`promptVersion` is `diagnose-v3+trade-in-appraisal@…` when the appraisal skill is on (`AI_SKILL`, see
+[ai.md](ai.md)), `diagnose-v2` when it is off.
 Errors: `404 not_found`, `409 scan_required`.
+
+### GET · POST · DELETE /api/appraisals/:id/chat
+
+A chat about this one scanned car. Claude answers from its scan, red flags, diagnosis and estimate, using the
+appraisal skill ([ai.md](ai.md)). The browser never holds an API key; the server does.
+
+**POST** body `{ message: string, audience?: "dealer" | "customer" }`. `message` is 1–2000 characters (trimmed);
+`audience` defaults to `"dealer"` and sets the tone; a `"customer"` answer never contains the dealer's offer math
+(base value, suggested offer, deduction). **Send only the new message**: the server stores the history per
+appraisal and sends the last 20 messages to the model, so a client can't add assistant turns.
+
+Whole answer (default, `Accept: application/json`) → `200 ChatReply`:
+
+```json
+{
+  "message": { "id": "01M8…", "role": "assistant", "content": "Yes, with caution…", "createdAt": "2026-11-29T10:12:00.000Z" },
+  "source": "ai",
+  "suggestions": ["What will the repair cost?", "How do I confirm it's the catalytic converter?"],
+  "notice": null
+}
+```
+
+- `message.content` is the answer: plain text with light Markdown (short paragraphs, `-` bullet lists, `**bold**`).
+- `source`: `"ai"`, `"fixture"` (mock mode: a canned answer built from the scan; `notice` says so) or `"unavailable"`
+  (the AI failed: `content` is a polite fallback and `notice` explains). **An AI problem is never an HTTP error.**
+- `suggestions`: 0–3 follow-up questions for chips (from the model, else from the rules below, minus ones already asked).
+- Checked in code before it is stored: URLs and part numbers removed, money amounts that aren't in the stored
+  estimate replaced with "(see the estimate screen)", banned words replaced with neutral ones.
+
+Streamed answer (send `Accept: text/event-stream`): server-sent events on the POST response. `EventSource` can't
+POST, so read it with `fetch` and `response.body.getReader()`:
+
+```
+event: delta
+data: {"text":"Yes, with "}
+
+event: delta
+data: {"text":"caution…"}
+
+event: done
+data: {"message":{…as above…},"source":"ai","suggestions":[…],"notice":null}
+```
+
+Append each `delta.text` as it arrives, then **replace the text with `done.message.content`**: `done` carries the
+stored, checked message and is the source of truth. A failed AI call still ends with `done` (`source:
+"unavailable"`). Only if the server itself fails after the stream started does it end with
+`event: error` / `data: {"error":{"code":"chat_unavailable","message":"…","action":"…"}}` instead. Mock mode
+streams its canned answer a few words at a time, so the streaming UI works without a key.
+
+**GET** → `200 { messages: Array<{ id, role: "user"|"assistant", content, createdAt }>, suggestions: string[] }`:
+the conversation so far, oldest first, and the starter chips minus questions already asked.
+
+**DELETE** → `204`: clears the conversation.
+
+Errors (before any answer starts; normal `{ error }` shape): `400 invalid_request` (empty or too-long message, bad
+audience), `401 pin_required`, `404 not_found`, `409 scan_required` (POST only: no scan yet), `429
+chat_rate_limited` (more than 20 questions a minute for one appraisal; wait a minute).
+
+### GET /api/appraisals/:id/suggestions
+
+Starter question chips for the chat about this car, built from rules (no AI call, instant and free).
+`200 { suggestions: string[] }`: 3 to 5 questions once the car is scanned, in this order: the specific ones
+("What does 'codes cleared recently' mean for this car?" when `RF-CLEARED-RECENT` fired, "Why does the car still
+remember {code}?" for a permanent code, "What will the repair cost?" once an estimate exists, "How would a
+mechanic confirm the cause of {code}?" for any code, or "What can't a scan like this check?" for a clean car),
+then always "Is it safe to drive?" and "What should I ask the seller?". Before a scan (including a failed scan)
+it is `[]`: the chat needs a scan first. Errors: `404 not_found`.
+
+### POST /api/appraisals/:id/drive/narrate
+
+Plain-English narration of a recorded test drive, from the appraisal skill ([ai.md](ai.md)). The
+phone runs the drive rules (`src/lib/drive`) and sends what they produced. Body:
+`{ summary: { minutes, distanceKm, maxSpeedKph: number|null, maxCoolantC: number|null, codesSeen: string[] }, findings: DriveFinding[] }`
+(at most 12 findings). The AI writes one point per finding and never adds one; mock mode and any AI problem give a
+standard summary from the findings' own text. Nothing is stored. `200 DriveNarrationResult`:
+`{ source: "ai"|"template", model: string|null, promptVersion, createdAt, cached, notice: string|null, narration: { summary, points: Array<{ findingId, text }>, nextSteps: string[] } }`,
+points ordered high → medium → info. Errors: `400 invalid_request`, `404 not_found`.
 
 ### POST /api/appraisals/:id/parts
 
@@ -318,6 +399,17 @@ verifies; `vin` is the one read from the car. Sessions last 10 minutes and live 
 them. Poll every few seconds and hide the code when answers stop (`handoverScreen()` in
 `src/lib/report/handoverView.ts`).
 
+### GET /api/reports/:reportId/explain · GET /api/report/:token/explain
+
+A plain-English "what this report means" for the verify page (by report id) and the customer report (by share
+token), from the appraisal skill ([ai.md](ai.md)). Never an AI error: mock mode (`AI_MODE=mock`) and
+any AI problem give a standard explanation built from the copy deck. `200 ReportExplanationResult`:
+`{ source: "ai"|"template", model: string|null, promptVersion, createdAt, cached, notice: string|null, label, explanation: { summary, points: string[], askTheSeller: string[] } }`.
+Always show `label` next to it ("AI explanation of this report. It is not part of the signed report."): the
+explanation is not signed. Show `notice` when it isn't null. Live answers are cached for 30 days by the report's
+facts (no VIN, ids, dates or offer go to the AI), so each distinct report costs at most one AI call.
+Errors: by id `404 report_not_found`; by token `404 not_found`, `410 expired`, `410 revoked`, `409 scan_required`.
+
 ### Verify: the four states
 
 Every check answers exactly one `status`. Map each to one UI state:
@@ -400,11 +492,12 @@ means the browser raises it (scan, Bluetooth, verify outcomes) and the API never
 |---|---|---|---|
 | `invalid_json`, `invalid_request`, `unknown_cause` | 400 | `bluetooth_unsupported`, `insecure_context`, `picker_cancelled` | — |
 | `pin_required`, `pin_invalid` | 401 | `adapter_not_found`, `car_not_responding`, `bus_error` | — |
+| `chat_rate_limited` | 429 | | |
 | `not_found`, `scenario_not_found`, `vin_not_decoded`, `report_not_found` | 404 | `unsupported_protocol`, `disconnected`, `scan_timeout` | — |
 | `scan_required`, `diagnosis_required`, `signed_report_required` | 409 | `vin_unreadable`, `data_unsupported`, `scan_incomplete` | — |
 | `expired`, `revoked` (share links) | 410 | `scan_failed`, `command_blocked` | — |
 | `stored_data_invalid`, `internal_error`, `report_generation_failed`, `report_verification_failed` | 500 | `report_modified`, `report_unverifiable` | — |
-| `lookup_unavailable` | 503 | | |
+| `lookup_unavailable`, `chat_unavailable` (only as an SSE `error` event) | 503 | | |
 
 `codeForError(err)` maps the OBD error classes (`src/lib/obd/errors.ts`) and Web Bluetooth `DOMException`s
 (`NotFoundError` = chooser cancelled, `SecurityError` = not https, `NetworkError` = connection lost) to a code.
