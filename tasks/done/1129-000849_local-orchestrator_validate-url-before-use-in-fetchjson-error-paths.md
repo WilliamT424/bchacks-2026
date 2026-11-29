@@ -37,3 +37,6 @@ describe("fetchJson input validation", () => {
 
 ## Claimed
 By `desktop` at 2026-11-29 00:26.
+
+## Result
+Merged from `task/1129-000849_local-orchestrator_validate-url-before-use-in-fetchjson-error-paths_002638` by `desktop`.
