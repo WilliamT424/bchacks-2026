@@ -41,7 +41,7 @@ The orchestrator merges the frontend branch into `overnight` whenever it moves. 
 | Task | Size | Status |
 |---|---|---|
 | 2000-010 Web Bluetooth transport | L | queued |
-| 2000-020 Parse extra BLE service UUIDs | S | queued |
+| 2000-020 Parse extra BLE service UUIDs | S | failed untried (laptop-b login); requeue after fix |
 | 2000-030 Parse adapter version, protocol, voltage | S | withdrawn: the orchestrator needed it now |
 | 2000-040 Test-drive PID decoders (06 07 0B 0E 10 11) | S | queued |
 | 2000-050 Drive rule: never warmed up | S | queued |
@@ -66,3 +66,7 @@ The orchestrator merges the frontend branch into `overnight` whenever it moves. 
 - 2026-11-28 18:35 MST: merged the finished backend (rules engine, error catalog, demo scans). Scan errors now use catalog
   codes. Live mock scans give exactly the backend's expected red flags. Added the drive recorder. Workers: no claims yet
   (still waiting for the restart).
+- 2026-11-28 18:45 MST: workers restarted. laptop-b's Cline is logged in to a Cline account, not LM Studio
+  ("Unauthorized"), so 2000-020 failed untried and 2000-040 was orphaned (requeued). bot.py now returns such tasks
+  and stops the worker, and checks Cline at startup. Withdrew a planner UI task the desktop had claimed and deleted a
+  planner task that would have overwritten pids.ts. laptop-a is working (claimed 2000-060).

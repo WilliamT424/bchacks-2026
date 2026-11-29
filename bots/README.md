@@ -91,7 +91,13 @@ python bots/bot.py work --name laptop-b --max-size S --hours 30
 ```
 
 On startup each worker runs the full check (`npm install`, `npm run check`, `npm run build`) on a clean `overnight`,
-which takes a few minutes. After that it logs `waiting for the orchestrator` whenever the queue is empty.
+which takes a few minutes, then asks Cline for one word to make sure it can reach its model. After that it logs
+`waiting for the orchestrator` whenever the queue is empty.
+
+If Cline reports a setup problem (not logged in, LM Studio not running, no model), the worker puts the task back in
+`tasks/todo/` instead of failing it and stops with instructions. The usual cause: `cline auth` is set to a Cline
+account instead of LM Studio. Run `cline auth`, choose LM Studio (base URL `http://localhost:1234`), check that
+`cline "say hello"` answers, and restart the worker.
 
 ## Safety
 

@@ -39,6 +39,25 @@ CLAIM_NOTE = "\n## Claimed\n"
 #   ...
 #   ```
 FIXED_FILE = re.compile(r"^## Fixed file `([^`]+)`[ \t]*\n```[^\n]*\n(.*?)\n```", re.M | re.S)
+# A Cline error line that means the coder never ran (a setup problem on this machine), not that the task was hard.
+SETUP_ERROR = re.compile(
+    r"^\s*error:?\s.*(?:unauthori[sz]ed|re-?authenticate|not logged in|api key|ECONNREFUSED|"
+    r"connection (?:refused|error)|model (?:is )?not (?:found|loaded))", re.M | re.I)
+ANSI = re.compile(r"\x1b\[[0-9;]*m")
+
+
+class SetupError(Exception):
+    """Cline can't work on this machine. The worker stops instead of failing every task in the queue."""
+
+
+def setup_problem(cline_output):
+    """The Cline error line that shows a setup problem, or None."""
+    match = SETUP_ERROR.search(ANSI.sub("", cline_output or ""))
+    return match.group(0).strip() if match else None
+
+
+SETUP_HELP = ("Run `cline auth`, choose LM Studio with base URL http://localhost:1234 and the loaded model, "
+              "check that `cline \"say hello\"` answers, then restart this worker.")
 PROTECTED = ["bots", "tasks", "GOALS.md", "PLAN.md", "AGENTS.md", ".gitignore"]  # the coder may not change these
 
 
@@ -285,6 +304,33 @@ def claim(args):
     return None
 
 
+def return_task(name, slug, worker):
+    """Put a claimed task back in tasks/todo/ with no result, for another worker to take."""
+    sync()  # drops this attempt's working-tree changes
+    path = DOING / name
+    if not path.exists():
+        return
+    TODO.mkdir(parents=True, exist_ok=True)
+    text = path.read_text(encoding="utf-8").split(CLAIM_NOTE, 1)[0].rstrip() + "\n"
+    (TODO / name).write_text(text, encoding="utf-8")
+    path.unlink()
+    git("add", "-A", "--", "tasks")
+    git("commit", "-qm", f"chore: return task {slug}\n\nWhat: {worker} put it back in tasks/todo\n"
+        "Why: Cline isn't working on that machine, so the task wasn't tried\nTest: not applicable")
+    push()
+
+
+def smoke_test_cline():
+    """Ask Cline for one word, to catch a missing login or a stopped LM Studio before taking any task."""
+    try:
+        r = run([shutil.which("cline"), "--timeout", "240", "--retries", "1",
+                 "Reply with the single word READY. Do not run any tools and do not change any files."],
+                timeout=300)
+        return (r.stdout + r.stderr).strip()
+    except subprocess.TimeoutExpired:
+        return ""
+
+
 def work_once(args):
     """Return None if idle, True if the task was merged, False if it failed."""
     claimed = claim(args)
@@ -298,6 +344,11 @@ def work_once(args):
     git("checkout", "-qb", branch)
     write_fixed_files(task)
     cline_out = run_cline(task, args.minutes)
+    problem = setup_problem(cline_out)
+    if problem:  # the task was never tried: give it back rather than marking it failed
+        return_task(claimed.name, slug, args.name)
+        raise SetupError(f"Cline isn't working on this machine ({problem}), so {slug} went back to the queue. "
+                         + SETUP_HELP)
 
     # Whatever the agent did with git, put its file changes on the task branch.
     git("symbolic-ref", "HEAD", f"refs/heads/{branch}")
@@ -380,6 +431,12 @@ def main():
         ok, output = check()
         if not ok:
             sys.exit(f"bots/check.py fails on a clean {BRANCH} branch, fix that first:\n{output}")
+        log("checking that Cline answers")
+        reply = smoke_test_cline()
+        problem = setup_problem(reply)
+        if problem:
+            sys.exit(f"Cline isn't working on this machine: {problem}\n{SETUP_HELP}")
+        log("cline answered: " + (reply[-120:] or "(nothing before the time limit; continuing)"))
 
     end = time.time() + args.hours * 3600
     failures = 0
@@ -402,6 +459,8 @@ def main():
                 else:
                     idle = False
                     failures = 0 if result else failures + 1
+        except SetupError as e:
+            sys.exit(str(e))
         except Exception as e:  # keep going through network or model hiccups
             log(f"error: {e}")
             failures += 1
