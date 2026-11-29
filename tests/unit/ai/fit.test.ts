@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { fitDiagnosisInput, shorten } from "@/lib/ai/fit";
+import { ReportExplanationSchema } from "@/lib/ai/explainReport";
+import { fitDiagnosisInput, fitExplanationInput, fitNarrationInput, shorten } from "@/lib/ai/fit";
+import { DriveNarrationSchema } from "@/lib/ai/narrateDrive";
 import heroFixture from "@/lib/ai/fixtures/diagnosis/cleared-jetta.json";
 import { DiagnosisSchema } from "@/lib/ai/schemas";
 
@@ -45,5 +47,30 @@ describe("fitDiagnosisInput", () => {
     expect(out.length).toBeLessThanOrEqual(20);
     expect(out.endsWith("…")).toBe(true);
     expect(shorten("short", 20)).toBe("short");
+  });
+});
+
+describe("explanation and narration inputs", () => {
+  it("trims an over-long explanation to its limits instead of failing it", () => {
+    const long = "word ".repeat(200);
+    const fitted = fitExplanationInput({ summary: long, points: Array(6).fill(long), askTheSeller: Array(5).fill(long) });
+    const parsed = ReportExplanationSchema.safeParse(fitted);
+    expect(parsed.success).toBe(true);
+    expect(parsed.data!.points).toHaveLength(4);
+    expect(parsed.data!.askTheSeller).toHaveLength(3);
+    expect(parsed.data!.summary.endsWith("…")).toBe(true);
+  });
+
+  it("trims an over-long narration, keeping finding ids", () => {
+    const long = "word ".repeat(200);
+    const fitted = fitNarrationInput({ summary: long, points: [{ findingId: "DRIVE-WARMUP", text: long }], nextSteps: Array(5).fill("Re-scan.") });
+    const parsed = DriveNarrationSchema.safeParse(fitted);
+    expect(parsed.success).toBe(true);
+    expect(parsed.data!.points[0].findingId).toBe("DRIVE-WARMUP");
+    expect(parsed.data!.nextSteps).toHaveLength(3);
+  });
+
+  it("still lets zod reject the wrong shape", () => {
+    expect(ReportExplanationSchema.safeParse(fitExplanationInput({ summary: 3, points: "x" })).success).toBe(false);
   });
 });
