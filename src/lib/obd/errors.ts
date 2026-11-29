@@ -77,3 +77,33 @@ export class ForbiddenCommandError extends ObdError {}
 
 /** `ATZ` produced no ELM327 banner — no adapter in reach. */
 export class AdapterNotFoundError extends ObdError {}
+/** Text the parser can't make sense of: bad hex, frames out of order, a message cut short (PLAN.md §8.5). */
+export class MalformedResponseError extends ObdError {}
+
+/** The car uses a pre-CAN protocol that the parser doesn't support yet (PLAN.md §8.4). */
+export class UnsupportedProtocolError extends ObdError {
+  constructor(message = "Older car protocol detected: limited support. This scan needs a CAN car (US model year 2008 or newer).") {
+    super(message);
+  }
+}
+
+/**
+ * Stable code for an error, used in `ScanResult.errors` and by the UI's error catalog.
+ * Anything that isn't an `ObdError` is `UNKNOWN`.
+ */
+export function obdErrorCode(error: unknown): string {
+  if (error instanceof NoDataError) return "NO_DATA";
+  if (error instanceof CarNotRespondingError) return "CAR_NOT_RESPONDING";
+  if (error instanceof BusError) return "BUS_ERROR";
+  if (error instanceof BufferFullError) return "BUFFER_FULL";
+  if (error instanceof StoppedError) return "STOPPED";
+  if (error instanceof UnknownCommandError) return "UNKNOWN_COMMAND";
+  if (error instanceof NegativeResponseError) return "NEGATIVE_RESPONSE";
+  if (error instanceof TimeoutError) return "TIMEOUT";
+  if (error instanceof DisconnectedError) return "DISCONNECTED";
+  if (error instanceof ForbiddenCommandError) return "FORBIDDEN_COMMAND";
+  if (error instanceof AdapterNotFoundError) return "ADAPTER_NOT_FOUND";
+  if (error instanceof MalformedResponseError) return "MALFORMED_RESPONSE";
+  if (error instanceof UnsupportedProtocolError) return "UNSUPPORTED_PROTOCOL";
+  return "UNKNOWN";
+}
