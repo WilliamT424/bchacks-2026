@@ -246,7 +246,7 @@ export function systemChars(skill: AssembledSkill): number {
 // Same thresholds as the RF-CLEARED-RECENT rule (PLAN.md §11): under 160 km, 10 warm-ups or 300 minutes.
 const RESET = { km: 160, warmups: 10, minutes: 300 } as const;
 
-export function recentlyReset(c: DiagnosisRequest["sinceCleared"]): boolean {
+export function recentlyReset(c: Pick<DiagnosisRequest["sinceCleared"], "distanceKm" | "warmups" | "minutes">): boolean {
   return (
     (c.distanceKm !== null && c.distanceKm < RESET.km) ||
     (c.warmups !== null && c.warmups < RESET.warmups) ||

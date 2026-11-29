@@ -38,6 +38,8 @@ If `APP_PIN` is set in the server's environment, **dealer routes** need the PIN;
 
 Public (no PIN): `/api/pin`, `/api/report/:token`, `/api/reports/**`, `/api/handover/:sessionId`, `/api/report-key`, `/api/demo/**` (except `POST /api/demo/reset`, which deletes data).
 
+Public (no PIN): `/api/pin`, `/api/report/:token` (and its `/explain`), `/api/reports/**`, `/api/report-key`, `/api/demo/**`.
+
 ## Types to import
 
 Pure modules (safe in client components, can be imported as values):
@@ -314,6 +316,17 @@ Public, always `200`: `{ state: "ended" | "expired" | "not_found" }`, or for a r
 verifies; `vin` is the one read from the car. Sessions last 10 minutes and live in server memory, so a restart ends
 them. Poll every few seconds and hide the code when answers stop (`handoverScreen()` in
 `src/lib/report/handoverView.ts`).
+
+### GET /api/reports/:reportId/explain · GET /api/report/:token/explain
+
+A plain-English "what this report means" for the verify page (by report id) and the customer report (by share
+token), from the appraisal skill ([ai-skill.md](ai-skill.md)). Never an AI error: mock mode (`AI_MODE=mock`) and
+any AI problem give a standard explanation built from the copy deck. `200 ReportExplanationResult`:
+`{ source: "ai"|"template", model: string|null, promptVersion, createdAt, cached, notice: string|null, label, explanation: { summary, points: string[], askTheSeller: string[] } }`.
+Always show `label` next to it ("AI explanation of this report. It is not part of the signed report."): the
+explanation is not signed. Show `notice` when it isn't null. Live answers are cached for 30 days by the report's
+facts (no VIN, ids, dates or offer go to the AI), so each distinct report costs at most one AI call.
+Errors: by id `404 report_not_found`; by token `404 not_found`, `410 expired`, `410 revoked`, `409 scan_required`.
 
 ### Verify: the four states
 
