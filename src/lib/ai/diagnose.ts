@@ -12,6 +12,7 @@ import { createMessage as sdkCreateMessage, zodTool, type CreateMessage } from "
 import { kbFallbackDiagnosis } from "./fallback";
 import { diagnosisFixtureFor } from "./fixtures";
 import { kbLookup } from "./kb";
+import { fitDiagnosisInput } from "./fit";
 import { postValidate } from "./postValidate";
 import { DIAGNOSE_PROMPT_VERSION, DIAGNOSE_SYSTEM_PROMPT } from "./prompts/diagnose.system";
 import { diagnosisUserMessage } from "./request";
@@ -109,7 +110,7 @@ async function callModel(
     if (!toolUse) {
       problem = `There was no ${DIAGNOSIS_TOOL_NAME} call in your reply. Call ${DIAGNOSIS_TOOL_NAME} now with your complete answer.`;
     } else {
-      const parsed = DiagnosisSchema.safeParse(toolUse.input);
+      const parsed = DiagnosisSchema.safeParse(fitDiagnosisInput(toolUse.input));
       if (parsed.success) {
         const checked = postValidate(parsed.data, request);
         if (checked.errors.length === 0) {
@@ -121,6 +122,8 @@ async function callModel(
       }
     }
     warnings.push(`Attempt ${attempt}: ${problem.split("\n")[0]}`);
+    // Full reason in the server log only, so a rejected answer can be diagnosed.
+    console.warn(`[ai] attempt ${attempt} rejected: ${problem}`);
     if (attempt === 2) break;
 
     // Repair turn: the assistant content goes back unchanged (thinking blocks included).
@@ -173,7 +176,9 @@ export async function diagnose(request: DiagnosisRequest, opts: DiagnoseOptions 
     return result;
   } catch (err) {
     const reason = describeError(err);
-    console.warn(`[ai] diagnosis request failed (${reason}); using the KB fallback`);
+    // The API's own explanation goes to the server log only (it never reaches the client), so a 400 can be fixed.
+    const detail = err instanceof Error && err.message ? `: ${err.message}` : "";
+    console.warn(`[ai] diagnosis request failed (${reason}${detail}); using the KB fallback`);
     return kbFallbackResult(request, NOTICES.aiUnavailable, [`AI request failed: ${reason}`]);
   }
 }

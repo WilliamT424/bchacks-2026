@@ -4,8 +4,10 @@ import { ShieldCheck } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
+import { HandoverCheck } from "@/components/HandoverCheck";
 import { RepairProofPanel } from "@/components/RepairProofPanel";
 import { ReportFacts } from "@/components/ReportFacts";
+import { ReportPhotos } from "@/components/ReportPhotos";
 import { SaveAsPdf } from "@/components/SaveAsPdf";
 import { ErrorState, Loading, Notice, PageShell, Panel } from "@/components/ui";
 import { VerifyBanner, type Verdict } from "@/components/VerifyBanner";
@@ -99,6 +101,19 @@ export default function VerifyPage() {
               </ul>
             </Panel>
           )}
+          {/* A real report is compared from the appraisal's findings screen, after the car is scanned again. */}
+          {result.report?.demo && result.verdict.status === "verified" && !before && (
+            <div className="print:hidden">
+              <HandoverCheck
+                reportId={reportId}
+                against={{ demo: true }}
+                title="At handover"
+                buttonLabel="Try a demo re-scan"
+                note="Shows what a second scan on handover day could find, using a built-in demo scan of the demo car."
+              />
+            </div>
+          )}
+          {result.report && result.verdict.status === "verified" && result.report.photos && <ReportPhotos reportId={reportId} />}
           {result.report && <ReportFacts report={result.report} />}
         </>
       )}
