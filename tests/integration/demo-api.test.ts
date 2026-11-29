@@ -31,13 +31,13 @@ afterEach(() => {
 });
 
 describe("GET /api/demo/scenarios", () => {
-  it("lists the six scenarios with their expected outcome, labelled as demo data", async () => {
+  it("lists the seven scenarios with their expected outcome, labelled as demo data", async () => {
     const res = await listRoute(request("GET", "/api/demo/scenarios"), noParams);
     expect(res.status).toBe(200);
     const body = await readBody<{ demo: boolean; notice: string; scenarios: Array<{ id: string; title: string; description: string; expected: { redFlags: string[] } }> }>(res);
     expect(body.demo).toBe(true);
     expect(body.notice).toMatch(/^Demo data/);
-    expect(body.scenarios.map((s) => s.id)).toEqual(["cleared-jetta", "misfire-f150", "lean-camry", "clean-civic", "incomplete-scan", "failed-scan"]);
+    expect(body.scenarios.map((s) => s.id)).toEqual(["cleared-jetta", "misfire-f150", "lean-camry", "clean-civic", "incomplete-scan", "failed-scan", "repaired-jetta"]);
     expect(body.scenarios[0]).toMatchObject({ title: "Recently cleared codes", expected: { outcome: "scan", confidence: "low" } });
     expect(body.scenarios[0]).not.toHaveProperty("scan");
   });

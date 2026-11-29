@@ -28,7 +28,16 @@ export type HandoverComparison = {
 
 const allCodes = (d: { stored: string[]; pending: string[]; permanent: string[] }) => new Set([...d.stored, ...d.pending, ...d.permanent]);
 
-export function compareWithReport(report: SignedReportPayload, scan: ScanResult): HandoverComparison {
+// What the comparison reads from the newer scan, so it can also be taken from a newer signed report.
+export type ScanFacts = {
+  vin: Pick<ScanResult["vin"], "value" | "source">;
+  dtcs: Array<{ code: string }>;
+  sinceCleared: Pick<ScanResult["sinceCleared"], "distanceKm" | "warmups">;
+  odometer: ScanResult["odometer"];
+  finishedAt: string;
+};
+
+export function compareWithReport(report: SignedReportPayload, scan: ScanFacts): HandoverComparison {
   const vinAfter = scan.vin.source === "obd" ? scan.vin.value : null;
   const vinBefore = report.vinFromEcu;
   const sameVin = vinBefore && vinAfter ? vinBefore === vinAfter : null;

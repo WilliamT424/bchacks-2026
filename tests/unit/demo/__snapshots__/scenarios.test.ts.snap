@@ -235,3 +235,21 @@ exports[`through the server's enrichment and rules > misfire-f150 gives the expe
   },
 ]
 `;
+
+exports[`through the server's enrichment and rules > repaired-jetta gives the expected flags and confidence 1`] = `
+[
+  {
+    "customerText": "There is 1 safety recall for this model and year. It may already have been fixed. Check with the manufacturer using the VIN.",
+    "dealerText": "1 recall is listed for this model and year, not this exact car. Check the VIN on the official lookup to see whether it was done.",
+    "evidence": [
+      {
+        "label": "Recalls for this model and year",
+        "value": "1",
+      },
+    ],
+    "id": "RF-RECALLS",
+    "severity": "info",
+    "title": "1 recall for this model",
+  },
+]
+`;

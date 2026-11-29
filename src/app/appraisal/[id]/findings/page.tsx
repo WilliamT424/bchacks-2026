@@ -48,6 +48,7 @@ import { distanceShort, odometerText, voltsText } from "@/lib/rules/format";
 import { MONITOR_PLAIN, plainForCode } from "@/lib/rules/plain";
 import type { RedFlag, Units } from "@/lib/rules/types";
 import { MONITOR_NAMES, type ScanResult } from "@/lib/scan/types";
+import { RepairCompare } from "./RepairCompare";
 import { SignedReport } from "./SignedReport";
 import { useSignedReport } from "./useSignedReport";
 import { VehicleForm } from "./VehicleForm";
@@ -488,6 +489,8 @@ export default function FindingsPage() {
       {!hasCodes && <ShareReport appraisalId={id} />}
 
       <SignedReport state={signed} />
+
+      {signed.report && <RepairCompare appraisalId={id} reportId={signed.report.reportId} />}
 
       <Panel flush>
         <Rows icons>

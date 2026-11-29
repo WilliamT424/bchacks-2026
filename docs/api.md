@@ -243,6 +243,11 @@ Errors: `404 not_found`, `409 scan_required`, `500 report_generation_failed`.
 `GET` → `200 { report: { reportId, url, payload, signature, kid } | null }`: the newest report, only while its scan,
 odometer and vehicle still match the appraisal.
 
+### GET /api/appraisals/:id/earlier-reports
+
+`200 { reports: [{ reportId, scannedAt, codeCount }] }`: up to 3 earlier signed reports of the same car (same VIN read
+from the car) as the appraisal's current signed report, newest first. `[]` when this scan is not signed.
+
 ### POST /api/vin · POST /api/recalls
 
 `POST /api/vin { vin }` → `200 VehicleInfo`; errors `400`, `404 vin_not_decoded`, `503 lookup_unavailable`.
@@ -321,6 +326,12 @@ condition photo the signed report lists, checked against the hash it was signed 
 `[{ id, sha256, mediaType, label?, status: "match" | "changed" | "missing", url: string | null }]`. Photos are only
 checked when the report itself verifies; otherwise `photos` is `[]`. `GET /api/photos/:photoId` serves the stored
 bytes (public; the id is a 128-bit random token).
+
+**`GET /api/reports/:reportId/repair-proof?before=<reportId>`** (before and after a repair, public, nothing stored) →
+`200 { proof, message }`. `proof` is `{ beforeScannedAt, proven, demo, goneCodes, newCodes, lines: string[] }`, or
+`null` with the reason in `message` unless both reports verify, have the same VIN read from the car, are both demo or
+both real, and `before` is the earlier scan. The verify page shows it at `/verify/<reportId>?before=<reportId>`.
+`proven` needs codes gone, none left or new, every self-test finished, a complete scan and no recent reset.
 
 **On the device:** `checkReportInBrowser({ payload, signature, kid }, await (await fetch("/api/report-key")).json())`
 gives the same `{ status, reason, message, action }` with WebCrypto (needs HTTPS), so the buyer's own browser
