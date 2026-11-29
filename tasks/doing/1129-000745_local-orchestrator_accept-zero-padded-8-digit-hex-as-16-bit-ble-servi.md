@@ -26,3 +26,6 @@ Size: S
 
 ## Done when
 `npm run check` passes (typecheck + lint + all Vitest tests green), including the new `tests/unit/obd/bleUuids.test.ts`. The 8-digit zero-padded cases that previously returned `[]` now return the correct 16-bit number, and the 128-bit and 4-digit paths are unchanged.
+
+## Claimed
+By `desktop` at 2026-11-29 00:12.
