@@ -42,6 +42,12 @@ export function minutesText(minutes: number): string {
   return `${formatInt(minutes / 60)} h`;
 }
 
+export const speedText = (kph: number, units: Units): string =>
+  units === "imperial" ? `${formatInt(kph / KM_PER_MILE)} mph` : `${formatInt(kph)} km/h`;
+
+export const tempText = (celsius: number, units: Units): string =>
+  units === "imperial" ? `${formatInt((celsius * 9) / 5 + 32)} °F` : `${formatInt(celsius)} °C`;
+
 export const voltsText = (v: number): string => `${v.toFixed(1)} V`;
 
 // "a", "a and b", "a, b and c"

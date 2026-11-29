@@ -2,6 +2,8 @@
 // recording is turned into plain findings, such as "engine never reached normal temperature".
 // Pure TypeScript.
 
+import type { Units } from "../rules/types";
+
 /** One reading taken while driving. Fields the car doesn't support are left out. */
 export interface DriveSample {
   /** Milliseconds since the recording started. */
@@ -53,4 +55,4 @@ export interface DriveFinding {
 }
 
 /** Each rule looks at the whole recording and returns at most one finding. */
-export type DriveRule = (recording: DriveRecording) => DriveFinding | null;
+export type DriveRule = (recording: DriveRecording, units?: Units) => DriveFinding | null;

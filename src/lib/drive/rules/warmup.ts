@@ -1,6 +1,8 @@
+import { tempText } from "../../rules/format";
+import type { Units } from "../../rules/types";
 import type { DriveFinding, DriveRecording } from "../types";
 
-export function checkWarmup(recording: DriveRecording): DriveFinding | null {
+export function checkWarmup(recording: DriveRecording, units: Units = "metric"): DriveFinding | null {
   const temps = recording.samples.filter((s) => s.coolantC !== undefined);
 
   if (temps.length < 2) {
@@ -17,10 +19,10 @@ export function checkWarmup(recording: DriveRecording): DriveFinding | null {
       id: "DRIVE-WARMUP",
       severity: "medium",
       title: "Engine never reached normal temperature",
-      detail: `During a ${minutes}-minute drive the coolant only reached ${max} °C. A warm engine normally runs at 85–105 °C.`,
+      detail: `During a ${minutes}-minute drive the coolant only reached ${tempText(max, units)}. A warm engine normally runs at ${units === "imperial" ? "185–221 °F" : "85–105 °C"}.`,
       likelyCause: "Often a thermostat stuck open.",
       evidence: [
-        { label: "Highest coolant temperature", value: `${max} °C` },
+        { label: "Highest coolant temperature", value: tempText(max, units) },
         { label: "Drive length", value: `${minutes} min` },
       ],
     };
@@ -33,9 +35,9 @@ export function checkWarmup(recording: DriveRecording): DriveFinding | null {
       id: "DRIVE-WARMUP",
       severity: "info",
       title: "Engine slow to warm up",
-      detail: `The coolant took ${m} minutes to reach 80 °C.`,
+      detail: `The coolant took ${m} minutes to reach ${tempText(80, units)}.`,
       likelyCause: "Can be a thermostat opening early, or a very cold day.",
-      evidence: [{ label: "Time to 80 °C", value: `${m} min` }],
+      evidence: [{ label: `Time to ${tempText(80, units)}`, value: `${m} min` }],
     };
   }
 
