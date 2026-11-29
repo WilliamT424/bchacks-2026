@@ -155,6 +155,16 @@ Show `notice` when it isn't null (demo or offline). Clears parts, selection, est
 [ai-skill.md](ai-skill.md)), `diagnose-v2` when it is off.
 Errors: `404 not_found`, `409 scan_required`.
 
+### GET /api/appraisals/:id/suggestions
+
+Starter question chips for the chat about this car, built from rules (no AI call, instant and free).
+`200 { suggestions: string[] }`: 3 to 5 questions once the car is scanned, in this order: the specific ones
+("What does 'codes cleared recently' mean for this car?" when `RF-CLEARED-RECENT` fired, "Why does the car still
+remember {code}?" for a permanent code, "What will the repair cost?" once an estimate exists, "How would a
+mechanic confirm the cause of {code}?" for any code, or "What can't a scan like this check?" for a clean car),
+then always "Is it safe to drive?" and "What should I ask the seller?". Before a scan (including a failed scan)
+it is `[]`: the chat needs a scan first. Errors: `404 not_found`.
+
 ### POST /api/appraisals/:id/drive/narrate
 
 Plain-English narration of a recorded test drive, from the appraisal skill ([ai-skill.md](ai-skill.md)). The
