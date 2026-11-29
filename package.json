@@ -15,6 +15,7 @@
     "db:reset": "node scripts/db-reset.mjs",
     "check:full": "npm run check && npm run test:e2e",
     "eval:ai": "vite-node --config vitest.config.ts scripts/eval-ai.ts",
+    "chat:check": "vite-node --config vitest.config.ts scripts/chat-check.ts",
     "demo:prewarm": "node scripts/prewarm-demo.mjs"
   },
   "dependencies": {
