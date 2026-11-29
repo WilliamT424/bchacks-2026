@@ -13,7 +13,8 @@ appraisal technician and write like the copy deck, instead of working from a sho
   - **diagnose**: `POST /api/appraisals/:id/diagnose` (`src/lib/ai/diagnose.ts`). `AI_SKILL=off` returns it to v2.
   - **explain-report**: `GET /api/reports/:reportId/explain` (verify page) and `GET /api/report/:token/explain`
     (customer report), in `src/lib/ai/explainReport.ts`. Model `AI_MODEL_EXPLAIN`.
-  - **narrate-drive**: see below.
+  - **narrate-drive**: `POST /api/appraisals/:id/drive/narrate`, in `src/lib/ai/narrateDrive.ts`. Model
+    `AI_MODEL_EXPLAIN`.
   The two newer tasks were written for the skill and always use it. Mock mode (`AI_MODE=mock`, the default and
   all tests) never calls the model.
 
@@ -25,6 +26,7 @@ appraisal technician and write like the copy deck, instead of working from a sho
 | `reference/wording.md` | yes | Dealer vs customer voice, neutral reset language, house phrases from the copy deck, units, no money amounts. The banned words are filled in from `BANNED_WORDS` in `src/lib/rules/copy.ts` |
 | `tasks/diagnose.md` | yes (diagnosis) | The `submit_diagnosis` output contract |
 | `tasks/explain-report.md` | yes (explanation) | The `submit_report_explanation` contract: summary, up to 4 points, up to 3 fair questions for the seller |
+| `tasks/narrate-drive.md` | yes (narration) | The `submit_drive_narration` contract: summary, one point per given finding, up to 3 next steps |
 | `reference/obd-semantics.md` | when needed | Pending, stored and permanent codes, MIL, readiness monitors, since-cleared counters, what a reset does and doesn't prove |
 | `reference/dtc-families.md` | per code family | One `## <id>: <title>` section per family: reading codes, catalyst and O2, misfire, fuel and air, EVAP, cooling, EGR and secondary air, engine sensors, idle, charging, control module, transmission, network |
 | `reference/evidence.md` | when there are codes | Ranking causes with freeze frame, live values, related codes, mileage and reset history |
@@ -63,6 +65,17 @@ and appraisal impact when there are codes; evidence is left out.
   questions for the seller. It is also the mock-mode answer.
 - **Label:** the result's `label` says it is not part of the signed report. Show it.
 
+## Test-drive narration
+
+- **Input:** the drive summary and the `DriveFinding`s from `src/lib/drive`, as the phone computed them, plus the
+  appraisal's vehicle (the same explicit fields as diagnosis, `vehicleForAi()`), units and region.
+- **The AI only explains.** Post-checks drop points for findings that weren't sent, send the answer back once if
+  a finding has no point, reject banned words, scrub URLs and part numbers, and sort points by severity.
+- **Sections:** the code families for `codesSeen`, and the Canadian notes for a `CA` region. No evidence or
+  appraisal-impact sections.
+- **Template:** leads with the most severe finding; a drive with no findings says so and says what a short drive
+  can't show.
+
 ## Caching and versioning
 
 - The system prompt is two blocks: the **core** (SKILL.md, wording, task contract) with
@@ -74,6 +87,7 @@ and appraisal impact when there are codes; evidence is left out.
   served**. No manual bump needed for text; bump `SKILL_SCHEMA` in `load.ts` only for structural changes.
 - `AI_SKILL=off` keeps the version `diagnose-v2`, so on and off never share cache entries.
 - The explanation's version is `explain-v1+<skill version>` and its cache key is the facts, kept 30 days.
+  Narration is `narrate-v1+<skill version>`, cached 7 days by the whole request.
 
 ## Editing the skill safely
 
