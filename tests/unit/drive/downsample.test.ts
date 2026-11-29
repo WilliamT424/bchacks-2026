@@ -1,0 +1,39 @@
+// Thins a long drive so an old phone can chart it (team update, idea 2).
+import { describe, it, expect } from "vitest";
+import { downsampleSamples } from "@/lib/drive/downsample";
+import type { DriveSample } from "@/lib/drive/types";
+
+const series = (count: number): DriveSample[] => Array.from({ length: count }, (_, i) => ({ t: i }));
+const times = (samples: DriveSample[]) => samples.map((s) => s.t);
+
+describe("downsampleSamples", () => {
+  it("returns a copy when there are few enough samples", () => {
+    const input = series(5);
+    const output = downsampleSamples(input, 5);
+    expect(output).toEqual(input);
+    expect(output).not.toBe(input);
+    expect(downsampleSamples([], 2)).toEqual([]);
+  });
+
+  it("picks evenly spaced samples and keeps the first and last", () => {
+    expect(times(downsampleSamples(series(11), 6))).toEqual([0, 2, 4, 6, 8, 10]);
+    expect(times(downsampleSamples(series(10), 4))).toEqual([0, 3, 6, 9]);
+    expect(times(downsampleSamples(series(100), 2))).toEqual([0, 99]);
+  });
+
+  it("never returns more than maxPoints, or the same sample twice", () => {
+    const output = times(downsampleSamples(series(2_700), 300));
+    expect(output).toHaveLength(300);
+    expect(new Set(output).size).toBe(300);
+  });
+
+  it("does not change the input", () => {
+    const input = series(20);
+    downsampleSamples(input, 3);
+    expect(input).toEqual(series(20));
+  });
+
+  it.each([1, 0, -3, 2.5, NaN])("rejects maxPoints = %s", (maxPoints) => {
+    expect(() => downsampleSamples(series(10), maxPoints)).toThrow(RangeError);
+  });
+});
