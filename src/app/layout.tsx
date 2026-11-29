@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { AIChat } from "@/components/AIChat";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
@@ -16,7 +17,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-[var(--bg)] text-[var(--text)] print:bg-white">{children}</body>
+      <body className="min-h-screen bg-[var(--bg)] text-[var(--text)] print:bg-white">
+        {children}
+        <AIChat />
+      </body>
     </html>
   );
 }

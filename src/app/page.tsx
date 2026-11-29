@@ -185,14 +185,18 @@ export default function Home() {
         {/* Header */}
         <header className="flex items-start justify-between border-b border-[var(--border)] py-7">
           <div>
-            <PixelLogo />
+            <img
+              src="/images/logo.png"
+              alt="Trade-In Truth"
+              className="h-28 w-auto object-contain"
+            />
 
             <p className="mt-3 font-mono-code text-[10px] tracking-[0.2em] text-[var(--text-muted)]">
               OLD PHONE. HONEST CARS.
             </p>
           </div>
 
-          <nav className="flex gap-4 font-mono-code text-xs">
+          <nav className="flex gap-4 font-mono-code text-xs mr-16">
             <Link href="/verify" className="flex min-h-11 items-center text-[var(--text-muted)] hover:text-[var(--peach)]">
               CHECK A REPORT
             </Link>
