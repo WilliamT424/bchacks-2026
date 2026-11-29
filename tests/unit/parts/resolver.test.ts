@@ -89,6 +89,27 @@ describe("provider failures and cache", () => {
     expect(cat.providerErrors[0].message).toContain("timed out");
   });
 
+  // Measured on 29 Nov 2026 against the live API for the hero car, with 4 web searches: 40 s of research and
+  // 13 s to extract the offers. The whole search was cut off at 40 s, so it could never finish.
+  it("gives a live provider time for a search that takes a minute", async () => {
+    vi.useFakeTimers();
+    try {
+      const minuteLong: PartsProvider = {
+        id: "claude-web",
+        live: true,
+        isEnabled: () => true,
+        search: () => new Promise((resolve) => setTimeout(() => resolve([]), 60_000)),
+      };
+      const pending = findParts(input, { db, providers: [mockCatalogProvider, minuteLong] });
+      await vi.advanceTimersByTimeAsync(60_000);
+      const [cat] = await pending;
+      expect(cat.providerErrors).toEqual([]);
+      expect(cat.status).toBe("ok");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("caches live results for 24 h", async () => {
     const search = vi.fn(async () => []);
     const live: PartsProvider = { id: "claude-web", live: true, isEnabled: () => true, search };

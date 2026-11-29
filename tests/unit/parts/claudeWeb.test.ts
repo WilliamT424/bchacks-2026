@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { CreateMessage } from "@/lib/ai/client";
 import { config } from "@/lib/config";
 import { createClaudeWebProvider, EXTRACT_TOOL_NAME, researchPrompt } from "@/lib/parts/providers/claudeWeb";
+import { LIVE_TIMEOUT_MS } from "@/lib/parts/resolver";
 import { taxonomyById } from "@/lib/parts/taxonomy";
 import type { PartQuery } from "@/lib/parts/types";
 import { heroVehicle } from "../../helpers/fixtures";
@@ -107,5 +108,14 @@ describe("ClaudeWebSearchProvider", () => {
       .mockResolvedValueOnce(message([citedText], "end_turn"))
       .mockResolvedValueOnce(message([{ type: "text", text: "no", citations: null }], "end_turn"));
     await expect(createClaudeWebProvider({ createMessage: create, cfg: liveConfig }).search(query, new AbortController().signal)).rejects.toThrow(/no tool call/);
+  });
+
+  it("gives the research and the extraction each a time limit, and both fit the resolver's budget for a live provider", async () => {
+    const create = stub([message([searchResult, citedText], "end_turn")]);
+    await createClaudeWebProvider({ createMessage: create, cfg: liveConfig }).search(query, new AbortController().signal);
+    const [research, extraction] = create.mock.calls.map(([, options]) => options.timeoutMs);
+    // The research measured 40 s on 29 Nov 2026, so its limit needs room above that.
+    expect(research).toBeGreaterThanOrEqual(60_000);
+    expect(research + extraction).toBeLessThanOrEqual(LIVE_TIMEOUT_MS);
   });
 });

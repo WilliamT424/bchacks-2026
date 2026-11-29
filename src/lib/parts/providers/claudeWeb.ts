@@ -13,6 +13,10 @@ import { buildSeen, verifyOffers } from "../verifyUrls";
 
 const MAX_CONTINUATIONS = 3;
 const MAX_TOKENS = 16_000;
+// Time limits for one API call. Measured on 29 Nov 2026 for the hero car with 4 web searches: 40 s of research,
+// 13 s of extraction. Together they must fit the resolver's budget for a live provider (LIVE_TIMEOUT_MS).
+const RESEARCH_TIMEOUT_MS = 60_000;
+const EXTRACT_TIMEOUT_MS = 30_000;
 export const EXTRACT_TOOL_NAME = "report_offers";
 
 const ExtractedOfferSchema = PartOfferSchema.omit({ retrievedAt: true, verified: true, source: true, partNumberNormalized: true });
@@ -109,10 +113,9 @@ export function createClaudeWebProvider(opts: { createMessage?: CreateMessage; c
     async search(q, signal) {
       const cfg = opts.cfg ?? config;
       const create = opts.createMessage ?? sdkCreateMessage;
-      const timeoutMs = opts.timeoutMs ?? 40_000;
-      const outcome = await research(q, cfg, create, signal, timeoutMs);
+      const outcome = await research(q, cfg, create, signal, opts.timeoutMs ?? RESEARCH_TIMEOUT_MS);
       if (!outcome.notes) return [];
-      const extracted = await extract(q, outcome, cfg, create, signal, timeoutMs);
+      const extracted = await extract(q, outcome, cfg, create, signal, opts.timeoutMs ?? EXTRACT_TIMEOUT_MS);
       const retrievedAt = new Date().toISOString();
       const offers: PartOffer[] = extracted.map((o) => ({
         ...o,

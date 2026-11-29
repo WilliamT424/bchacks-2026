@@ -14,7 +14,9 @@ import { searchLinksFor } from "./searchLinks";
 import type { PartOffer, PartQuery, PartsProvider, PartsResult, VehicleForParts } from "./types";
 
 const MOCK_TIMEOUT_MS = 2_000;
-const LIVE_TIMEOUT_MS = 40_000;
+// One live provider's whole search for one need: web research, then extraction (their own limits are in
+// providers/claudeWeb.ts). It was 40 s, less than the 53 s a real search took, so live searches never finished.
+export const LIVE_TIMEOUT_MS = 90_000;
 const CONCURRENCY = 3;
 
 // The Claude web provider switches itself on only when AI_MODE=live. eBay (P1) isn't built.

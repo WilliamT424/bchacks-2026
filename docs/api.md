@@ -210,6 +210,9 @@ Errors: `404 not_found`, `409 scan_required`.
 
 Body (optional): `{ needKeys?: string[] }`; default: the needs of the high/medium causes. Results merge into what
 is stored, and the estimate and order are recomputed. `200 { parts: PartsResult[] }`.
+With live AI a need that isn't cached is searched on the web, which took about 55 s per need when measured (three needs
+run at once), so show progress while this request is open. A search that runs past 90 s is listed in that
+result's `providerErrors` and the result is `partial`: the other providers' offers still come back.
 Errors: `404 not_found`, `409 diagnosis_required`.
 
 ### PUT /api/appraisals/:id/selection
