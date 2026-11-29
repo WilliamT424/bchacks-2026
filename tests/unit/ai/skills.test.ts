@@ -191,11 +191,16 @@ describe("other tasks", () => {
     ["diagnose", "submit_diagnosis"],
     ["explain-report", "submit_report_explanation"],
     ["narrate-drive", "submit_drive_narration"],
+    ["chat", "suggest_follow_ups"],
   ])("%s carries its own output contract", (task, tool) => {
     const skill = assembleSkill(task, ctx);
     expect(skill.core).toContain(tool);
     expect(skill.core).toContain("House rules");
     expect(skill.core).toContain("Wording guide");
+  });
+
+  it("chat gets the same reference sections as diagnosis", () => {
+    expect(assembleSkill("chat", ctx).sections).toEqual(assembleSkill("diagnose", ctx).sections);
   });
 
   it("explain-report always explains the OBD basics; narrate-drive skips evidence and impact", () => {

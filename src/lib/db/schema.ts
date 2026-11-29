@@ -85,6 +85,21 @@ export const aiCache = sqliteTable("ai_cache", {
   expiresAt: text("expires_at").notNull(),
 });
 
+// The AI chat about one appraisal (docs/ai.md). Rows are listed in insertion order (rowid). `source` is set
+// on assistant rows only: ai, fixture (mock mode) or unavailable (the AI failed; a polite fallback).
+export const CHAT_ROLES = ["user", "assistant"] as const;
+export const CHAT_SOURCES = ["ai", "fixture", "unavailable"] as const;
+export const CHAT_AUDIENCES = ["dealer", "customer"] as const;
+export const chatMessages = sqliteTable("chat_messages", {
+  id: text("id").primaryKey(),
+  appraisalId: text("appraisal_id").notNull(),
+  role: text("role", { enum: CHAT_ROLES }).notNull(),
+  content: text("content").notNull(),
+  createdAt: text("created_at").notNull(),
+  source: text("source", { enum: CHAT_SOURCES }),
+  audience: text("audience", { enum: CHAT_AUDIENCES }).notNull().default("dealer"),
+});
+
 export const partsCache = sqliteTable("parts_cache", {
   key: text("key").primaryKey(),
   json: text("json").notNull(),

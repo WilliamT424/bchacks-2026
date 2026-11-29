@@ -19,7 +19,7 @@ export const SKILL_SCHEMA = 1;
 // and eval case under it. Roughly 4 characters per token.
 export const SKILL_BUDGET = { coreChars: 12_000, totalChars: 30_000 } as const;
 
-export type SkillTask = "diagnose" | "explain-report" | "narrate-drive";
+export type SkillTask = "diagnose" | "explain-report" | "narrate-drive" | "chat";
 
 export const FAMILIES = [
   "catalyst-o2",
@@ -90,6 +90,7 @@ export const SKILL_FILES = [
   "tasks/diagnose.md",
   "tasks/explain-report.md",
   "tasks/narrate-drive.md",
+  "tasks/chat.md",
 ] as const;
 export type SkillFile = (typeof SKILL_FILES)[number];
 
@@ -188,8 +189,8 @@ export function selectSections(task: SkillTask, ctx: SkillContext): SelectedSect
       if (codes) out.push({ id: `family:${f}`, reason: [...new Set(codes)].sort().join(", ") });
     }
   }
-  if (task === "diagnose" && hasCodes) out.push({ id: "evidence", reason: "ranking causes" });
-  if ((task === "diagnose" || task === "explain-report") && hasCodes) {
+  if ((task === "diagnose" || task === "chat") && hasCodes) out.push({ id: "evidence", reason: "ranking causes" });
+  if ((task === "diagnose" || task === "explain-report" || task === "chat") && hasCodes) {
     out.push({ id: "appraisal-impact", reason: "what the codes mean for the deal" });
   }
   if (/^CA\b/i.test(ctx.region)) out.push({ id: "canada", reason: `region ${ctx.region}` });
@@ -200,6 +201,7 @@ const TASK_FILE: Record<SkillTask, SkillFile> = {
   diagnose: "tasks/diagnose.md",
   "explain-report": "tasks/explain-report.md",
   "narrate-drive": "tasks/narrate-drive.md",
+  chat: "tasks/chat.md",
 };
 
 function sectionText(id: SectionId): string {
