@@ -165,6 +165,9 @@ export default function EstimatePage() {
         </p>
       </Panel>
 
+      <Link href={`/appraisal/${id}/order`} className={`${primaryButton} w-full`}>
+        PARTS ORDER →
+      </Link>
       <ShareReport appraisalId={id} canShareOffer={Boolean(tradeIn)} />
     </PageShell>
   );
