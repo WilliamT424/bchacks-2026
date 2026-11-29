@@ -1,6 +1,6 @@
-# Vouch: Master Build Plan
+# Trust The Trade-in: Master Build Plan
 
-> **Name:** Vouch (renamed from the working name Trade-in Truth on 29 Nov 2026, issue #109)
+> **Name:** Trust The Trade-in (renamed on 29 Nov 2026 from Vouch, which replaced the working name Trade-in Truth in issue #109)
 > **Event:** AFTERLIFE hackathon ("Give old tech a second life"), plus the bonus prize for the best automotive software for consumer or dealer customers
 > **Plan version:** 2.0 (29 Nov 2026): the signed-report direction. Version 1.0 (28 Nov) led with AI diagnosis.
 > **Status:** This file is the single source of truth for *what* we build and *how it should behave and look*. Build order lives in `bots/orchestrator.md` (car side), GitHub issues and pull requests (UI and new work) and `docs/api.md` (the API contract, which wins over §18).
@@ -11,7 +11,7 @@
 
 On 28 Nov the team changed direction. Free apps (RepairSolutions2, FIXD, BlueDriver) already read codes, explain them and link parts, and BlueDriver MAX and AppraisalPRO already sell dealer trade-in scans for a monthly fee. Doing more of the same won't win. So we lead with what they don't do:
 
-> **"RepairSolutions2 helps you fix your own car. Vouch helps two strangers trust the same car."**
+> **"RepairSolutions2 helps you fix your own car. Trust The Trade-in helps two strangers trust the same car."**
 
 1. **Build first: a scan report that can't be faked.** After a scan the server signs the report, tied to the VIN read from the car's own computer. A QR code opens a public page that says "Verified: unchanged since the scan on Nov 29". An edited copy fails. See §4, §6, §16.6 S10–S11 and `docs/signed-report.md`.
 2. **If time: test-drive recorder.** The old phone rides along and turns the drive into plain findings ("never reached normal temperature", "P0420 came back at minute 9"). Logic in `src/lib/drive`.
@@ -93,7 +93,7 @@ Appendix D: Sources for pitch facts
 
 ## 1. The pitch in one breath
 
-> "Buying a used car means trusting a stranger. Dig the old phone out of your drawer and plug a $20 Bluetooth adapter into the car. In about a minute, Vouch reads what the car's own computer remembers, including whether the warning codes were cleared recently, and signs the result. The buyer scans a QR code on their own phone and sees the report is exactly what the car said. Change one number and it fails. Old phone, second life. Old car, honest story."
+> "Buying a used car means trusting a stranger. Dig the old phone out of your drawer and plug a $20 Bluetooth adapter into the car. In about a minute, Trust The Trade-in reads what the car's own computer remembers, including whether the warning codes were cleared recently, and signs the result. The buyer scans a QR code on their own phone and sees the report is exactly what the car said. Change one number and it fails. Old phone, second life. Old car, honest story."
 
 ### The demo moment (everything we build serves this)
 
@@ -1132,7 +1132,7 @@ Every interactive element: ≥44×44 px, visible focus ring (`2px solid var(--fo
 ### 16.6 Screens (mobile 390×844 first; desktop ≥1024 uses a centered 720 px column, and the diagnosis screen uses 2 columns)
 
 **S0 – Appraisals (home)**
-- Top: pixel wordmark "TRADE-IN TRUTH" (peach with pink drop shadow, echoing the event logo). Sub-line: "Old phone. Honest cars."
+- Top: pixel wordmark "TRUST THE TRADE-IN" (peach with pink drop shadow, echoing the event logo). Sub-line: "Old phone. Honest cars."
 - Primary BigButton: **+ New appraisal**.
 - List of recent appraisals: card with year/make/model, odometer, date, Trade-in Confidence chip, flags count. Tap → findings.
 - Empty state: an illustration of a pixel car plus "No appraisals yet. Try the demo car to see how it works." [Try demo car]
@@ -1196,7 +1196,7 @@ Every interactive element: ≥44×44 px, visible focus ring (`2px solid var(--fo
 - **What this means for the value** (only if the dealer enabled it): deduction bullets.
 - **What we couldn't check** (honesty section): unfinished self-tests, unsupported data, "this is not a full mechanical inspection".
 - **Parts & costs** (collapsible), plus QR code to this page, plus a "Print / Save as PDF" button.
-- Footer disclaimer and "Scanned with Vouch: an old phone, given a second life."
+- Footer disclaimer and "Scanned with Trust The Trade-in: an old phone, given a second life."
 
 **S9 – Settings**
 - Device card: "This scanner is running on a {model} ({year if known}). Welcome to its afterlife." Use `navigator.userAgentData.getHighEntropyValues(['model'])` where available. If it isn't, let the user type the model.
@@ -1485,7 +1485,7 @@ Status on 29 Nov. Car-side detail is in `bots/orchestrator.md`; UI work is track
 | 1:45 | Open the edited copy (odometer rolled back 40,000 km): **"Changed: this report was edited after signing."** |
 | 2:05 | Support, briefly: plain-English diagnosis and what it does to the price ("about $1,135 to fix, expected"). |
 | 2:25 | If built: the test-drive clip: "P0420 came back at minute 9." |
-| 2:40 | "RepairSolutions2 helps you fix your own car. Vouch helps two strangers trust the same car. Old phone, second life." |
+| 2:40 | "RepairSolutions2 helps you fix your own car. Trust The Trade-in helps two strangers trust the same car. Old phone, second life." |
 
 Backup plan: if the car or Bluetooth fails, switch to demo mode with `cleared-jetta`. The signing and verify steps are identical. Pre-run the hero scan in history and prewarm the AI cache.
 

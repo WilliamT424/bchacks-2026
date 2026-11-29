@@ -1,6 +1,6 @@
 # Design system
 
-Vouch looks like a native iOS 26 app in dark mode. It runs in Chrome on old Android phones, so it imitates the look
+Trust The Trade-in looks like a native iOS 26 app in dark mode. It runs in Chrome on old Android phones, so it imitates the look
 with plain CSS rather than relying on Apple fonts or materials. The source of truth is `src/styles/tokens.css`,
 `src/styles/globals.css`, `tailwind.config.js` and `src/components/ui.tsx`. This page explains how to use them.
 

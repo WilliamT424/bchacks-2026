@@ -10,7 +10,8 @@ describe("web app manifest (#39)", () => {
   it("opens full screen from the home screen", () => {
     expect(m.display).toBe("standalone");
     expect(m.start_url).toBe("/");
-    expect(m.name).toBeTruthy();
+    expect(m.name).toBe("Trust The Trade-in");
+    expect(m.short_name?.length).toBeLessThanOrEqual(12);
     expect(m.theme_color).toMatch(/^#[0-9A-F]{6}$/i);
   });
 

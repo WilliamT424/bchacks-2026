@@ -4,7 +4,7 @@ import { listingSummary } from "@/lib/report/listing";
 import type { SignedReportPayload } from "@/lib/report/payload";
 import { BANNED_WORDS } from "@/lib/rules/copy";
 
-const url = "https://vouch.example/verify/abc123";
+const url = "https://trust-the-trade-in.example/verify/abc123";
 const monitors = Object.fromEntries(
   ["a", "b", "c", "d", "e", "f", "g"].map((name) => [name, "complete" as const]),
 );
@@ -34,7 +34,7 @@ const flag = (id: string, severity: "high" | "medium" | "info" = "high") => ({ i
 describe("listing summary", () => {
   it("states a clean scan plainly, with the verify link", () => {
     expect(listingSummary(clean, url)).toBe(
-      "OBD scan, Nov 28, 2026 (Vouch): no fault codes, 7 of 7 self-tests complete, no recent code or battery reset seen.\n" +
+      "OBD scan, Nov 28, 2026 (Trust The Trade-in): no fault codes, 7 of 7 self-tests complete, no recent code or battery reset seen.\n" +
         `Check it wasn't edited: ${url}`,
     );
   });

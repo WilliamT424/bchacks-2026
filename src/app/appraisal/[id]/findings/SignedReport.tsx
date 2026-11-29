@@ -22,7 +22,7 @@ export function SignedReport({ state }: { state: SignedReportState }) {
     const href = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = href;
-    link.download = `vouch-report-${issued.reportId}.json`;
+    link.download = `trust-the-trade-in-report-${issued.reportId}.json`;
     link.click();
     URL.revokeObjectURL(href);
   }

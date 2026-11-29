@@ -1,6 +1,6 @@
 # BCHacks 2026
 
-> **Vouch:** car scans anyone can verify. A retired Android phone becomes a read-only car scanner whose signed report a buyer can check. (Renamed from Trade-in Truth in #109; the name lives in `src/lib/brand.ts`.)
+> **Trust The Trade-in:** car scans anyone can verify. A retired Android phone becomes a read-only car scanner whose signed report a buyer can check. (Earlier names: Trade-in Truth, then Vouch from #109; the name lives in `src/lib/brand.ts`.)
 
 ## Overview
 
