@@ -47,8 +47,14 @@ interface PidDecoder {
 export const PID_DECODERS: Readonly<Record<number, PidDecoder>> = {
   0x04: { bytes: 1, decode: percent }, // calculated engine load, %
   0x05: { bytes: 1, decode: (d) => d[0] - 40 }, // coolant, °C
+  0x06: { bytes: 1, decode: (d) => ((d[0] - 128) * 100) / 128 }, // short-term fuel trim bank 1, %
+  0x07: { bytes: 1, decode: (d) => ((d[0] - 128) * 100) / 128 }, // long-term fuel trim bank 1, %
+  0x0b: { bytes: 1, decode: (d) => d[0] }, // intake manifold pressure, kPa
   0x0c: { bytes: 2, decode: (d) => word(d) / 4 }, // rpm
   0x0d: { bytes: 1, decode: (d) => d[0] }, // speed, km/h
+  0x0e: { bytes: 1, decode: (d) => d[0] / 2 - 64 }, // timing advance, degrees before TDC
+  0x10: { bytes: 2, decode: (d) => word(d) / 100 }, // mass air flow, g/s
+  0x11: { bytes: 1, decode: percent }, // throttle position, %
   0x1c: { bytes: 1, decode: (d) => d[0] }, // OBD standard (enum)
   0x1f: { bytes: 2, decode: word }, // run time since engine start, s
   0x21: { bytes: 2, decode: word }, // distance with MIL on, km
