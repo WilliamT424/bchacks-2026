@@ -47,7 +47,8 @@ What stays: plug in, scan, red flags (the "codes cleared 9 miles ago" reveal ope
 - **Pages that work (demo mode):** `/`, `/appraisal/new`, `/appraisal/[id]/{connect,scan,findings}` (the signed report and QR code are on findings), `/verify/[reportId]`, `/verify` (check a copy), `/settings` (device card only).
 - **Pages still empty placeholders:** `/appraisal/[id]/{diagnosis,estimate,order}` and `/r/[token]`.
 - **Shared components:** `src/components` (`api.ts` for calls and errors, `ui.tsx`, `QrCode`, `ReportFacts`, `VerifyBanner`). Reuse them for new screens.
-- **Not built yet:** Bluetooth connection; Playwright tests.
+- **Bluetooth:** `src/lib/obd/transports/webbluetooth.ts` and the scan screen. A full scan has run on one real car; drop and reconnect are tested against a fake adapter only (README, "Scanning a real car").
+- **Not built yet:** Playwright tests.
 - **Helpers you can import:**
   - `src/lib/units.ts` and `src/lib/money.ts`: formatting
   - `src/lib/config.ts`: server config only
