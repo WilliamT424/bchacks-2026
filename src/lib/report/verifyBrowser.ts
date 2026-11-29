@@ -3,7 +3,7 @@
 // Fetch the key from GET /api/report-key and the report from GET /api/reports/:reportId.
 import { base64urlToBytes, canonicalize } from "./canonical";
 import { SignedReportPayloadSchema } from "./payload";
-import { VERIFY_MESSAGES, verifyStatus, type VerifyReason, type VerifyStatus } from "./status";
+import { actionForStatus, VERIFY_MESSAGES, verifyStatus, type VerifyReason, type VerifyStatus } from "./status";
 
 export type PublicJwk = { kty: "EC"; crv: "P-256"; x: string; y: string };
 
@@ -26,12 +26,11 @@ export async function checkReportInBrowser(
   report: { payload: unknown; signature: string; kid: string },
   key: { kid: string; jwk: PublicJwk },
   subtle: SubtleCrypto = globalThis.crypto.subtle,
-): Promise<{ status: Exclude<VerifyStatus, "not_found">; reason: VerifyReason | null; message: string }> {
-  const answer = (reason: VerifyReason | null) => ({
-    status: verifyStatus(reason) as Exclude<VerifyStatus, "not_found">,
-    reason,
-    message: VERIFY_MESSAGES[reason ?? "verified"],
-  });
+): Promise<{ status: Exclude<VerifyStatus, "not_found">; reason: VerifyReason | null; message: string; action: string | null }> {
+  const answer = (reason: VerifyReason | null) => {
+    const status = verifyStatus(reason) as Exclude<VerifyStatus, "not_found">;
+    return { status, reason, message: VERIFY_MESSAGES[reason ?? "verified"], action: actionForStatus(status) };
+  };
   if (report.kid !== key.kid) return answer("unknown_key");
   let signature: Uint8Array;
   try {

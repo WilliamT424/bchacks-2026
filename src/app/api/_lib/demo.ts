@@ -7,7 +7,7 @@ import { config } from "@/lib/config";
 import type { Appraisal } from "@/lib/db/appraisals";
 import { DEMO_NOTICE, demoScanAt, getDemoScenario, type DemoScenario } from "@/lib/demo";
 import { enrichScan } from "@/lib/enrich/enrich";
-import { ApiError } from "./http";
+import { apiError } from "./http";
 import { evaluateRedFlags } from "./redflags";
 
 export const DEMO_ENRICH = { mode: "mock" } as const;
@@ -19,7 +19,7 @@ export const ScenarioIdSchema = z.string().trim().min(1).max(64);
 
 export function requireScenario(id: string): DemoScenario {
   const scenario = getDemoScenario(id);
-  if (!scenario) throw new ApiError(404, "scenario_not_found", `There is no demo scenario called "${id}".`);
+  if (!scenario) throw apiError("scenario_not_found", `There is no demo scenario called "${id}".`);
   return scenario;
 }
 
@@ -27,7 +27,7 @@ export function requireScenario(id: string): DemoScenario {
 // examples, which are signed but never stored.
 export async function demoAppraisal(scenario: DemoScenario, now: Date): Promise<Appraisal> {
   const scan = demoScanAt(scenario, now);
-  if (!scan) throw new ApiError(409, "scan_required", "This demo scenario has no scan result, so it can't have a report.");
+  if (!scan) throw apiError("scan_required", "This demo scenario has no scan result, so it can't have a report.");
   const { vehicle, recalls } = await enrichScan(scan, null, DEMO_ENRICH);
   const iso = now.toISOString();
   return {

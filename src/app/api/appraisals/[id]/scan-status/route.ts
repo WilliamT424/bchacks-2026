@@ -4,6 +4,7 @@
 // A successful PUT /scan sets status "scanned" and clears the error. Existing scan data is kept either way.
 import { z } from "zod/v4";
 import { getAppraisal, ScanErrorSchema, updateAppraisal } from "@/lib/db/appraisals";
+import { ERROR_CATALOG } from "@/lib/errors/catalog";
 import { handler, json, notFound, readJson, requirePin } from "../../../_lib/http";
 
 const ScanStatusSchema = z.object({
@@ -11,7 +12,7 @@ const ScanStatusSchema = z.object({
   error: ScanErrorSchema.omit({ at: true }).optional(),
 });
 
-const GENERIC_FAILURE = { code: "scan_failed", message: "The scan didn't finish." };
+const GENERIC_FAILURE = { code: "scan_failed", message: ERROR_CATALOG.scan_failed.message, action: ERROR_CATALOG.scan_failed.action };
 
 export const PUT = handler<{ id: string }>(async (req, { id }) => {
   requirePin(req);

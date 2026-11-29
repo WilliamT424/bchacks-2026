@@ -48,7 +48,7 @@ describe("signed report routes", () => {
     expect(key.alg).toBe("ES256");
 
     const ok = await verifyRoute(request("POST", "/api/reports/verify", fetched), noParams);
-    expect(await readBody(ok)).toEqual({ valid: true, status: "verified", reason: null, message: expect.any(String) });
+    expect(await readBody(ok)).toEqual({ valid: true, status: "verified", reason: null, message: expect.any(String), action: null });
     expect(await verifyReportInBrowser(fetched.payload, fetched.signature, key.jwk)).toBe(true);
 
     const edited = { ...fetched, payload: { ...fetched.payload, odometer: { ...fetched.payload.odometer, userKm: 80890 } } };

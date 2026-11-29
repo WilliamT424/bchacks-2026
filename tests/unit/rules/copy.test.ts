@@ -17,7 +17,7 @@ const BANNED = new RegExp(`\\b(${BANNED_WORDS.join("|")})\\b`, "i");
 const root = process.cwd();
 
 // Copy files, and every fixture folder: anything a dealer or customer could end up reading.
-const COPY_FILES = ["src/lib/rules", "src/lib/db/report.ts", "src/lib/report/sign.ts", "src/lib/enrich/enrich.ts"];
+const COPY_FILES = ["src/lib/rules", "src/lib/errors", "src/lib/report/status.ts", "src/lib/db/report.ts", "src/lib/enrich/enrich.ts"];
 const FIXTURE_DIRS = ["kb", "tests/fixtures", "src/lib/demo", "src/lib/ai/fixtures", "src/lib/enrich/fixtures", "src/lib/parts/fixtures"];
 
 function filesUnder(rel: string): string[] {

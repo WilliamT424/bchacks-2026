@@ -56,7 +56,7 @@ describe("GET /api/reports/:reportId/verify", () => {
   it("not_found for an unknown or absurd id (still 200)", async () => {
     const res = await verifyByIdRoute(request("GET", "/api/reports/nope/verify"), ctx({ reportId: "nope" }));
     expect(res.status).toBe(200);
-    expect(await readBody(res)).toEqual({ status: "not_found", reason: "not_found", message: expect.any(String) });
+    expect(await readBody(res)).toEqual({ status: "not_found", reason: "not_found", message: expect.any(String), action: expect.any(String) });
     expect((await byId("x".repeat(500))).status).toBe("not_found");
   });
 
