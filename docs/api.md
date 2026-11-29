@@ -270,6 +270,10 @@ Customer report data for `/r/[token]` (server components can call `buildReportDa
 `offer.repairChoice` (`{ low, high, deduction, note }`) puts the shop repair range next to the offer deduction, so the
 seller can choose between repairing first and taking the deduction. `note` is a neutral sentence that promises no
 particular value. Show it next to the offer.
+`?lang=fr` (issue #53) returns `lang: "fr"` with the fixed text, red flags, headline, confidence label, urgency and
+self-test names in French. A red flag or headline that can't be matched to its stored English stays in English
+with `inEnglish: true` / `headlineInEnglish: true`. Text the AI or the dealer wrote (summary, explanations, repairs,
+cost lines, parts) is always English; the page marks it "en anglais". The page itself is `/r/<token>?lang=fr`.
 Errors: `404 not_found`, `410 expired`, `410 revoked`.
 
 ### GET /api/reports/:reportId · GET /api/report-key

@@ -213,11 +213,12 @@ const SEVERITY = {
 
 export const severityColor = (severity: Severity) => `var(--${SEVERITY[severity].tone})`;
 
-export function SeverityBadge({ severity }: { severity: Severity }) {
-  const { label, Icon, tone } = SEVERITY[severity];
+// `label` replaces the English word, e.g. on the French customer report (issue #53).
+export function SeverityBadge({ severity, label }: { severity: Severity; label?: string }) {
+  const { label: english, Icon, tone } = SEVERITY[severity];
   return (
     <Pill tone={tone} icon={<Icon size={14} aria-hidden />}>
-      {label}
+      {label ?? english}
     </Pill>
   );
 }

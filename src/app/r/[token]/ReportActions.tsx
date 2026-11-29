@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { QrCode } from "@/components/QrCode";
 import { primaryButton } from "@/components/ui";
 
-export function ReportActions() {
+export function ReportActions({ printLabel = "PRINT / SAVE AS PDF", qrLabel = "QR code that opens this report" }: { printLabel?: string; qrLabel?: string }) {
   const [url, setUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -17,9 +17,9 @@ export function ReportActions() {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      {url && <QrCode text={url} label="QR code that opens this report" />}
+      {url && <QrCode text={url} label={qrLabel} />}
       <button type="button" onClick={() => window.print()} className={`${primaryButton} print:hidden`}>
-        PRINT / SAVE AS PDF
+        {printLabel}
       </button>
     </div>
   );
