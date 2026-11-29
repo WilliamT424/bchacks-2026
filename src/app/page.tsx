@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, asFailure } from "@/components/api";
+import { filterAppraisals, isFiltering, NO_FILTER, statusesIn, type AppraisalFilter } from "@/components/appraisalFilter";
 import { secondaryButton } from "@/components/ui";
 
 type AppraisalSummary = {
@@ -73,6 +74,9 @@ export default function Home() {
   const [pin, setPin] = useState("");
   const [pinError, setPinError] = useState("");
   const [unlocking, setUnlocking] = useState(false);
+  const [filter, setFilter] = useState<AppraisalFilter>(NO_FILTER);
+  const shown = filterAppraisals(appraisals, filter);
+  const statuses = statusesIn(appraisals);
 
   async function loadAppraisals() {
     setLoading(true);
@@ -327,9 +331,49 @@ export default function Home() {
                 </div>
 
                 <p className="font-mono-code text-xs text-[var(--peach)]">
+                  {isFiltering(filter) && `${shown.length.toString().padStart(2, "0")} OF `}
                   {appraisals.length.toString().padStart(2, "0")} RECORDS
                 </p>
               </div>
+
+              {!loading && !error && appraisals.length > 0 && (
+                <div role="search" className="flex flex-wrap items-end gap-3 border-b border-[var(--border)] py-4">
+                  <label className="flex min-w-[200px] flex-1 flex-col gap-1">
+                    <span className="font-mono-code text-[10px] tracking-wider text-[var(--text-muted)]">SEARCH</span>
+                    <input
+                      type="search"
+                      value={filter.query}
+                      onChange={(event) => setFilter({ ...filter, query: event.target.value })}
+                      placeholder="Year, make or model"
+                      className="min-h-11 border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--text)] outline-none focus:border-[var(--peach)]"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1">
+                    <span className="font-mono-code text-[10px] tracking-wider text-[var(--text-muted)]">STATUS</span>
+                    <select
+                      value={filter.status}
+                      onChange={(event) => setFilter({ ...filter, status: event.target.value })}
+                      className="min-h-11 border border-[var(--border)] bg-[var(--bg)] px-3 font-mono-code text-xs text-[var(--text)] outline-none focus:border-[var(--peach)]"
+                    >
+                      <option value="all">ALL</option>
+                      {statuses.map((status) => (
+                        <option key={status} value={status}>
+                          {getStatusLabel(status)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="flex min-h-11 items-center gap-2 font-mono-code text-xs">
+                    <input
+                      type="checkbox"
+                      checked={filter.highOnly}
+                      onChange={(event) => setFilter({ ...filter, highOnly: event.target.checked })}
+                      className="h-5 w-5 accent-[var(--peach)]"
+                    />
+                    HIGH-SEVERITY FLAGS ONLY
+                  </label>
+                </div>
+              )}
 
               {loading ? (
                 <div className="py-10 font-mono-code text-xs text-[var(--text-muted)]">
@@ -374,9 +418,21 @@ export default function Home() {
                     </Link>
                   </div>
                 </div>
+              ) : shown.length === 0 ? (
+                <div className="py-10">
+                  <p className="font-mono-code text-xs tracking-widest text-[var(--peach)]">NO MATCHES / 000</p>
+                  <p className="mt-2 text-sm text-[var(--text-muted)]">No appraisals match this search and filter.</p>
+                  <button
+                    type="button"
+                    onClick={() => setFilter(NO_FILTER)}
+                    className="mt-4 min-h-11 border border-[var(--border)] px-4 font-mono-code text-xs hover:border-[var(--peach)] hover:text-[var(--peach)]"
+                  >
+                    CLEAR SEARCH →
+                  </button>
+                </div>
               ) : (
                 <div className="divide-y divide-[var(--border)]">
-                  {appraisals.map((appraisal, index) => (
+                  {shown.map((appraisal, index) => (
                     <Link
                       key={appraisal.id}
                       href={`/appraisal/${appraisal.id}/findings`}
