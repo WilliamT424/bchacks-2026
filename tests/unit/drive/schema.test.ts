@@ -1,38 +1,3 @@
-# Validate a saved drive recording
-Size: S
-
-## Why
-A drive recording is saved as JSON. It must be checked before the app reads it back.
-
-## Read first
-- `src/lib/drive/types.ts`: `DriveRecording`, `DriveSample`. Read it; don't change it.
-- `src/lib/scan/types.ts`: shows how zod is used here (`import { z } from "zod/v4"`).
-- The fixed test file below. You don't need PLAN.md.
-
-## How to work
-- Write files with your file-writing tool (`write_to_file`, or `replace_in_file` for an existing file). Never write
-  files with shell commands such as `echo`, `Out-File`, `Set-Content` or `>`.
-- Never stop or kill processes (`Stop-Process`, `taskkill`, `kill`). If a file seems locked, write it again with the tool.
-- Write the file first, then run `npm run check` once and fix what it reports.
-
-## What to change
-Create `src/lib/drive/schema.ts` exporting:
-
-```ts
-export function parseDriveRecording(input: unknown): DriveRecording | null
-```
-
-Use a zod schema (`safeParse`) matching `DriveRecording` exactly. Return the parsed data, or `null` if it doesn't match.
-- `schemaVersion` is the literal `1`; `startedAt` is a string; `durationMs` and every `t` are numbers of 0 or more.
-- Every other sample field is an optional number.
-- Each check has `t`, `pending: string[]` and `stored: string[]`.
-- `endedBy` is optional: `"stopped"`, `"disconnected"` or `"time-limit"`.
-- Unknown fields are dropped (zod's default for `z.object`).
-
-Rules for the code: pure functions, no React, DOM or Node APIs, no `Date.now()`, no randomness. No new packages.
-
-## Fixed file `tests/unit/drive/schema.test.ts`
-```ts
 // Checks a saved drive recording before the app trusts it (team update, idea 2).
 import { describe, it, expect } from "vitest";
 import { parseDriveRecording } from "@/lib/drive/schema";
@@ -85,11 +50,3 @@ describe("parseDriveRecording", () => {
     expect(parseDriveRecording(input)).toBeNull();
   });
 });
-```
-
-## Done when
-- `npm run check` passes, including the fixed test above (already written for you; don't edit it).
-- The only new file you write is `src/lib/drive/schema.ts`.
-
-## Claimed
-By `DESKTOP-2GPTU6O` at 2026-11-28 22:57.
