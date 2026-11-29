@@ -90,3 +90,6 @@ describe("parseDriveRecording", () => {
 ## Done when
 - `npm run check` passes, including the fixed test above (already written for you; don't edit it).
 - The only new file you write is `src/lib/drive/schema.ts`.
+
+## Claimed
+By `DESKTOP-2GPTU6O` at 2026-11-28 22:57.
