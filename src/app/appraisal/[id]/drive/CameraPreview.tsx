@@ -4,7 +4,7 @@
 // stream goes into a <video> element and nowhere else, so nothing is recorded, saved or sent.
 import { Camera, CameraOff } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Notice, Panel, tintedButton } from "@/components/ui";
+import { navIconButton, Notice, Panel, tintedButton } from "@/components/ui";
 
 type CameraState = "off" | "starting" | "on" | "denied" | "missing" | "unsupported" | "failed" | "ended";
 
@@ -82,7 +82,29 @@ export function CameraPreview() {
   return (
     <Panel title="Camera" note="For a passenger, or while parked. Don't use this screen while driving. Camera video is never recorded, saved or sent.">
       {stream && (
-        <video ref={video} autoPlay muted playsInline aria-label="Camera preview" className="mb-3 aspect-video max-h-[34vh] w-full rounded-md bg-surface-2 object-cover" />
+        <div className="relative">
+          <video
+            ref={video}
+            autoPlay
+            muted
+            playsInline
+            aria-label="Camera preview"
+            // Brings the preview to the top, so the live values below it fit on a phone screen.
+            onPlaying={(event) => event.currentTarget.scrollIntoView?.({ block: "start", behavior: "smooth" })}
+            className="aspect-video max-h-[34vh] w-full scroll-mt-20 rounded-md bg-surface-2 object-cover"
+          />
+          <button
+            type="button"
+            aria-label="Turn off camera"
+            className={`${navIconButton} absolute right-2 top-2`}
+            onClick={() => {
+              release();
+              setState("off");
+            }}
+          >
+            <CameraOff size={20} aria-hidden />
+          </button>
+        </div>
       )}
       {problem && (
         <div className="mb-3">
@@ -91,19 +113,7 @@ export function CameraPreview() {
           </Notice>
         </div>
       )}
-      {state === "on" ? (
-        <button
-          type="button"
-          className={`${tintedButton} w-full`}
-          onClick={() => {
-            release();
-            setState("off");
-          }}
-        >
-          <CameraOff size={20} aria-hidden />
-          Turn off camera
-        </button>
-      ) : (
+      {state !== "on" && (
         <button type="button" className={`${tintedButton} w-full`} onClick={start} disabled={state === "starting"}>
           <Camera size={20} aria-hidden />
           {state === "starting" ? "Starting camera…" : "Show camera"}
