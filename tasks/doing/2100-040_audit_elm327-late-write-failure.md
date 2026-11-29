@@ -139,3 +139,6 @@ describe("Elm327Session with a write that fails after its command timed out", ()
 - `npm run check` passes, including the fixed test above (already written for you; don't edit it) and the existing
   `tests/unit/obd/elm327.test.ts`.
 - The only file you change is `src/lib/obd/elm327.ts`.
+
+## Claimed
+By `desktop` at 2026-11-29 00:06.
