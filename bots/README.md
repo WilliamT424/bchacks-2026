@@ -184,9 +184,16 @@ nothing. Run it from your main repo, not the bot clone (the bot deletes untracke
 `bots/local_orchestrator.py` does the routine orchestrator jobs with a local model, so workers don't sit idle:
 
 1. Returns tasks left in `tasks/doing/` for over `--stale-minutes` (default 120) to `tasks/todo/`. No model needed.
-2. While fewer than `--min-todo` (default 2) tasks are queued, reviews the oldest `tasks/proposed/` file
-   (accept into `todo/` with a Size line, or move to `tasks/rejected/` with a reason), or else writes one new task
-   from `GOALS.md` and `bots/orchestrator.md`.
+2. When fewer than `--min-todo` (default 3) tasks are available, it takes a turn and refills the queue to 3.
+   It first reviews proposals in `tasks/proposed/` (accept into `todo/` with a Size line, or move to
+   `tasks/rejected/` with a reason). Then it writes new tasks, each from a different angle in turn:
+   - **review**: reads one source file and finds a bug, a missed edge case or missing error handling
+   - **untested**: picks a source file no test imports and asks for its unit tests
+   - **improve**: reads one file and finds a general improvement (clarity, robustness, accessibility, copy)
+   - **plan**: moves `bots/orchestrator.md`'s plan forward
+
+   It skips files that queued or recent tasks already name, and makes at most `--max-per-round` (6) model calls
+   per refill.
 
 It only moves or adds files under `tasks/` and pushes to `overnight`. It shares the worker's model and takes turns
 with it: before asking the model, it waits until no Cline run is in progress on that machine. Run it from your main

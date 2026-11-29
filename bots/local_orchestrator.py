@@ -5,10 +5,15 @@ It does the routine parts of the orchestrator's job, so the workers never sit id
 
   1. Stale claims: a task left in tasks/doing/ longer than --stale-minutes (its worker died or was
      stopped) goes back to tasks/todo/, without the claim note.
-  2. Proposals: while the queue is short, the model reviews the oldest file in tasks/proposed/ and
-     either moves it into tasks/todo/ with a Size line, or moves it to tasks/rejected/ with a reason.
-  3. New tasks: while the queue is still short and nothing is proposed, the model writes one new task
-     from GOALS.md, bots/orchestrator.md and what is done and failed.
+  2. When fewer than --min-todo (default 3) tasks are available, it takes a turn and refills the queue:
+     a. Proposals: the model reviews the oldest file in tasks/proposed/ and either moves it into
+        tasks/todo/ with a Size line, or moves it to tasks/rejected/ with a reason.
+     b. New tasks: with nothing proposed, the model writes new tasks until the queue is full again.
+        Each one comes from a different angle, in turn:
+          review    - read one source file and find a bug, a missed edge case or missing error handling
+          untested  - pick a source file no test imports and ask for its unit tests
+          improve   - read one file and find a general improvement (clarity, robustness, accessibility, copy)
+          plan      - move bots/orchestrator.md's plan forward
 
 It only pushes to `overnight`, and only moves or adds files under tasks/. It never edits code.
 
@@ -25,6 +30,7 @@ Run it against its own clone (it resets that clone to origin/overnight every rou
 import argparse
 import json
 import os
+import random
 import re
 import subprocess
 import sys
@@ -118,13 +124,20 @@ def wait_for_worker():
 def ask_model(prompt):
     wait_for_worker()
     body = {"model": args.model, "temperature": 0.3, "messages": [{"role": "user", "content": prompt}]}
-    req = urllib.request.Request(args.url + "/chat/completions", data=json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=1800) as res:
-        choice = json.load(res)["choices"][0]
-    if choice.get("finish_reason") == "length":
-        log("the model ran out of context before finishing; its reply may be cut short")
-    return (choice["message"]["content"] or "").split("</think>")[-1].strip()
+    for attempt in (1, 2):
+        req = urllib.request.Request(args.url + "/chat/completions", data=json.dumps(body).encode(),
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=1800) as res:
+            choice = json.load(res)["choices"][0]
+        if choice.get("finish_reason") == "length":
+            log("the model ran out of context before finishing; its reply may be cut short")
+        text = (choice["message"]["content"] or "").split("</think>")[-1].strip()
+        if text:
+            return text
+        # A thinking model sometimes spends the whole turn thinking and answers nothing. Ask once more.
+        if attempt == 1:
+            log("the model thought but gave no answer, asking again")
+    return ""
 
 
 # ---------- 1. stale claims ----------
@@ -227,9 +240,68 @@ REASON: one sentence
 
 # ---------- 3. new tasks ----------
 
-def write_task():
+MODES = ["review", "untested", "improve", "plan"]
+FILE_LIMIT = 12000  # characters of a source file shown to the model
+
+
+def source_files():
+    """Plain TypeScript under src/lib and src/components: the code a unit test can reach."""
+    out = git("ls-files", "--", "src/lib", "src/components").stdout.split()
+    return [f for f in out if re.search(r"\.tsx?$", f) and not f.endswith(".d.ts")]
+
+
+def recently_targeted():
+    """Files named in queued, in-progress or recent tasks, so two tasks don't pile onto one file."""
+    text = " ".join(p.read_text(encoding="utf-8", errors="replace") for f in ("todo", "doing") for p in tasks(f))
+    text += " ".join(p.read_text(encoding="utf-8", errors="replace") for p in tasks("done")[-10:])
+    return text
+
+
+def untested_files():
+    tests = " ".join((ROOT / f).read_text(encoding="utf-8", errors="replace")
+                     for f in git("ls-files", "--", "tests").stdout.split() if f.endswith((".ts", ".tsx")))
+    out = []
+    for f in source_files():
+        module = re.sub(r"\.tsx?$", "", f[len("src/"):])  # lib/obd/vin
+        if f.endswith(".ts") and f"@/{module}\"" not in tests and f"@/{module}'" not in tests:
+            out.append(f)
+    return out
+
+
+def pick_file(candidates):
+    busy = recently_targeted()
+    fresh = [f for f in candidates if f not in busy] or candidates
+    return random.choice(fresh) if fresh else None
+
+
+def mode_brief(mode):
+    """What to look for in this mode, plus the file to look at. None when the mode has nothing to work on."""
+    if mode == "plan":
+        return "Write exactly ONE new task that moves the orchestrator plan forward, following its priorities."
+    path = pick_file(untested_files() if mode == "untested" else source_files())
+    if not path:
+        return None
+    code = read(path, FILE_LIMIT)
+    ask = {
+        "review": "Read this file closely and find ONE real problem: a bug, a missed edge case (empty input, "
+                  "nulls, units, rounding, timeouts), or missing error handling. Write exactly ONE task that fixes "
+                  "it and adds a test that would have caught it. If the file looks correct, pick its weakest spot.",
+        "untested": "No unit test imports this file. Write exactly ONE task to add unit tests for its exported "
+                    "functions: normal cases, edge cases and invalid input. Name the test file.",
+        "improve": "Find ONE general improvement to this file: clearer names or structure, stronger input "
+                   "validation, better error messages, accessibility, or user-facing copy that is plainer and "
+                   "calmer. Keep behaviour the same unless it is wrong. Write exactly ONE task for it.",
+    }[mode]
+    return f"{ask}\n\n# File: {path}\n```ts\n{code}\n```"
+
+
+def write_task(mode):
+    brief = mode_brief(mode)
+    if brief is None:
+        log(f"nothing to do for {mode}, skipped")
+        return False
     reply = ask_model(f"""You are the orchestrator for coding agents on a hackathon project. The work queue is
-almost empty. Write exactly ONE new task that moves the plan forward, following the plan's priorities.
+almost empty, and you are filling it. {brief}
 
 {RULES}
 
@@ -246,37 +318,56 @@ Size: S, M or L
     slug = slugify(title.group(1)) if title else ""
     if not slug or not re.search(r"^\W*done when", reply, re.M | re.I):
         log(f"reply was not in the task format, skipped. It began:\n{reply[:400]}")
-        return
+        return False
     taken = {slug_of(p) for f in ("todo", "doing", "done", "failed", "proposed", "rejected") for p in tasks(f)}
     if slug in taken:
         log(f"duplicate, skipped: {slug}")
-        return
+        return False
     body = reply[title.end():].strip()
     if not SIZE_LINE.search(body):
         body = "Size: S\n\n" + body
-    log(f"new task: {title.group(1).strip()}")
+    log(f"new task ({mode}): {title.group(1).strip()}")
     if args.dry_run:
-        print(body[:1500])
-        return
+        print(body[:1500] + "\n")
+        return True
     path = ROOT / "tasks" / "todo" / f"{datetime.now():%m%d-%H%M%S}_{slugify(args.name)}_{slug}.md"
     path.write_text(f"# {title.group(1).strip(' *')}\n{body}\n", encoding="utf-8")
     git("add", "--", str(path))
-    commit_and_push(f"docs: add task {slug}\n\nWhat: new task from {args.name}\nWhy: the queue was almost empty\n"
-                    "Test: not tested (plan only)")
+    commit_and_push(f"docs: add task {slug}\n\nWhat: new {mode} task from {args.name}\n"
+                    f"Why: fewer than {args.min_todo} tasks were available\nTest: not tested (plan only)")
+    return True
+
+
+next_mode = 0
 
 
 def round_once():
+    """Return claims that went stale, then, if fewer than --min-todo tasks are available, refill the queue."""
+    global next_mode
     sync()
     requeue_stale()
     sync()
-    if len(tasks("todo")) >= args.min_todo:
-        log(f"{len(tasks('todo'))} tasks queued, nothing to add")
+    available = len(tasks("todo"))
+    if available >= args.min_todo:
+        log(f"{available} tasks available, the workers have enough")
         return
-    proposed = tasks("proposed")
-    if proposed:
-        review_proposal(proposed[0])
-    else:
-        write_task()
+    log(f"only {available} tasks available, the orchestrator's turn: refilling to {args.min_todo}")
+    added = attempts = 0
+    while available + added < args.min_todo and attempts < args.max_per_round:
+        attempts += 1
+        proposed = tasks("proposed")
+        if proposed and not args.dry_run:
+            review_proposal(proposed[0])
+            sync()
+            available, added = len(tasks("todo")), 0
+            continue
+        mode = MODES[next_mode % len(MODES)]
+        next_mode += 1
+        if write_task(mode):
+            added += 1
+            if not args.dry_run:
+                sync()  # the push may have pulled other machines' changes
+                available, added = len(tasks("todo")), 0
 
 
 def main():
@@ -288,7 +379,9 @@ def main():
     ap.add_argument("--model", default="qwen3.8-worker", help="the same model the worker's Cline uses")
     ap.add_argument("--no-wait", action="store_true", help="don't wait for the local worker's Cline run to end")
     ap.add_argument("--name", default="local-orchestrator")
-    ap.add_argument("--min-todo", type=int, default=2, help="add or accept a task while fewer than this are queued")
+    ap.add_argument("--min-todo", type=int, default=3,
+                    help="the orchestrator takes a turn and refills the queue when fewer than this are available")
+    ap.add_argument("--max-per-round", type=int, default=6, help="most model calls in one refill")
     ap.add_argument("--stale-minutes", type=int, default=120, help="return a claimed task after this long")
     ap.add_argument("--wait", type=int, default=180, help="seconds between rounds")
     ap.add_argument("--hours", type=float, default=30)
