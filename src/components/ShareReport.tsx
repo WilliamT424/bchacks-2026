@@ -4,6 +4,7 @@
 import { Check, Copy, ExternalLink, Link2Off, Share2, Users } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "./api";
+import { handedOver } from "./kiosk";
 import { QrCode } from "./QrCode";
 import { ErrorState, IconTile, Loading, Notice, Panel, secondaryButton, Spinner, tintedButton } from "./ui";
 
@@ -62,6 +63,7 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
       const offer = canShareOffer && showOffer;
       const created = await api<Share>(`/appraisals/${appraisalId}/share`, "POST", { showOffer: offer });
       setShare({ ...created, showOffer: offer });
+      handedOver();
     });
 
   const revoke = (token: string) =>
