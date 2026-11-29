@@ -79,3 +79,62 @@ describe("test-drive PIDs", () => {
 
 ## Claimed
 By `laptop-b` at 2026-11-28 17:41.
+
+## Result
+Code is on `task/2000-040_orch_add-test-drive-pid-decoders_174139`. Worker: `laptop-b`.
+
+```
+
+    [90m 69| [39m  [35mreturn[39m decoder[33m.[39m[34mdecode[39m(data)[33m;[39m
+[90m [2m❯[22m tests/unit/obd/pidsDrive.test.ts:[2m33:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/20]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m tests/unit/obd/pidsDrive.test.ts[2m > [22mtest-drive PIDs[2m > [22mdeclares how many bytes each needs
+[31m[1mAssertionError[22m: expected [ undefined, undefined, …(4) ] to deeply equal [ 1, 1, 1, 1, 2, 1 ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  Array [[22m
+[32m-   1,[39m
+[32m-   1,[39m
+[32m-   1,[39m
+[32m-   1,[39m
+[32m-   2,[39m
+[32m-   1,[39m
+[31m+   undefined,[39m
+[31m+   undefined,[39m
+[31m+   undefined,[39m
+[31m+   undefined,[39m
+[31m+   undefined,[39m
+[31m+   undefined,[39m
+[2m  ][22m
+
+[36m [2m❯[22m tests/unit/obd/pidsDrive.test.ts:[2m37:89[22m[39m
+    [90m 35| [39m
+    [90m 36| [39m  [34mit[39m([32m"declares how many bytes each needs"[39m[33m,[39m () [33m=>[39m {
+    [90m 37| [39m    [34mexpect[39m([[34m0x06[39m[33m,[39m [34m0x07[39m[33m,[39m [34m0x0b[39m[33m,[39m [34m0x0e[39m[33m,[39m [34m0x10[39m[33m,[39m [34m0x11[39m][33m.[39m[34mmap[39m((pid) [33m=>[39m [33mPID_DECOD[39m…
+    [90m   | [39m                                                                                        [31m^[39m
+    [90m 38| [39m  })[33m;[39m
+    [90m 39| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/20]⎯[22m[39m
+
+check failed: npm run check
+
+```
+
+End of the Cline output:
+
+```
+[2m to[0m[2m EOF[0m[2m.[0m
+[36m[read_files][0m {"files":[{"path":"C:\\Users\\mochi\\Desktop\\bchacks-202...
+   [90m⎿ [0m[2m1 |   0x04: { bytes: 1, decode: percent }, // calculated engine load, % 2 |  ...[0m
+[2m[thinking] [0m[2mThe[0m[2m file[0m[2m appears[0m[2m truncated[0m[2m after[0m[2m git[0m[2m checkout[0m[2m -[0m[2m I[0m[2m need[0m[2m to[0m[2m check[0m[2m the[0m[2m full[0m[2m file[0m[2m content[0m[2m by[0m[2m reading[0m[2m from[0m[2m line[0m[2m [0m[2m1[0m[2m to[0m[2m EOF[0m[2m.[0m
+[36m[read_files][0m {"files":[{"path":"C:\\Users\\mochi\\Desktop\\bchacks-202...
+   [90m⎿ [0m[2m1 |   0x04: { bytes: 1, decode: percent }, // calculated engine load, % 2 |  ...[0m
+[2m[thinking] [0m[2mThe[0m[2m file[0m[2m appears[0m[2m truncated[0m[2m after[0m[2m git[0m[2m checkout[0m[2m -[0m[2m I[0m[2m need[0m[2m to[0m[2m check[0m[2m the[0m[2m full[0m[2m file[0m[2m content[0m[2m by[0m[2m reading[0m[2m from[0m[2m line[0m[2m [0m[2m1[0m[2m to[0m[2m EOF[0m[2m.[0m
+[36m[read_files][0m {"files":[{"path":"C:\\Users\\mochi\\Desktop\\bchacks-202...
+[2m[abort] aborted by another client[0m
+```
