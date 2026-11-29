@@ -35,6 +35,7 @@ import {
   secondaryButton,
   SectionHeader,
   SeverityBadge,
+  Spinner,
   StatTile,
   tintedButton,
   VinDisplay,
@@ -48,6 +49,7 @@ import { MONITOR_PLAIN, plainForCode } from "@/lib/rules/plain";
 import type { RedFlag, Units } from "@/lib/rules/types";
 import { MONITOR_NAMES, type ScanResult } from "@/lib/scan/types";
 import { SignedReport } from "./SignedReport";
+import { useSignedReport } from "./useSignedReport";
 import { VehicleForm } from "./VehicleForm";
 
 type Findings = Appraisal & { confidence: TradeInConfidence | null; units: Units };
@@ -160,6 +162,14 @@ export default function FindingsPage() {
 
   useEffect(load, [load]);
 
+  const signed = useSignedReport(id, data?.scan ? data.updatedAt : undefined);
+
+  // One tap from the toolbar signs (if needed) and shows the QR code.
+  async function showReport() {
+    if (signed.report === null) await signed.create();
+    requestAnimationFrame(() => document.getElementById("signed-report")?.scrollIntoView({ behavior: "smooth" }));
+  }
+
   const home = { href: "/", label: "Home" };
 
   if (error || !data) {
@@ -241,22 +251,22 @@ export default function FindingsPage() {
         </Link>
       }
       footer={
-        hasCodes ? (
-          <>
-            <a href="#signed-report" className={secondaryButton}>
-              <QrCodeIcon size={20} aria-hidden />
-              Report &amp; QR
-            </a>
+        <>
+          <button
+            type="button"
+            onClick={showReport}
+            disabled={signed.busy || signed.report === undefined}
+            className={hasCodes ? secondaryButton : primaryButton}
+          >
+            {signed.busy ? <Spinner /> : <QrCodeIcon size={20} aria-hidden />}
+            {signed.busy ? "Signing…" : signed.report ? "Show QR" : "Sign report"}
+          </button>
+          {hasCodes && (
             <Link href={`/appraisal/${id}/diagnosis`} className={primaryButton}>
               Repairs &amp; parts
             </Link>
-          </>
-        ) : (
-          <a href="#signed-report" className={primaryButton}>
-            <QrCodeIcon size={20} aria-hidden />
-            Signed report &amp; QR
-          </a>
-        )
+          )}
+        </>
       }
     >
       {unsaved}
@@ -463,7 +473,7 @@ export default function FindingsPage() {
       {/* With fault codes, sharing is on the estimate screen, after the repairs are costed. */}
       {!hasCodes && <ShareReport appraisalId={id} />}
 
-      <SignedReport appraisalId={id} />
+      <SignedReport state={signed} />
 
       <Panel flush>
         <Rows icons>

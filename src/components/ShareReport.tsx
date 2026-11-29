@@ -2,24 +2,43 @@
 
 // Makes the customer's link (PLAN.md §16.6 S6 and S8). The offer math stays private unless ticked.
 import { Check, Copy, ExternalLink, Link2Off, Share2, Users } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "./api";
 import { QrCode } from "./QrCode";
-import { ErrorState, IconTile, Notice, Panel, Spinner, tintedButton } from "./ui";
+import { ErrorState, IconTile, Loading, Notice, Panel, Spinner, tintedButton } from "./ui";
 
 // An action row in an inset list: label with its icon, like the actions on an iOS contact card.
 const actionRow =
   "flex min-h-[52px] w-full items-center gap-3.5 px-4 text-left text-[17px] transition-colors hover:bg-fill active:bg-surface-2 disabled:opacity-40";
 const actionIcon = "flex w-[30px] shrink-0 justify-center";
 
-type Share = { url: string; token: string; expiresAt: string };
+type Share = { url: string; token: string; expiresAt: string; showOffer?: boolean };
 
 export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalId: string; canShareOffer?: boolean }) {
   const [showOffer, setShowOffer] = useState(false);
-  const [share, setShare] = useState<Share | null>(null);
+  // undefined until the server has said whether a link is already open.
+  const [share, setShare] = useState<Share | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<ApiFailure | null>(null);
+
+  const load = useCallback(async () => {
+    const { share: open } = await api<{ share: Share | null }>(`/appraisals/${appraisalId}/share`);
+    setShare(open);
+    if (open) setShowOffer(Boolean(open.showOffer));
+  }, [appraisalId]);
+
+  useEffect(() => {
+    // Sharing still works if the lookup failed.
+    load().catch(() => setShare(null));
+  }, [load]);
+
+  // The step bar links to #share, but this panel only appears once the page has loaded, after the browser looked.
+  // It scrolls once the panel knows its height.
+  const loaded = share !== undefined;
+  useEffect(() => {
+    if (loaded && window.location.hash === "#share") document.getElementById("share")?.scrollIntoView();
+  }, [loaded]);
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -36,21 +55,27 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
   const create = () =>
     run(async () => {
       setCopied(false);
-      setShare(await api<Share>(`/appraisals/${appraisalId}/share`, "POST", { showOffer: canShareOffer && showOffer }));
+      const offer = canShareOffer && showOffer;
+      const created = await api<Share>(`/appraisals/${appraisalId}/share`, "POST", { showOffer: offer });
+      setShare({ ...created, showOffer: offer });
     });
 
   const revoke = (token: string) =>
     run(async () => {
       await api(`/share/${token}`, "DELETE");
-      setShare(null);
+      // An older link may still be open: show it, so it can be turned off too.
+      await load();
     });
+
+  const [copyFailed, setCopyFailed] = useState(false);
 
   async function copy(url: string) {
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
+      setCopyFailed(false);
     } catch {
-      setCopied(false); // no clipboard over plain http; the link is on screen to copy by hand
+      setCopyFailed(true); // no clipboard over plain http; the link is on screen to copy by hand
     }
   }
 
@@ -66,7 +91,9 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
           <ErrorState error={error} />
         </div>
       )}
-      {!share ? (
+      {share === undefined ? (
+        <Loading label="Checking for a link…" />
+      ) : !share ? (
         <>
           <div className="flex items-center gap-3.5">
             <IconTile color="var(--surface-3)">
@@ -101,7 +128,7 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
             </div>
             <p className="text-center text-[15px] leading-5 text-muted">
               Works until {new Date(share.expiresAt).toLocaleDateString()}
-              {canShareOffer && (showOffer ? ", with the offer math." : ", without the offer math.")}
+              {canShareOffer && (share.showOffer ? ", with the offer math." : ", without the offer math.")}
             </p>
             <p translate="no" className="max-w-full break-all text-center font-mono-code text-[13px] leading-[18px] text-muted">
               {share.url}
@@ -127,6 +154,11 @@ export function ShareReport({ appraisalId, canShareOffer = false }: { appraisalI
                 <span className={actionIcon}>{copied ? <Check size={22} aria-hidden /> : <Copy size={22} aria-hidden />}</span>
                 {copied ? "Copied" : "Copy link"}
               </button>
+              {copyFailed && (
+                <p role="alert" className="px-4 pb-3 text-[13px] text-warn">
+                  Couldn&apos;t copy here. Press and hold the link above to copy it.
+                </p>
+              )}
             </li>
             <li>
               <button type="button" onClick={() => revoke(share.token)} disabled={busy} className={`${actionRow} text-bad`}>
