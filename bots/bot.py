@@ -218,6 +218,8 @@ def run_cline(task, minutes):
         "- Follow AGENTS.md. PLAN.md is large: read only the sections the task names.\n"
         "- Make the smallest change that satisfies 'Done when'.\n"
         "- Do not run git commands. Commits are handled for you.\n"
+        "- Write files with your file-writing tools, never with shell commands such as echo, Out-File or Set-Content.\n"
+        "- Never stop or kill processes (Stop-Process, taskkill, kill).\n"
         "- A file the task says to create does not exist yet. Write it early, then run `npm run check` and fix "
         "what it reports.\n"
         "- Never repeat a command or file read that gave the same result. Try something different: Cline stops "

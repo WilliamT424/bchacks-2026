@@ -92,3 +92,7 @@ and serve the demo or the team's direction: don't pad the queue with noise.
   with the types inline, a skeleton and "don't search directories". Building sim/drives.ts, then drive/analyze.ts.
 - 2026-11-28 19:15 MST (c6): added the scripted demo drives; a live recording of the civic drive through the mock car
   and the real recorder triggers the worker-built warmup rule. Next: drive/analyze.ts once 060/070/090/100 land.
+- 2026-11-28 19:25 MST (c6): 070 failed because laptop-b's model wrote the file line by line with PowerShell
+  `Out-File`, hit a lock and ran `Stop-Process -Name node -Force`. Every S task in todo now has a "How to work" block
+  (file tools only, never kill processes), and bot.py's coder prompt says the same (bot.py change by c6). Requeued
+  070 (inline types) and the orphaned 040 claim.

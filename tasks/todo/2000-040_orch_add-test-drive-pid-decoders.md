@@ -9,6 +9,12 @@ The test-drive recorder (team idea 2) reads fuel trims, manifold pressure, timin
 - `src/lib/obd/pids.ts`: the `PID_DECODERS` table and the `word` and `percent` helpers in it.
 - The fixed test file below. You don't need PLAN.md.
 
+## How to work
+- Write files with your file-writing tool (`write_to_file`, or `replace_in_file` for an existing file). Never write
+  files with shell commands such as `echo`, `Out-File`, `Set-Content` or `>`.
+- Never stop or kill processes (`Stop-Process`, `taskkill`, `kill`). If a file seems locked, write it again with the tool.
+- Write the file first, then run `npm run check` once and fix what it reports.
+
 ## What to change
 In `src/lib/obd/pids.ts`, add six entries to `PID_DECODERS`, keeping the table in PID order (after `0x05`, before `0x0c`
 for the first four; `0x10` and `0x11` after `0x0d`). `A` is `d[0]`, `B` is `d[1]`:
@@ -76,6 +82,3 @@ describe("test-drive PIDs", () => {
 - `npm run check` passes, including the fixed test above (already written for you; don't edit it) and the existing
   `tests/unit/obd/pids.test.ts`.
 - The only file you change is `src/lib/obd/pids.ts`.
-
-## Claimed
-By `laptop-a` at 2026-11-28 18:50.

@@ -9,6 +9,12 @@ A drive recording is saved as JSON. It must be checked before the app reads it b
 - `src/lib/scan/types.ts`: shows how zod is used here (`import { z } from "zod/v4"`).
 - The fixed test file below. You don't need PLAN.md.
 
+## How to work
+- Write files with your file-writing tool (`write_to_file`, or `replace_in_file` for an existing file). Never write
+  files with shell commands such as `echo`, `Out-File`, `Set-Content` or `>`.
+- Never stop or kill processes (`Stop-Process`, `taskkill`, `kill`). If a file seems locked, write it again with the tool.
+- Write the file first, then run `npm run check` once and fix what it reports.
+
 ## What to change
 Create `src/lib/drive/schema.ts` exporting:
 
