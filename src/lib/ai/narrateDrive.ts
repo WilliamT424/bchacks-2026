@@ -1,4 +1,4 @@
-// Test-drive narration (docs/ai-skill.md): explains the findings that the rules in src/lib/drive produced for
+// Test-drive narration (docs/ai.md): explains the findings that the rules in src/lib/drive produced for
 // one recorded drive. The AI never makes findings; it only explains the ones it is given, one point per
 // finding. Live mode uses the appraisal skill's narrate-drive task; mock mode and any AI problem give a
 // deterministic template from the findings' own text.

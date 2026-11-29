@@ -1,5 +1,5 @@
 // GET /api/reports/:reportId/explain → ReportExplanationResult (public, for the buyer's verify page).
-// Explains the signed report's contents in plain English (docs/ai-skill.md). The explanation is not part of
+// Explains the signed report's contents in plain English (docs/ai.md). The explanation is not part of
 // the signed report: show `label` with it. Mock mode and any AI problem give a standard explanation.
 // Live answers are cached by the report's facts, so each distinct report costs at most one AI call.
 import { explainReport, reportFacts } from "@/lib/ai/explainReport";

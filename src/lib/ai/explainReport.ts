@@ -1,5 +1,5 @@
 // Plain-English "what this report means" for the buyer's verify page and the customer report
-// (docs/ai-skill.md, docs/api.md). Input: the facts of a signed report payload, minus anything that
+// (docs/ai.md, docs/api.md). Input: the facts of a signed report payload, minus anything that
 // identifies a person or a document (no VIN, report id, dates or offer). Live mode asks the model with the
 // appraisal skill's explain-report task; mock mode and any AI problem give a deterministic template.
 // The explanation is never part of the signed report, and the result says so in `label`.

@@ -1,4 +1,4 @@
-// Trade-in appraisal skill loader (docs/ai-skill.md). The skill is a folder of Markdown files in Anthropic's
+// Trade-in appraisal skill loader (docs/ai.md). The skill is a folder of Markdown files in Anthropic's
 // SKILL.md layout (src/lib/ai/skills/trade-in-appraisal). For each request it picks the always-on core
 // (SKILL.md, the wording guide, the task contract) and only the reference sections the scan needs, and
 // returns them as system-prompt blocks: the stable core first with a cache breakpoint, then the selection.

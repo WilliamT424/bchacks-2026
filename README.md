@@ -64,7 +64,8 @@ AI_MODE=live
 ANTHROPIC_API_KEY=your-key-here
 ```
 
-`npm run eval:ai` runs the live diagnosis eval with the same file (it costs money; never in tests).
+`npm run eval:ai` runs the live diagnosis eval and `npm run chat:check` the live chat check with the same file (they
+cost money; never in tests). How every AI feature works, costs and the Windows live-AI lessons: [docs/ai.md](docs/ai.md).
 
 Web Bluetooth needs HTTPS on the phone, so reach the laptop through an HTTPS tunnel; share and report links
 follow the address the phone used (the `x-forwarded-host` header).
@@ -88,7 +89,7 @@ follow the address the phone used (the `x-forwarded-host` header).
 | `tasks/frontend/` | UI backlog for the frontend developer (bots don't read it) |
 | `kb/` | Trouble-code knowledge base and part taxonomy |
 | `docs/` | [API reference](docs/api.md), [scan format](docs/scan-format.md), [signed scan reports](docs/signed-report.md) |
-| `scripts/` | Human-run tools: the live AI eval (`npm run eval:ai`), `db:reset` |
+| `scripts/` | Human-run tools: the live AI eval (`npm run eval:ai`), the live chat check (`npm run chat:check`), `db:reset` |
 | `src/app/` | Pages and layouts (frontend); route handlers in `src/app/api`, shared helpers in `src/app/api/_lib` |
 | `src/lib/rules/` | Red-flag rules, trade-in confidence and the copy deck (pure, runs in the browser too) |
 | `src/lib/demo/` | Demo car scans (`scenarios/*.json`, demo data) for demo mode |

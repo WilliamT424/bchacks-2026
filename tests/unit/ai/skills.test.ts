@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Protects the trade-in appraisal skill (docs/ai-skill.md): every knowledge-base code has a family section,
+// Protects the trade-in appraisal skill (docs/ai.md): every knowledge-base code has a family section,
 // the loader picks the right sections for each demo scenario and eval case, the size budget holds, the
 // text never carries banned words, part numbers or URLs, and any edit changes the skill version.
 

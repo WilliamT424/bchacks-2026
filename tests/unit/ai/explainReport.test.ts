@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Protects the report explanation (docs/ai-skill.md): no VIN, ids, dates or offer reach the model; mock mode
+// Protects the report explanation (docs/ai.md): no VIN, ids, dates or offer reach the model; mock mode
 // and AI problems give the copy-deck template; the live call uses the skill's explain-report task; banned
 // words make the model rewrite; part numbers and URLs are scrubbed; answers are cached by the facts.
 
