@@ -23,3 +23,6 @@ No other lines change. The function's existing `null` return for "no matching pr
 2. Calls `priceRangeFor` with the same offers and `qty = 0`, asserts the result is `null`.
 3. Calls `priceRangeFor` with the same offers and `qty = -3`, asserts the result is `null`.
 4. Calls `priceRangeFor` with the same offers and `qty = NaN`, asserts the result is `null`.
+
+## Claimed
+By `desktop` at 2026-11-29 00:44.
