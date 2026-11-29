@@ -96,3 +96,6 @@ describe("reassemble with one broken module", () => {
 - `npm run check` passes, including the fixed test above (already written for you; don't edit it) and the existing
   `tests/unit/obd/parse.test.ts`.
 - The only file you change is `src/lib/obd/isotp.ts`.
+
+## Claimed
+By `desktop` at 2026-11-29 00:02.
