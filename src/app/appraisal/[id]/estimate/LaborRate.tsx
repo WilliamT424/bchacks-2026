@@ -46,9 +46,12 @@ export function LaborRate({
             {currency}/h
           </span>
         </div>
-        <button type="submit" disabled={disabled || parsed === null || parsed === rate} className={tintedButton}>
-          Update
-        </button>
+        {/* Only offered once there is something to save. */}
+        {text.trim() !== String(rate) && (
+          <button type="submit" disabled={disabled || parsed === null || parsed === rate} className={tintedButton}>
+            Update
+          </button>
+        )}
       </div>
       {parsed === null && (
         <p id="labor-rate-error" className="mt-2 px-1 text-[15px] text-warn">

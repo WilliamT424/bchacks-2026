@@ -80,6 +80,8 @@ Codes, VINs and part numbers use `font-mono-code` (SF Mono, then JetBrains Mono)
 - `Pill` (tinted capsule), `SeverityBadge`, `LikelihoodMeter`, `CodeChip`, `VinDisplay`.
 - `Notice` (tinted banner with icon), `Spinner` (iOS activity indicator), `Loading`, `ErrorState`.
 - `StepBar`: the appraisal steps as an iOS segmented control. Six equal segments, number above label, never scrolls.
+- Yes/no settings use a switch (`<input type="checkbox" role="switch" className="ios-switch">`). Checkboxes are for
+  picking several items from a list.
 - Inputs: `inputClass` (filled, no border, blue focus ring) and `labelClass`.
 
 ## Do and don't

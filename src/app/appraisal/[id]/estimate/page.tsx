@@ -47,12 +47,9 @@ const LINE_ICON: Record<EstimateLine["kind"], LucideIcon> = {
 function RangeBar({ low, expected, high }: { low: number; expected: number; high: number }) {
   const at = high > low ? Math.min(100, Math.max(0, ((expected - low) / (high - low)) * 100)) : 50;
   return (
-    <div aria-hidden className="relative mx-[7px] mt-6 h-1.5 rounded-full bg-fill-strong">
-      <div className="absolute inset-y-0 left-0 rounded-full bg-accent-soft" style={{ width: `${at}%` }} />
-      <div
-        className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-[0_0_0_3px_var(--surface)]"
-        style={{ left: `${at}%` }}
-      />
+    <div aria-hidden className="relative mt-5 h-1 rounded-full bg-fill-strong">
+      <div className="absolute inset-y-0 left-0 rounded-full bg-accent" style={{ width: `${at}%` }} />
+      <div className="absolute top-1/2 h-3 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg" style={{ left: `${at}%` }} />
     </div>
   );
 }
