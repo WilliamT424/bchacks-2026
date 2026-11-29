@@ -40,3 +40,6 @@ Create **`tests/unit/sim/validate.test.ts`** with at least these cases:
 
 ## Done when
 `npm run check` passes (typecheck + lint + `vitest run tests/unit/sim/validate.test.ts` green). The six test cases above all pass. No existing test is modified.
+
+## Claimed
+By `desktop` at 2026-11-29 00:35.
