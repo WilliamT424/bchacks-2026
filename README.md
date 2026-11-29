@@ -35,6 +35,7 @@ git clone https://github.com/WilliamT424/bchacks-2026.git
 cd bchacks-2026
 npm install
 npm run dev        # start the app on http://localhost:3000 (API under /api)
+npm run dev:ca     # same, trusting Windows' certificates (use it if live AI says SELF_SIGNED_CERT_IN_CHAIN)
 npm run check      # typecheck, lint, test (no network, no API key)
 npm run test:e2e   # browser test of the demo path; first time only: npx playwright install chromium
 npm run build      # production build; `npm start` serves it
