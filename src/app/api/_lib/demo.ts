@@ -4,11 +4,12 @@
 import "server-only";
 import { z } from "zod/v4";
 import { config } from "@/lib/config";
-import type { Appraisal } from "@/lib/db/appraisals";
+import { createAppraisal, updateAppraisal, type Appraisal } from "@/lib/db/appraisals";
 import { DEMO_NOTICE, demoScanAt, getDemoScenario, type DemoScenario } from "@/lib/demo";
 import { enrichScan } from "@/lib/enrich/enrich";
 import { apiError } from "./http";
 import { evaluateRedFlags } from "./redflags";
+import { saveScan } from "./scan";
 
 export const DEMO_ENRICH = { mode: "mock" } as const;
 
@@ -51,4 +52,26 @@ export async function demoAppraisal(scenario: DemoScenario, now: Date): Promise<
     order: null,
     scanError: null,
   };
+}
+
+// Creates and stores an appraisal with the scenario's scan (or, for failed-scan, its error).
+// Used by POST /api/demo/appraisals and POST /api/demo/reset.
+export async function createDemoAppraisal(
+  scenario: DemoScenario,
+  opts: { customerFirstName?: string; baseValueCents?: number } = {},
+): Promise<{ id: string; status: "scanned" | "scan_failed" }> {
+  const appraisal = createAppraisal(
+    { userOdometerKm: scenario.userOdometerKm, customerFirstName: opts.customerFirstName, baseValueCents: opts.baseValueCents },
+    config.REGION,
+  );
+  const scan = demoScanAt(scenario);
+  if (!scan) {
+    // failed-scan: no result, so the appraisal records the failure the phone would have reported.
+    const failure = scenario.failure!;
+    const scanError = { ...failure.error, step: failure.step, at: new Date().toISOString() };
+    updateAppraisal(appraisal.id, { status: "scan_failed", scenarioId: scenario.id, scanError });
+    return { id: appraisal.id, status: "scan_failed" };
+  }
+  await saveScan(appraisal, scan, DEMO_ENRICH);
+  return { id: appraisal.id, status: "scanned" };
 }
