@@ -75,7 +75,7 @@ A scan that fails at `connect` or `handshake` has no ScanResult: send
 
 | Rule | Reads |
 |---|---|
-| RF-PERMANENT-ONLY | `dtcs` (a permanent code and no stored code) |
+| RF-PERMANENT-ONLY | `dtcs` (a permanent code and no stored code); `errors` (never fires when the `mil` step failed) |
 | RF-CLEARED-RECENT | `sinceCleared` (< `CLEARED_KM_THRESHOLD` km, < 10 warm-ups or < 300 min) |
 | RF-MONITORS-INCOMPLETE | `monitors` (supported, non-continuous, incomplete) |
 | RF-MIL-ON, RF-MIL-DISTANCE | `mil.on`, `withMil.distanceKm` |

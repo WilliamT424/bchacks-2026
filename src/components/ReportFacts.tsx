@@ -1,27 +1,28 @@
 // What a signed report says the car's computer reported (docs/signed-report.md).
 import { CircleCheck, CircleDashed } from "lucide-react";
+import { CODE_STATUS } from "@/lib/rules/codeStatus";
 import { odometerText } from "@/lib/rules/format";
 import { MONITOR_PLAIN, plainForCode } from "@/lib/rules/plain";
 import type { SignedReportPayload } from "@/lib/report/payload";
 import { MONITOR_NAMES } from "@/lib/scan/types";
+import { CodeStatusKey } from "./CodeStatusKey";
 import { ReadOnlyNote } from "./ReadOnlyNote";
 import { CodeChip, Field, Notice, Panel, Pill, Row, Rows, SeverityBadge, VinDisplay } from "./ui";
 
-const KINDS = [
-  ["stored", "Stored"],
-  ["pending", "Pending"],
-  ["permanent", "Permanent"],
-] as const;
+const KINDS = ["stored", "pending", "permanent"] as const;
 
 const MONITOR_STATE = {
   complete: { label: "Complete", Icon: CircleCheck, className: "text-ok" },
   incomplete: { label: "Not finished", Icon: CircleDashed, className: "text-warn" },
 } as const;
 
+// A mismatch has innocent causes too (a replaced engine computer, a mis-read label), so the words stay neutral.
+const DOOR_MATCH = { true: "Match", false: "Different: check the paperwork", null: "Not compared" } as const;
+
 export function ReportFacts({ report }: { report: SignedReportPayload }) {
   const { units, vehicle, resetEvidence: reset } = report;
   const distance = (km: number | null) => (km === null ? "Not reported" : odometerText(km, units));
-  const codes = KINDS.flatMap(([kind, label]) => report.dtcs[kind].map((code) => ({ code, kind, label })));
+  const codes = KINDS.flatMap((kind) => report.dtcs[kind].map((code) => ({ code, kind })));
   const monitors = MONITOR_NAMES.flatMap((name) => {
     const state = report.monitors[name];
     return state && state !== "unsupported" ? [{ name, state }] : [];
@@ -41,6 +42,12 @@ export function ReportFacts({ report }: { report: SignedReportPayload }) {
         <dl className="ios-rows">
           <Field label="VIN read from the car" value={report.vinFromEcu ? <VinDisplay vin={report.vinFromEcu} /> : "Not reported"} />
           {report.vinEnteredByUser && <Field label="VIN typed in (not from the car)" value={<VinDisplay vin={report.vinEnteredByUser} />} />}
+          {report.bodyVin && (
+            <>
+              <Field label={`VIN on the door label (${report.bodyVin.source === "barcode" ? "barcode" : "typed in"})`} value={<VinDisplay vin={report.bodyVin.value} />} />
+              <Field label="Door label and car's computer" value={DOOR_MATCH[String(report.bodyVin.matchesEcu) as keyof typeof DOOR_MATCH]} />
+            </>
+          )}
           <Field label="Scanned" value={new Date(report.scannedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} />
           <Field label="Odometer (typed in)" value={distance(report.odometer.userKm)} />
           <Field label="Odometer (from the car)" value={distance(report.odometer.pidKm)} />
@@ -79,17 +86,19 @@ export function ReportFacts({ report }: { report: SignedReportPayload }) {
           <p className="text-[17px] text-muted">No fault codes reported.</p>
         ) : (
           <Rows>
-            {codes.map(({ code, kind, label }) => (
+            {codes.map(({ code, kind }) => (
               <Row
                 key={`${kind}-${code}`}
                 icon={<CodeChip code={code} />}
                 label={<span className="block first-letter:uppercase">{plainForCode(code).title}</span>}
-                value={<Pill tone={kind === "permanent" ? "bad" : kind === "pending" ? "info" : "warn"}>{label}</Pill>}
+                value={<Pill tone={kind === "permanent" ? "bad" : kind === "pending" ? "info" : "warn"}>{CODE_STATUS[kind].label}</Pill>}
               />
             ))}
           </Rows>
         )}
       </Panel>
+
+      <CodeStatusKey kinds={codes.map((c) => c.kind)} />
 
       <Panel title="Reset history" flush>
         <dl className="ios-rows">

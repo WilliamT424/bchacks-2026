@@ -2,6 +2,7 @@
 // Rendered on the server from buildReportData(), which holds no customer name, VIN, base value or dealer text.
 import { Car, ChevronDown, CircleDashed, Eye, Info, Link2Off, OctagonAlert, ShieldCheck, SquareArrowOutUpRight, TriangleAlert } from "lucide-react";
 import type { Metadata } from "next";
+import { CodeStatusKey } from "@/components/CodeStatusKey";
 import { formatPrice, formatWholeMoney } from "@/components/format";
 import { EmissionsReadiness } from "@/components/EmissionsReadiness";
 import { ReadOnlyNote } from "@/components/ReadOnlyNote";
@@ -9,6 +10,7 @@ import { CodeChip, Notice, PageShell, Panel, SectionHeader, SeverityBadge } from
 import { APP_NAME } from "@/lib/brand";
 import { buildReportData, type ReportData } from "@/lib/db/report";
 import { errorEntry } from "@/lib/errors/catalog";
+import { CODE_STATUS } from "@/lib/rules/codeStatus";
 import { odometerText } from "@/lib/rules/format";
 import { plainForCode } from "@/lib/rules/plain";
 import { PrintButton, ReportActions } from "./ReportActions";
@@ -141,6 +143,11 @@ function Report({ report }: { report: ReportData }) {
                       <CodeChip code={finding.code} />
                     </div>
                     <p className="mt-1.5 text-[15px] leading-5 text-muted">{finding.plainEnglish}</p>
+                    {finding.statuses.length > 0 && (
+                      <p className="mt-1.5 text-[13px] leading-[18px] text-muted">
+                        Code status: {finding.statuses.map((kind) => CODE_STATUS[kind].label).join(", ")}
+                      </p>
+                    )}
                   </div>
                   <dl className={`ios-rows ${hairlineTop}`}>
                     {finding.likelyFix && (
@@ -174,6 +181,8 @@ function Report({ report }: { report: ReportData }) {
           </ul>
         )}
       </section>
+
+      <CodeStatusKey kinds={report.findings.flatMap((finding) => finding.statuses)} />
 
       {offer && (
         <Panel title="What this means for the value" flush>
