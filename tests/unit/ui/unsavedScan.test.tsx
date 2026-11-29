@@ -56,7 +56,7 @@ describe("UnsavedScanOffer (#35)", () => {
     const onUploaded = vi.fn();
     render(<UnsavedScanOffer appraisalId="a" onUploaded={onUploaded} />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "UPLOAD SCAN" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Upload scan" }));
     await waitFor(() => expect(onUploaded).toHaveBeenCalled());
 
     const put = server.calls.find((call) => call.method === "PUT")!;
@@ -70,7 +70,7 @@ describe("UnsavedScanOffer (#35)", () => {
     fakeServer({ online: false });
     render(<UnsavedScanOffer appraisalId="a" onUploaded={() => {}} />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "UPLOAD SCAN" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Upload scan" }));
     expect((await screen.findByRole("alert")).textContent).toContain("Can't reach the server.");
     expect(keptScan("a")).not.toBeNull();
   });
@@ -81,7 +81,7 @@ describe("UnsavedScanOffer (#35)", () => {
     render(<UnsavedScanOffer appraisalId="a" onUploaded={() => {}} />);
 
     await waitFor(() => expect(keptScan("a")).toBeNull());
-    expect(screen.queryByRole("button", { name: "UPLOAD SCAN" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Upload scan" })).toBeNull();
   });
 
   it("deletes on Discard only after confirming", async () => {
@@ -90,7 +90,7 @@ describe("UnsavedScanOffer (#35)", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
     render(<UnsavedScanOffer appraisalId="a" onUploaded={() => {}} />);
 
-    const discard = await screen.findByRole("button", { name: "DISCARD" });
+    const discard = await screen.findByRole("button", { name: "Discard" });
     fireEvent.click(discard);
     expect(keptScan("a")).not.toBeNull();
     fireEvent.click(discard);

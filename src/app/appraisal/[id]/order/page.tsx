@@ -2,13 +2,13 @@
 
 // PLAN.md §16.6 S7: the parts order, grouped by supplier, with CSV, print and copy. Quantity changes are
 // saved on the server, so the estimate and the CSV always match this screen.
-import { ExternalLink, Info, Minus, Plus } from "lucide-react";
+import { Copy, Download, ExternalLink, Minus, Plus, Printer, RotateCcw, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
 import { formatPrice } from "@/components/format";
-import { ErrorState, Loading, PageShell, Panel, primaryButton, secondaryButton } from "@/components/ui";
+import { ErrorState, ghostBase, ghostButton, Loading, Notice, PageShell, Panel, Pill, primaryButton, secondaryButton, Spinner, type Tone } from "@/components/ui";
 import type { Appraisal } from "@/lib/db/appraisals";
 import { defaultSelectedCauses } from "@/lib/estimate/estimate";
 import type { OrderLine } from "@/lib/order/order";
@@ -16,77 +16,81 @@ import type { Selection } from "@/lib/order/selection";
 import { FITMENT, fitmentBanner, hasDemoData, KIND, orderToText, partName, removedParts, restored, withQty } from "./orderView";
 import { PrintSheet } from "./PrintSheet";
 
-const stepper = `${secondaryButton} min-w-12`;
+const FITMENT_TONE: Record<keyof typeof FITMENT, Tone> = { confirmed: "ok", likely: "info", check: "warn" };
+const stepperButton =
+  "flex h-10 w-10 items-center justify-center rounded-[6px] text-fg transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40";
 
 function Line({ line, disabled, onQty }: { line: OrderLine; disabled: boolean; onQty: (qty: number) => void }) {
   const name = partName(line);
   const money = (amount: number) => formatPrice(amount, line.currency);
+  const fitment = line.fitment ?? "check";
   return (
-    <li className="border-t border-[var(--border)] pt-3 text-sm">
+    <li className="px-4 py-3">
       <div className="flex justify-between gap-3">
         <span className="font-semibold">{name}</span>
-        <span className="whitespace-nowrap font-mono-code font-bold">
-          {line.extPrice === null ? "No price" : money(line.extPrice)}
-        </span>
+        <span className="tnum whitespace-nowrap font-semibold">{line.extPrice === null ? "No price" : money(line.extPrice)}</span>
       </div>
-      <p className="mt-1 break-words text-xs text-[var(--text-muted)]">
+      <p className="mt-1 break-words text-[13px] text-muted">
         {line.partNumber && (
           <>
-            Part # <span className="font-mono-code">{line.partNumber}</span> ·{" "}
+            Part #{" "}
+            <span translate="no" className="font-mono-code">
+              {line.partNumber}
+            </span>
+            {" · "}
           </>
         )}
         {[line.brand, line.kind && KIND[line.kind], line.findingCode].filter(Boolean).join(" · ")}
       </p>
-      <p className="mt-1 text-xs text-[var(--text-muted)]">{FITMENT[line.fitment ?? "check"]}</p>
-      {line.source === "mock" && <p className="mt-1 font-mono-code text-xs font-bold text-[var(--warn)]">DEMO DATA</p>}
+      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <Pill tone={FITMENT_TONE[fitment]}>{FITMENT[fitment]}</Pill>
+        {line.source === "mock" && <Pill tone="warn">Demo data</Pill>}
+      </div>
       {line.notes.map((note) => (
-        <p key={note} className="mt-1 text-xs text-[var(--text-muted)]">
+        <p key={note} className="mt-1.5 text-[13px] leading-5 text-muted">
           {note}
         </p>
       ))}
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          className={stepper}
-          disabled={disabled || line.qty <= 1}
-          onClick={() => onQty(line.qty - 1)}
-          aria-label={`One fewer: ${name}`}
-        >
-          <Minus size={16} aria-hidden />
-        </button>
-        <span className="min-w-8 text-center font-mono-code">
-          <span className="sr-only">Quantity </span>
-          {line.qty}
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <div className="flex items-center rounded-sm bg-surface-2 p-0.5">
+          <button
+            type="button"
+            className={stepperButton}
+            disabled={disabled || line.qty <= 1}
+            onClick={() => onQty(line.qty - 1)}
+            aria-label={`One fewer: ${name}`}
+          >
+            <Minus size={16} aria-hidden />
+          </button>
+          <span className="tnum min-w-8 text-center font-semibold">
+            <span className="sr-only">Quantity </span>
+            {line.qty}
+          </span>
+          <button
+            type="button"
+            className={stepperButton}
+            disabled={disabled || line.qty >= 99}
+            onClick={() => onQty(line.qty + 1)}
+            aria-label={`One more: ${name}`}
+          >
+            <Plus size={16} aria-hidden />
+          </button>
+        </div>
+        {line.unitPrice !== null && <span className="tnum text-[13px] text-muted">{money(line.unitPrice)} each</span>}
+        <span className="ml-auto flex items-center">
+          {/* Demo offers only carry placeholder addresses, so there is nothing to link to. */}
+          {line.url && line.source !== "mock" && (
+            <a className={ghostButton} href={line.url} target="_blank" rel="noreferrer" aria-label={`View listing: ${name}`}>
+              <ExternalLink size={16} aria-hidden />
+              View
+            </a>
+          )}
+          <button type="button" className={`${ghostBase} text-bad`} disabled={disabled} onClick={() => onQty(0)} aria-label={`Remove ${name}`}>
+            <Trash2 size={16} aria-hidden />
+            Remove
+          </button>
         </span>
-        <button
-          type="button"
-          className={stepper}
-          disabled={disabled || line.qty >= 99}
-          onClick={() => onQty(line.qty + 1)}
-          aria-label={`One more: ${name}`}
-        >
-          <Plus size={16} aria-hidden />
-        </button>
-        {line.unitPrice !== null && (
-          <span className="font-mono-code text-xs text-[var(--text-muted)]">{money(line.unitPrice)} each</span>
-        )}
-        <button
-          type="button"
-          className={`${secondaryButton} ml-auto`}
-          disabled={disabled}
-          onClick={() => onQty(0)}
-          aria-label={`Remove ${name}`}
-        >
-          REMOVE
-        </button>
       </div>
-      {/* Demo offers only carry placeholder addresses, so there is nothing to link to. */}
-      {line.url && line.source !== "mock" && (
-        <a className="inline-flex min-h-11 items-center gap-1.5 underline" href={line.url} target="_blank" rel="noreferrer">
-          <ExternalLink size={14} aria-hidden />
-          View listing
-        </a>
-      )}
     </li>
   );
 }
@@ -107,22 +111,22 @@ export default function OrderPage() {
 
   useEffect(load, [load]);
 
-  const back = { href: `/appraisal/${id}/estimate`, label: "ESTIMATE" };
+  const back = { href: `/appraisal/${id}/estimate`, label: "Estimate" };
   const order = data?.order;
   const diagnosis = data?.diagnosis?.diagnosis;
 
   if (!data || !order || !diagnosis) {
     return (
-      <PageShell eyebrow="PARTS ORDER" title="ORDER PARTS" back={back}>
+      <PageShell title="Parts order" back={back}>
         {error ? (
           <ErrorState error={error} onRetry={load} />
         ) : !data ? (
-          <Loading label="LOADING PARTS ORDER..." />
+          <Loading label="Loading the parts order…" />
         ) : (
           <>
-            <p>There is no parts order yet. Look at the likely repairs first.</p>
-            <Link href={`/appraisal/${id}/diagnosis`} className={primaryButton}>
-              SEE LIKELY REPAIRS
+            <p className="text-muted">There is no parts order yet. Look at the likely repairs first.</p>
+            <Link href={`/appraisal/${id}/diagnosis`} className={`${primaryButton} w-full`}>
+              See likely repairs
             </Link>
           </>
         )}
@@ -164,44 +168,58 @@ export default function OrderPage() {
   return (
     <>
       <div className="print:hidden">
-        <PageShell eyebrow="PARTS ORDER" title="ORDER PARTS" back={back}>
-          <p className="flex gap-2 border border-[var(--warn)] p-3 text-sm">
-            <Info size={18} aria-hidden className="shrink-0 text-[var(--warn)]" />
-            <span className="min-w-0 break-words">{fitmentBanner(vin)}</span>
-          </p>
-          {hasDemoData(order) && <p className="text-sm font-semibold text-[var(--warn)]">Parts prices are demo data, not real listings.</p>}
+        <PageShell
+          title="Parts order"
+          subtitle={
+            <span className="tnum">
+              {order.lineCount} part{order.lineCount === 1 ? "" : "s"} · {order.groups.length} supplier{order.groups.length === 1 ? "" : "s"}
+              {vehicle && ` · ${vehicle}`}
+            </span>
+          }
+          back={back}
+          action={
+            saving ? (
+              <span role="status" className="flex items-center gap-1.5 px-2 text-[15px] text-muted">
+                <Spinner size={16} />
+                Saving…
+              </span>
+            ) : undefined
+          }
+        >
+          <div className="space-y-2">
+            <Notice tone="warn">
+              <span className="break-words">{fitmentBanner(vin)}</span>
+            </Notice>
+            {hasDemoData(order) && <Notice tone="warn">Parts prices are demo data, not real listings.</Notice>}
+          </div>
           {error && <ErrorState error={error} onRetry={load} />}
-          {saving && <Loading label="UPDATING..." />}
 
-          {order.lineCount === 0 && <p>There are no parts on this order.</p>}
+          {order.lineCount === 0 && <p className="text-muted">There are no parts on this order.</p>}
           {order.groups.map((group) => (
-            <Panel key={group.supplier} title={group.supplier}>
-              <ul className="space-y-3">
+            <Panel key={group.supplier} title={group.supplier} aside={money(group.total)} flush>
+              <ul className="divide-y divide-separator">
                 {group.lines.map((line) => (
                   <Line key={line.needKey} line={line} disabled={saving} onQty={(qty) => save(withQty(overrides, line.needKey, qty))} />
                 ))}
               </ul>
-              <p className="mt-3 flex justify-between border-t border-[var(--border)] pt-3 font-mono-code text-sm font-bold">
-                <span>SUPPLIER TOTAL</span>
-                <span>{money(group.total)}</span>
-              </p>
             </Panel>
           ))}
 
           {removed.length > 0 && (
-            <Panel title="Removed from the order">
-              <ul className="space-y-2">
+            <Panel title="Removed from the order" flush>
+              <ul className="divide-y divide-separator">
                 {removed.map((part) => (
-                  <li key={part.needKey} className="flex items-center justify-between gap-3 text-sm">
-                    <span>{part.label}</span>
+                  <li key={part.needKey} className="flex min-h-12 items-center justify-between gap-3 px-4 py-2 text-[15px]">
+                    <span className="text-muted line-through decoration-faint">{part.label}</span>
                     <button
                       type="button"
-                      className={secondaryButton}
+                      className={ghostButton}
                       disabled={saving}
                       onClick={() => save(restored(overrides, part.needKey))}
                       aria-label={`Put back ${part.label}`}
                     >
-                      PUT BACK
+                      <RotateCcw size={16} aria-hidden />
+                      Put back
                     </button>
                   </li>
                 ))}
@@ -210,40 +228,49 @@ export default function OrderPage() {
           )}
 
           {order.lineCount > 0 && (
-            <Panel>
-              <p className="font-mono-code text-xs tracking-wider text-[var(--text-muted)]">ORDER TOTAL ({order.currency})</p>
-              <p className="font-silkscreen mt-2 text-3xl text-[var(--peach)]" aria-live="polite">
-                {money(order.total)}
-              </p>
-              {order.unpricedCount > 0 && (
-                <p className="mt-2 text-sm text-[var(--text-muted)]">Parts without a price, not in this total: {order.unpricedCount}</p>
-              )}
-              <div className="mt-4 flex flex-wrap gap-3">
+            <section aria-label="Order total" className="overflow-hidden rounded-md border border-separator bg-surface shadow-card">
+              <div className="p-4">
+                <p className="text-[13px] font-medium text-muted">Order total ({order.currency})</p>
+                <p className="tnum mt-1 text-[40px] font-bold leading-none tracking-tight text-peach" aria-live="polite">
+                  {money(order.total)}
+                </p>
+                {order.unpricedCount > 0 && (
+                  <p className="mt-2 text-[15px] text-muted">
+                    {order.unpricedCount} part{order.unpricedCount === 1 ? "" : "s"} without a price, not in this total.
+                  </p>
+                )}
+              </div>
+              <div className="grid gap-3 border-t border-separator p-4 sm:grid-cols-3">
                 <a href={`/api/appraisals/${id}/order.csv`} download className={primaryButton}>
-                  EXPORT CSV
+                  <Download size={18} aria-hidden />
+                  Export CSV
                 </a>
                 <button type="button" className={secondaryButton} onClick={() => window.print()}>
-                  PRINT PARTS-COUNTER SHEET
+                  <Printer size={18} aria-hidden />
+                  Print sheet
                 </button>
                 <button type="button" className={secondaryButton} onClick={copy}>
-                  COPY AS TEXT
+                  <Copy size={18} aria-hidden />
+                  {copied === "yes" ? "Copied" : "Copy as text"}
                 </button>
               </div>
-              <p role="status" className="mt-2 text-sm text-[var(--text-muted)]">
+              <p role="status" className="px-4 pb-3 text-[13px] text-muted empty:hidden">
                 {copied === "yes" && "Copied."}
                 {copied === "no" && "Couldn't copy automatically. Select the text below and copy it."}
               </p>
               {copied === "no" && (
-                <textarea
-                  readOnly
-                  value={text}
-                  rows={10}
-                  aria-label="Parts order as text"
-                  className="font-mono-code w-full border border-[var(--border)] bg-[var(--surface-2)] p-2 text-xs"
-                  onFocus={(e) => e.currentTarget.select()}
-                />
+                <div className="px-4 pb-4">
+                  <textarea
+                    readOnly
+                    value={text}
+                    rows={10}
+                    aria-label="Parts order as text"
+                    className="w-full rounded-sm border border-line bg-bg p-3 font-mono-code text-[13px]"
+                    onFocus={(e) => e.currentTarget.select()}
+                  />
+                </div>
               )}
-            </Panel>
+            </section>
           )}
         </PageShell>
       </div>

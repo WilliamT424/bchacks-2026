@@ -29,7 +29,7 @@ export function SaveAsPdf({ reportId }: { reportId: string }) {
   return (
     <>
       <button type="button" onClick={() => window.print()} className={`${primaryButton} w-full print:hidden`}>
-        SAVE AS PDF
+        Save as PDF
       </button>
       {qr && (
         <div className="hidden break-inside-avoid border-t border-[var(--border)] pt-4 print:block">

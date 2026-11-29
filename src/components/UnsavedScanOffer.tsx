@@ -60,7 +60,7 @@ export function UnsavedScanOffer({ appraisalId, onUploaded }: { appraisalId: str
 
   return (
     <Panel title="Scan not uploaded yet">
-      <p className="text-sm leading-6 text-[var(--text-muted)]">
+      <p className="text-[15px] leading-6 text-muted">
         {scan.complete ? "A finished scan" : "A partial scan"} from {new Date(scan.finishedAt).toLocaleString()} is kept on this
         phone. It never reached the server.
       </p>
@@ -71,10 +71,10 @@ export function UnsavedScanOffer({ appraisalId, onUploaded }: { appraisalId: str
       )}
       <div className="mt-4 flex flex-wrap gap-3">
         <button type="button" disabled={busy} onClick={() => upload(scan)} className={primaryButton}>
-          {busy ? "UPLOADING..." : "UPLOAD SCAN"}
+          {busy ? "Uploading…" : "Upload scan"}
         </button>
         <button type="button" disabled={busy} onClick={discard} className={secondaryButton}>
-          DISCARD
+          Discard
         </button>
       </div>
     </Panel>

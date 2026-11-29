@@ -56,7 +56,7 @@ export function TryToCheat() {
 
       {!copy || !edits ? (
         <button type="button" disabled={busy} onClick={load} className={`${primaryButton} mt-3 w-full`}>
-          LOAD THE DEMO REPORT
+          Load the demo report
         </button>
       ) : (
         <>
@@ -105,10 +105,10 @@ export function TryToCheat() {
 
           <div className="mt-3 flex flex-wrap gap-3">
             <button type="button" disabled={busy || !edits.odometer} onClick={check} className={primaryButton}>
-              CHECK MY COPY
+              Check my copy
             </button>
             <button type="button" disabled={busy} onClick={() => change(originalEdits(copy.payload))} className={secondaryButton}>
-              RESET
+              Reset
             </button>
           </div>
         </>

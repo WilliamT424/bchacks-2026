@@ -1,7 +1,6 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource/jetbrains-mono";
 @import "@fontsource/silkscreen";
-@import "@fontsource-variable/space-grotesk";
 
 @tailwind base;
 @tailwind components;
@@ -11,40 +10,104 @@
 
 html {
   font-family: "Inter Variable", system-ui, sans-serif;
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+}
+
+.report-light {
+  color-scheme: light;
 }
 
 body {
   background-color: var(--bg);
   color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a,
+button,
+summary,
+label,
+input,
+textarea,
+select {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[id] {
+  scroll-margin-top: 72px;
 }
 
 .app-background {
   background:
-    radial-gradient(ellipse at 85% 0%, rgba(110, 91, 220, 0.30), transparent 42%),
+    radial-gradient(ellipse at 85% 0%, rgba(110, 91, 220, 0.3), transparent 42%),
     radial-gradient(ellipse at 0% 25%, rgba(238, 106, 167, 0.12), transparent 35%),
     radial-gradient(ellipse at 70% 75%, rgba(78, 91, 166, 0.18), transparent 45%),
     linear-gradient(145deg, #1d2054 0%, #14163f 45%, #0d0f2b 100%);
 }
 
+/* Inter everywhere; kept so older class names still render. */
 .font-display {
-  font-family: "Space Grotesk Variable", sans-serif;
+  font-family: "Inter Variable", system-ui, sans-serif;
 }
 
+/* Brand moments only: the wordmark, the scan counter, hero numbers. */
 .font-silkscreen {
   font-family: "Silkscreen", monospace;
 }
 
+/* Identifiers only: VIN, trouble codes, part numbers, links. */
 .font-mono-code {
   font-family: "JetBrains Mono", monospace;
 }
 
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
 :focus-visible {
-  outline: 2px solid var(--peach);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
-.report-light :focus-visible {
-  outline-color: var(--info);
+summary {
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -64px;
+  z-index: 50;
+  border-radius: var(--r-sm);
+  background: var(--peach);
+  color: var(--on-peach);
+  padding: 10px 16px;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* Loading indicators wait 150 ms so fast responses don't flash. */
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.appear-delayed {
+  animation: appear 200ms ease-out 150ms both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -52,6 +115,14 @@ body {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Translucent bars (top nav, bottom actions). */
+.glass {
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  backdrop-filter: saturate(180%) blur(16px);
 }

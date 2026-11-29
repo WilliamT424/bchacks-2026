@@ -38,12 +38,12 @@ afterEach(() => {
 describe("BluetoothScan upload failure (#35)", () => {
   it("keeps the scan, and deletes the copy once Try again uploads it", async () => {
     render(<BluetoothScan extraServices={[]} />);
-    fireEvent.click(await screen.findByRole("button", { name: "CHOOSE ADAPTER" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Choose adapter" }));
     expect((await screen.findByRole("alert")).textContent).toContain("Can't reach the server.");
     expect(keptScan("a")).toEqual(heroScan);
 
     uploadWorks = true;
-    fireEvent.click(screen.getByRole("button", { name: "TRY AGAIN" }));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/appraisal/a/findings"));
     expect(keptScan("a")).toBeNull();
   });

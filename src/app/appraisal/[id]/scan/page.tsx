@@ -22,9 +22,9 @@ export default async function ScanPage({
   if (adapter === "bluetooth") return <BluetoothScan extraServices={parseServiceUuids(config.OBD_BLE_EXTRA_SERVICES)} />;
   if (demo) return <DemoScan scenarioId={demo} />;
   return (
-    <PageShell eyebrow="SCAN" title="NOTHING TO SCAN" back={{ href: "/", label: "HOME" }}>
+    <PageShell title="Nothing to scan" back={{ href: "/", label: "Home" }}>
       <Link href={`/appraisal/${id}/connect`} className={primaryButton}>
-        CONNECT A CAR
+        Connect a car
       </Link>
     </PageShell>
   );

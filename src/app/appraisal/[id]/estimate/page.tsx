@@ -1,17 +1,29 @@
 "use client";
 
 // PLAN.md §16.6 S6: the cost range, the dealer's suggested offer and the choice of causes.
+import { Package } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, asFailure } from "@/components/api";
 import { formatWholeMoney } from "@/components/format";
 import { ShareReport } from "@/components/ShareReport";
-import { ErrorState, Loading, PageShell, Panel, primaryButton, Stat } from "@/components/ui";
+import { CodeChip, ErrorState, Field, LikelihoodMeter, Loading, Notice, PageShell, Panel, Pill, primaryButton, Row, Rows, Spinner } from "@/components/ui";
 import type { Appraisal } from "@/lib/db/appraisals";
 import { causeKey, defaultSelectedCauses } from "@/lib/estimate/estimate";
 import { missingNeedKeys, toggleCause } from "./choices";
 import { LaborRate } from "./LaborRate";
+
+/** Where the expected cost sits between low and high, as a marker on a track. */
+function RangeBar({ low, expected, high }: { low: number; expected: number; high: number }) {
+  const at = high > low ? Math.min(100, Math.max(0, ((expected - low) / (high - low)) * 100)) : 50;
+  return (
+    <div aria-hidden className="relative mt-4 h-1.5 rounded-full bg-line">
+      <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${at}%`, background: "color-mix(in srgb, var(--peach) 45%, transparent)" }} />
+      <div className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-bg bg-peach" style={{ left: `${at}%` }} />
+    </div>
+  );
+}
 
 export default function EstimatePage() {
   const { id } = useParams<{ id: string }>();
@@ -28,22 +40,22 @@ export default function EstimatePage() {
 
   useEffect(load, [load]);
 
-  const back = { href: `/appraisal/${id}/diagnosis`, label: "DIAGNOSIS" };
+  const back = { href: `/appraisal/${id}/diagnosis`, label: "Repairs" };
   const estimate = data?.estimate;
   const diagnosis = data?.diagnosis?.diagnosis;
 
   if (!data || !estimate || !diagnosis) {
     return (
-      <PageShell eyebrow="ESTIMATE" title="REPAIR ESTIMATE" back={back}>
+      <PageShell title="Repair estimate" back={back}>
         {error ? (
           <ErrorState error={error} onRetry={load} />
         ) : !data ? (
-          <Loading label="LOADING ESTIMATE..." />
+          <Loading label="Loading the estimate…" />
         ) : (
           <>
-            <p>There is no estimate yet. Look at the likely repairs first.</p>
-            <Link href={back.href} className={primaryButton}>
-              SEE LIKELY REPAIRS
+            <p className="text-muted">There is no estimate yet. Look at the likely repairs first.</p>
+            <Link href={back.href} className={`${primaryButton} w-full`}>
+              See likely repairs
             </Link>
           </>
         )}
@@ -89,99 +101,139 @@ export default function EstimatePage() {
   }
 
   return (
-    <PageShell eyebrow="ESTIMATE" title="REPAIR ESTIMATE" back={back}>
-      {demoPrices && <p className="text-sm font-semibold text-[var(--warn)]">Parts prices are demo data, not real listings.</p>}
-      {data.diagnosis?.notice && <p className="text-sm text-[var(--warn)]">{data.diagnosis.notice}</p>}
+    <PageShell
+      title="Repair estimate"
+      back={back}
+      footer={
+        <Link href={`/appraisal/${id}/order`} className={primaryButton}>
+          <Package size={20} aria-hidden />
+          Parts order
+        </Link>
+      }
+    >
+      {(demoPrices || data.diagnosis?.notice) && (
+        <div className="space-y-2">
+          {demoPrices && <Notice tone="warn">Parts prices are demo data, not real listings.</Notice>}
+          {data.diagnosis?.notice && <Notice tone="info">{data.diagnosis.notice}</Notice>}
+        </div>
+      )}
       {error && <ErrorState error={error} />}
 
-      <Panel>
-        <p className="font-mono-code text-xs tracking-wider text-[var(--text-muted)]">EXPECTED REPAIR COST</p>
-        <p className="font-silkscreen mt-2 text-4xl text-[var(--peach)]" aria-live="polite">
-          {money(totals.expected)}
-        </p>
-        <p className="mt-2 font-mono-code text-sm">
-          Range {money(totals.low)} – {money(totals.high)} {estimate.currency}
-        </p>
-        {saving && <Loading label="UPDATING..." />}
+      <section aria-label="Expected repair cost" className="overflow-hidden rounded-md border border-separator bg-surface shadow-card">
+        <div className="p-4">
+          <p className="flex items-center justify-between gap-3 text-[13px] font-medium text-muted">
+            Expected repair cost
+            {saving && (
+              <span role="status" className="flex items-center gap-1.5">
+                <Spinner size={14} />
+                Updating…
+              </span>
+            )}
+          </p>
+          <p className="tnum mt-1 text-[40px] font-bold leading-none tracking-tight text-peach" aria-live="polite">
+            {money(totals.expected)}
+          </p>
+          <RangeBar low={totals.low} expected={totals.expected} high={totals.high} />
+          <p className="tnum mt-2 flex justify-between text-[13px] text-muted">
+            <span>Low {money(totals.low)}</span>
+            <span>High {money(totals.high)}</span>
+          </p>
+        </div>
         <LaborRate key={estimate.laborRate} rate={estimate.laborRate} currency={estimate.currency} disabled={saving} onSave={saveRate} />
-      </Panel>
+      </section>
 
-      <Panel title="Suggested offer">
-        <p className="mb-3 font-mono-code text-xs text-[var(--warn)]">DEALER ONLY</p>
-        {tradeIn ? (
-          <>
-            <dl className="grid gap-3 sm:grid-cols-3">
-              <Stat label="BASE VALUE" value={money(tradeIn.base)} />
-              <Stat label="DEDUCTION" value={money(tradeIn.deduction)} />
-              <Stat label="SUGGESTED OFFER" value={money(tradeIn.suggested)} />
-            </dl>
-            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-[var(--text-muted)]">
+      <Panel
+        title="Suggested offer"
+        aside={<Pill tone="warn">Dealer only</Pill>}
+        flush={Boolean(tradeIn)}
+        note={
+          tradeIn && tradeIn.explanation.length > 0 ? (
+            <ul className="list-disc space-y-1 pl-4 marker:text-faint">
               {tradeIn.explanation.map((line) => (
                 <li key={line}>{line}</li>
               ))}
             </ul>
-          </>
+          ) : undefined
+        }
+      >
+        {tradeIn ? (
+          <dl className="divide-y divide-separator">
+            <Field label="Base value" value={money(tradeIn.base)} />
+            <Field label="Repair deduction" value={`− ${money(tradeIn.deduction)}`} />
+            <div className="flex items-baseline justify-between gap-4 px-4 py-3">
+              <dt className="font-semibold">Suggested offer</dt>
+              <dd className="tnum text-xl font-bold">{money(tradeIn.suggested)}</dd>
+            </div>
+          </dl>
         ) : (
-          <p className="text-[var(--text-muted)]">No vehicle value was entered for this appraisal, so no offer is suggested.</p>
+          <p className="text-muted">No vehicle value was entered for this appraisal, so no offer is suggested.</p>
         )}
       </Panel>
 
       {diagnosis.findings.length > 0 && (
-        <Panel title="Repairs to count">
-          {diagnosis.findings.map((finding) => (
-            <fieldset key={finding.code} disabled={saving} className="mb-4 last:mb-0">
-              <legend className="mb-1 font-mono-code text-sm font-bold">
-                {finding.code} {finding.title}
-              </legend>
-              {finding.causes.map((cause) => (
-                <label key={cause.id} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-                  <input
-                    type="checkbox"
-                    className="h-5 w-5 shrink-0 accent-[var(--peach)]"
-                    checked={selected.includes(causeKey(finding.code, cause.id))}
-                    onChange={() => {
-                      const next = toggleCause(selected, finding.code, cause.id);
-                      if (next !== selected) choose(next);
-                    }}
-                  />
-                  <span>
-                    {cause.title} <span className="text-[var(--text-muted)]">({cause.likelihood} likelihood)</span>
-                  </span>
-                </label>
-              ))}
-            </fieldset>
-          ))}
-          <p className="mt-3 text-xs text-[var(--text-muted)]">Each fault code keeps at least one cause.</p>
+        <Panel title="Repairs to count" note="Each fault code keeps at least one cause." flush>
+          <div className="divide-y divide-separator">
+            {diagnosis.findings.map((finding) => (
+              <fieldset key={finding.code} disabled={saving} className="px-4 py-3 disabled:opacity-60">
+                <legend className="float-left mb-1 flex w-full items-center gap-2 pt-1">
+                  <CodeChip code={finding.code} />
+                  <span className="text-[15px] font-semibold">{finding.title}</span>
+                </legend>
+                {finding.causes.map((cause) => (
+                  <label key={cause.id} className="clear-left flex min-h-12 cursor-pointer items-center gap-3 text-[15px]">
+                    <input
+                      type="checkbox"
+                      className="h-5 w-5 shrink-0 accent-[var(--peach)]"
+                      checked={selected.includes(causeKey(finding.code, cause.id))}
+                      onChange={() => {
+                        const next = toggleCause(selected, finding.code, cause.id);
+                        if (next !== selected) choose(next);
+                      }}
+                    />
+                    <span className="min-w-0 flex-1 py-1.5">
+                      <span className="block">{cause.title}</span>
+                      <LikelihoodMeter likelihood={cause.likelihood} />
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+            ))}
+          </div>
         </Panel>
       )}
 
-      <Panel title="Breakdown">
+      <Panel
+        title="Breakdown"
+        flush={estimate.lines.length > 0}
+        note={`Labor at ${money(estimate.laborRate)} per hour. Confirm each cause before ordering parts.`}
+      >
         {estimate.lines.length === 0 ? (
-          <p className="text-[var(--text-muted)]">Nothing to repair was found in the scan.</p>
+          <p className="text-muted">Nothing to repair was found in the scan.</p>
         ) : (
-          <ul className="space-y-3">
+          <Rows>
             {estimate.lines.map((line) => (
-              <li key={`${line.findingCode}-${line.kind}`} className="border-b border-[var(--border)] pb-3 text-sm">
-                <div className="flex justify-between gap-3">
-                  <span className="font-semibold">{line.label}</span>
-                  <span className="whitespace-nowrap font-mono-code font-bold">{money(line.expected)}</span>
-                </div>
-                <p className="font-mono-code text-xs text-[var(--text-muted)]">
-                  {money(line.low)} – {money(line.high)}
-                </p>
-                {line.note && <p className="mt-1 text-xs text-[var(--text-muted)]">{line.note}</p>}
-              </li>
+              <Row
+                key={`${line.findingCode}-${line.kind}`}
+                label={<span className="font-semibold">{line.label}</span>}
+                detail={line.note}
+                value={
+                  <span className="flex flex-col items-end">
+                    <span className="font-semibold text-fg">{money(line.expected)}</span>
+                    <span className="text-[13px]">
+                      {money(line.low)}–{money(line.high)}
+                    </span>
+                  </span>
+                }
+              />
             ))}
-          </ul>
+            <li className="flex items-baseline justify-between gap-4 px-4 py-3">
+              <span className="font-semibold">Expected total</span>
+              <span className="tnum font-bold">{money(totals.expected)}</span>
+            </li>
+          </Rows>
         )}
-        <p className="mt-3 text-xs text-[var(--text-muted)]">
-          Labor rate {money(estimate.laborRate)} per hour. Confirm each cause before ordering parts.
-        </p>
       </Panel>
 
-      <Link href={`/appraisal/${id}/order`} className={`${primaryButton} w-full`}>
-        PARTS ORDER →
-      </Link>
       <ShareReport appraisalId={id} canShareOffer={Boolean(tradeIn)} />
     </PageShell>
   );

@@ -4,20 +4,27 @@
   --surface: #1C1F52;
   --surface-2: #262A6B;
   --border: #343A85;
+  --separator: rgba(179, 182, 222, 0.16);
   --text: #F5F5FC;
   --text-muted: #B3B6DE;
-  --text-faint: #8689BD;
+  --text-faint: #9497CB;
 
   /* brand */
   --peach: #F7D08A;
   --pink: #EE6AA7;
   --sky: #4E5BA6;
+  --on-peach: #12143A;
 
   /* semantic */
   --ok: #38D996;
   --warn: #FFB547;
   --bad: #FF5C6C;
   --info: #6CB4FF;
+  --ok-fill: color-mix(in srgb, var(--ok) 10%, transparent);
+  --warn-fill: color-mix(in srgb, var(--warn) 10%, transparent);
+  --bad-fill: color-mix(in srgb, var(--bad) 10%, transparent);
+  --info-fill: color-mix(in srgb, var(--info) 10%, transparent);
+  --focus-ring: var(--peach);
 
   /* radii/spacing */
   --r-sm: 8px;
@@ -31,6 +38,7 @@
   --s-6: 32px;
   --s-7: 48px;
 
+  --shadow-card: 0 1px 2px rgba(5, 6, 26, 0.35), 0 8px 24px rgba(5, 6, 26, 0.25);
   --shadow-pop: 0 0 0 1px var(--border), 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
@@ -39,20 +47,31 @@
   --surface: #F6F6FB;
   --surface-2: #ECEDF7;
   --border: #DADCEC;
+  --separator: rgba(21, 23, 58, 0.1);
   --text: #15173A;
   --text-muted: #4D5080;
-  --ok: #0F9D63;
-  --warn: #B86E00;
-  --bad: #C8243A;
-  --info: #1F6FC2;
+  --text-faint: #5C5F8C;
+  --ok: #0B7F50;
+  --warn: #8A5100;
+  --bad: #B01E33;
+  --info: #1A5FA8;
+  --ok-fill: color-mix(in srgb, var(--ok) 10%, transparent);
+  --warn-fill: color-mix(in srgb, var(--warn) 10%, transparent);
+  --bad-fill: color-mix(in srgb, var(--bad) 10%, transparent);
+  --info-fill: color-mix(in srgb, var(--info) 10%, transparent);
+  --focus-ring: var(--info);
+  --shadow-card: 0 1px 2px rgba(21, 23, 58, 0.06), 0 4px 16px rgba(21, 23, 58, 0.05);
 }
 
+/* The report card on the public report-check page: light, slightly tinted so it sits on the dark page. */
 .report-check-surface {
   --bg: #F0F0FA;
   --surface: #E6E7F5;
   --surface-2: #DCDFF0;
   --border: #C7CBE5;
+  --separator: rgba(21, 23, 58, 0.12);
   --text: #15173A;
   --text-muted: #4D5080;
-  --text-faint: #7377A8;
+  --text-faint: #5C5F8C;
+  --ok: #08663F;
 }

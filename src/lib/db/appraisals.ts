@@ -93,7 +93,6 @@ export type AppraisalEdit = z.infer<typeof AppraisalEditSchema>;
 export type AppraisalPatch = Partial<
   Pick<
     Appraisal,
-    "status" | "scenarioId" | "userOdometerKm" | "vehicle" | "scan" | "redFlags" | "recalls" | "diagnosis" | "parts" | "selection" | "estimate" | "order" | "scanError"
     "userOdometerKm" | "customerFirstName" | "baseValueCents" | "status" | "scenarioId" | "vehicle" | "scan" | "redFlags" | "recalls" | "diagnosis" | "parts" | "selection" | "estimate" | "order" | "scanError" | "bodyVin"
   >
 >;
@@ -193,7 +192,6 @@ export function updateAppraisal(id: string, patch: AppraisalPatch, db: Db = getD
   if (patch.customerFirstName !== undefined) set.customerFirstName = patch.customerFirstName ? patch.customerFirstName : null;
   if (patch.baseValueCents !== undefined) set.baseValueCents = patch.baseValueCents;
   if (patch.status !== undefined) set.status = patch.status;
-  if (patch.userOdometerKm !== undefined) set.userOdometerKm = patch.userOdometerKm;
   if (patch.scenarioId !== undefined) set.scenarioId = patch.scenarioId;
   if (patch.vehicle !== undefined) set.vehicleJson = encodeOrNull(VehicleInfoSchema, patch.vehicle);
   if (patch.scan !== undefined) set.scanJson = encodeOrNull(ScanResultSchema, patch.scan);

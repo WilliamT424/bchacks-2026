@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
-import { PageShell, Panel, secondaryButton } from "@/components/ui";
+import { inputClass, labelClass, PageShell, Panel, Row, Rows } from "@/components/ui";
 
 const STORAGE_KEY = "device-model";
 
@@ -42,26 +42,40 @@ export default function SettingsPage() {
   }
 
   return (
-    <PageShell eyebrow="SETTINGS" title="THIS DEVICE" back={{ href: "/", label: "HOME" }}>
-      <Panel className="border-[var(--peach)]">
-        <p className="text-sm text-[var(--text-muted)]">This scanner is running on a</p>
-        <p className="font-silkscreen mt-2 break-words text-2xl text-[var(--peach)]">{model || "second-hand device"}</p>
-        <p className="mt-2">Welcome to its afterlife.</p>
-        <label htmlFor="model" className="mt-5 block text-sm font-semibold">
+    <PageShell title="This device" back={{ href: "/", label: "Home" }}>
+      <section className="rounded-lg border border-separator bg-surface p-5 shadow-card">
+        <p className="text-[15px] text-muted">This scanner is running on a</p>
+        <p className="font-silkscreen mt-2 break-words text-2xl text-peach [text-shadow:2px_2px_0_var(--pink)]">{model || "second-hand device"}</p>
+        <p className="mt-2 font-semibold">Welcome to its afterlife.</p>
+      </section>
+
+      <Panel title="Phone model" note="Detected where the browser allows it. Saved on this device only.">
+        <label htmlFor="model" className={`${labelClass} sr-only`}>
           Phone model
         </label>
         <input
           id="model"
+          name="model"
           value={model}
           onChange={(event) => change(event.target.value)}
           placeholder="e.g. Pixel 3a"
           maxLength={60}
-          className="mt-2 min-h-12 w-full border border-[var(--border)] bg-[var(--bg)] px-4"
+          autoComplete="off"
+          spellCheck={false}
+          className={inputClass}
         />
       </Panel>
-      <Link href="/verify" className={secondaryButton}>
-        CHECK A REPORT COPY
-      </Link>
+
+      <Panel title="Reports" flush>
+        <Rows>
+          <Row
+            href="/verify"
+            icon={<ShieldCheck size={22} aria-hidden className="text-ok" />}
+            label="Check a report copy"
+            detail="See whether a downloaded report changed after signing."
+          />
+        </Rows>
+      </Panel>
     </PageShell>
   );
 }

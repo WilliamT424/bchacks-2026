@@ -2,7 +2,7 @@
 
 // The shop's hourly labor rate, editable on the estimate. Saved with the selection, so it survives a reload.
 import { useState, type FormEvent } from "react";
-import { secondaryButton } from "@/components/ui";
+import { inputClass, secondaryButton } from "@/components/ui";
 import { parseLaborRate } from "./laborRateInput";
 
 export function LaborRate({
@@ -25,26 +25,33 @@ export function LaborRate({
   }
 
   return (
-    <form onSubmit={submit} className="mt-4 border-t border-[var(--border)] pt-4">
-      <label htmlFor="labor-rate" className="block font-mono-code text-xs tracking-wider text-[var(--text-muted)]">
-        LABOR RATE ({currency} PER HOUR)
-      </label>
-      <div className="mt-2 flex gap-3">
-        <input
-          id="labor-rate"
-          inputMode="decimal"
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          aria-invalid={parsed === null}
-          aria-describedby={parsed === null ? "labor-rate-error" : undefined}
-          className="min-h-12 w-28 border border-[var(--border)] bg-[var(--surface-2)] px-3 font-mono-code text-sm"
-        />
+    <form onSubmit={submit} className="border-t border-separator p-4">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <label htmlFor="labor-rate" className="basis-full text-[15px] font-semibold sm:basis-auto sm:flex-1">
+          Labor rate
+        </label>
+        <div className="relative flex-1 sm:flex-none">
+          <input
+            id="labor-rate"
+            name="laborRate"
+            inputMode="decimal"
+            autoComplete="off"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            aria-invalid={parsed === null}
+            aria-describedby={parsed === null ? "labor-rate-error" : "labor-rate-unit"}
+            className={`${inputClass} tnum pr-[72px] text-right sm:w-40`}
+          />
+          <span id="labor-rate-unit" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-muted">
+            {currency}/h
+          </span>
+        </div>
         <button type="submit" disabled={disabled || parsed === null || parsed === rate} className={secondaryButton}>
-          UPDATE
+          Update
         </button>
       </div>
       {parsed === null && (
-        <p id="labor-rate-error" className="mt-2 text-sm text-[var(--warn)]">
+        <p id="labor-rate-error" className="mt-2 text-[15px] text-warn">
           Enter a rate above 0 and no more than 1000.
         </p>
       )}

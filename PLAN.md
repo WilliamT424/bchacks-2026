@@ -1032,29 +1032,37 @@ Rounding: compute in cents (integers). Display to whole currency units with `Int
 :root {
   /* surfaces (dealer, dark) */
   --bg: #12143A; --surface: #1C1F52; --surface-2: #262A6B; --border: #343A85;
-  --text: #F5F5FC; --text-muted: #B3B6DE; --text-faint: #8689BD;
+  --separator: rgba(179,182,222,.16);
+  --text: #F5F5FC; --text-muted: #B3B6DE; --text-faint: #9497CB;
   /* brand */
-  --peach: #F7D08A; --pink: #EE6AA7; --sky: #4E5BA6;
-  /* semantic */
-  --ok: #38D996; --warn: #FFB547; --bad: #FF5C6C; --info: #6CB4FF;
+  --peach: #F7D08A; --pink: #EE6AA7; --sky: #4E5BA6; --on-peach: #12143A;
+  /* semantic; each has a 10% tinted fill (--ok-fill etc.) for pills and notices */
+  --ok: #38D996; --warn: #FFB547; --bad: #FF5C6C; --info: #6CB4FF; --focus-ring: var(--peach);
   /* radii/spacing */
   --r-sm: 8px; --r-md: 14px; --r-lg: 22px;
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px;
+  --shadow-card: 0 1px 2px rgba(5,6,26,.35), 0 8px 24px rgba(5,6,26,.25);
   --shadow-pop: 0 0 0 1px var(--border), 0 12px 32px rgba(0,0,0,.35);
 }
 .report-light {
-  --bg: #FFFFFF; --surface: #F6F6FB; --surface-2: #ECEDF7; --border: #DADCEC;
-  --text: #15173A; --text-muted: #4D5080; --ok: #0F9D63; --warn: #B86E00; --bad: #C8243A; --info: #1F6FC2;
+  --bg: #FFFFFF; --surface: #F6F6FB; --surface-2: #ECEDF7; --border: #DADCEC; --separator: rgba(21,23,58,.1);
+  --text: #15173A; --text-muted: #4D5080; --text-faint: #5C5F8C;
+  --ok: #0B7F50; --warn: #8A5100; --bad: #B01E33; --info: #1A5FA8; --focus-ring: var(--info);
 }
 ```
+
+The tokens are also Tailwind colours (`bg-surface`, `text-muted`, `border-separator`, `text-peach`, `bg-ok` …; see `tailwind.config.js`). The light semantic colours are darker than first planned so 13 px pills on their tinted fill pass AA.
+
+**Look:** Apple-style grouped cards (rounded `--r-md`, hairline `--separator` border, `--shadow-card`), list rows with separators instead of grids of bordered boxes, a translucent sticky top bar and an optional sticky bottom action bar. No decorative chrome on working screens.
 
 Every text/background pair MUST pass WCAG AA (≥4.5:1 for body, ≥3:1 for ≥24px text). An automated axe check runs in E2E.
 
 ### 16.3 Typography
 
 - **Silkscreen** (pixel): logo wordmark, scan-step counter, hero numbers in red-flag cards ("9 MILES"). Never for body text.
-- **Inter**: everything else. Body 16 px minimum on mobile; secondary 14 px; headings 20/24/32.
-- **JetBrains Mono**: DTC codes, part numbers, VIN.
+- **Inter**: everything else. Body 16 px minimum on mobile; secondary 15 px; footnotes 13 px; headings 20 (section) / 28–34 (page title).
+- **JetBrains Mono**: DTC codes, part numbers, VIN, URLs only (with `translate="no"`). Not for labels or buttons.
+- **Sentence case** for titles, labels and buttons ("New appraisal", "Create signed report"). No all-caps labels.
 - Numbers use `font-variant-numeric: tabular-nums` in tables.
 
 ### 16.4 Motion
@@ -1067,7 +1075,9 @@ Every text/background pair MUST pass WCAG AA (≥4.5:1 for body, ≥3:1 for ≥2
 
 `AppShell` (top bar with back, title, overflow), `BigButton`, `Button` (primary/secondary/ghost/danger), `Card`, `SeverityBadge` (icon + label + color), `FitmentBadge`, `LikelihoodMeter` (3 segments + label), `KindChip` (OEM/Aftermarket/Reman/Used/Demo data), `CodeChip` (mono, copyable), `StepList` (scan steps), `MonitorGrid`, `StatTile`, `MoneyRange` ("$470 – $2,140", expected bold), `Sheet` (bottom sheet on mobile, side panel on desktop), `Toggle`, `EmptyState`, `ErrorState` (title, message, primary action, secondary "Use demo car"), `Toast`, `QrCode`, `VinDisplay` (mono, groups 3-6-8, copy button), `Disclaimer`.
 
-Every interactive element: ≥44×44 px, visible focus ring (`2px solid var(--peach)`), and an accessible name.
+Built so far (`src/components/ui.tsx`): `PageShell` is the AppShell (top bar with back link and an `action` slot, large title, optional `subtitle` and sticky `footer` action bar); `Panel` (section title outside the card, `aside` count, `note` footnote, `flush` for lists); `Rows`/`Row` (list rows); `Stat` (small label–value tile for grids); `Field` (label–value list row); `StatTile`; `Pill` and `SeverityBadge`; `LikelihoodMeter` (3 segments + label); `Notice` (inline warn/info/bad banner); `CodeChip`; `VinDisplay`; `Loading`; `Spinner`; `ErrorState`; and the `primaryButton`/`secondaryButton`/`ghostButton`/`inputClass`/`labelClass` class strings.
+
+Every interactive element: ≥44×44 px, visible focus ring (`2px solid var(--focus-ring)`), and an accessible name. The root layout has a "Skip to content" link to `#main`.
 
 ### 16.6 Screens (mobile 390×844 first; desktop ≥1024 uses a centered 720 px column, and the diagnosis screen uses 2 columns)
 
