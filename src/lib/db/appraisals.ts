@@ -77,7 +77,7 @@ export type AppraisalSummary = {
 export type AppraisalPatch = Partial<
   Pick<
     Appraisal,
-    "status" | "scenarioId" | "vehicle" | "scan" | "redFlags" | "recalls" | "diagnosis" | "parts" | "selection" | "estimate" | "order" | "scanError"
+    "status" | "scenarioId" | "userOdometerKm" | "vehicle" | "scan" | "redFlags" | "recalls" | "diagnosis" | "parts" | "selection" | "estimate" | "order" | "scanError"
   >
 >;
 
@@ -171,6 +171,7 @@ export function listAppraisals(limit = 50, db: Db = getDb()): AppraisalSummary[]
 export function updateAppraisal(id: string, patch: AppraisalPatch, db: Db = getDb()): Appraisal | null {
   const set: Partial<Row> = { updatedAt: new Date().toISOString() };
   if (patch.status !== undefined) set.status = patch.status;
+  if (patch.userOdometerKm !== undefined) set.userOdometerKm = patch.userOdometerKm;
   if (patch.scenarioId !== undefined) set.scenarioId = patch.scenarioId;
   if (patch.vehicle !== undefined) set.vehicleJson = encodeOrNull(VehicleInfoSchema, patch.vehicle);
   if (patch.scan !== undefined) set.scanJson = encodeOrNull(ScanResultSchema, patch.scan);
