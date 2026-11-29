@@ -1,7 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+const KM_PER_MILE = 1.60934;
+
+type Display = { units: "imperial" | "metric"; currency: string; region: string };
+
+function currencySymbol(currency: string): string {
+  const part = new Intl.NumberFormat("en-CA", { style: "currency", currency, currencyDisplay: "narrowSymbol" })
+    .formatToParts(0)
+    .find((p) => p.type === "currency");
+  return part?.value ?? currency;
+}
 
 export default function NewAppraisal() {
   const router = useRouter();
@@ -10,6 +21,16 @@ export default function NewAppraisal() {
   const [customerFirstName, setCustomerFirstName] = useState("");
   const [baseValue, setBaseValue] = useState("");
   const [region, setRegion] = useState("");
+
+  // Display settings (units, currency, region) come from the server config; metric/CAD until it answers.
+  const [display, setDisplay] = useState<Display>({ units: "metric", currency: "CAD", region: "" });
+  useEffect(() => {
+    fetch("/api/config", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: Display | null) => d && setDisplay(d))
+      .catch(() => {});
+  }, []);
+  const imperial = display.units === "imperial";
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -22,7 +43,7 @@ export default function NewAppraisal() {
 
     try {
       const body = {
-        userOdometerKm: Number(odometer),
+        userOdometerKm: imperial ? Number(odometer) * KM_PER_MILE : Number(odometer),
         ...(customerFirstName.trim() && {
           customerFirstName: customerFirstName.trim(),
         }),
@@ -100,17 +121,17 @@ export default function NewAppraisal() {
                 id="odometer"
                 type="number"
                 min="1"
-                max="3000000"
+                max={imperial ? 1800000 : 3000000}
                 step="1"
                 required
                 value={odometer}
                 onChange={(event) => setOdometer(event.target.value)}
-                placeholder="e.g. 145000"
+                placeholder={imperial ? "e.g. 90000" : "e.g. 145000"}
                 className="min-h-14 w-full border border-[var(--border)] bg-[var(--bg)] px-4 pr-16 font-mono-code text-lg text-[var(--text)] outline-none transition-colors focus:border-[var(--peach)]"
               />
 
               <span className="absolute right-4 top-1/2 -translate-y-1/2 font-mono-code text-sm text-[var(--text-muted)]">
-                KM
+                {imperial ? "MI" : "KM"}
               </span>
             </div>
 
@@ -148,7 +169,7 @@ export default function NewAppraisal() {
 
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]">
-                $
+                {currencySymbol(display.currency)}
               </span>
 
               <input
@@ -183,7 +204,7 @@ export default function NewAppraisal() {
               maxLength={10}
               value={region}
               onChange={(event) => setRegion(event.target.value)}
-              placeholder="Optional"
+              placeholder={display.region ? `Optional (default ${display.region})` : "Optional"}
               className="min-h-12 w-full border border-[var(--border)] bg-[var(--bg)] px-4 text-[var(--text)] outline-none transition-colors focus:border-[var(--peach)]"
             />
           </div>
