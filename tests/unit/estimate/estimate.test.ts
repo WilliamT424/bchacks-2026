@@ -143,4 +143,27 @@ describe("edge cases", () => {
     const e = computeEstimate({ diagnosis: hero, parts: eur, settings: { ...settings, currency: "EUR" }, baseValue: 9000 });
     expect(e.tradeIn?.explanation[0]).toBe("P0420 repair (worn catalytic converter): about €820");
   });
+
+  it("counts manual lines in the totals and the offer, without shop supplies (issue #50)", () => {
+    const plain = computeEstimate({ diagnosis: hero, parts: heroParts, settings, baseValue: 9000 });
+    const manualLines = [{ label: "Two front tires", amount: 400 }, { label: "Windshield chip repair", amount: 89.5 }];
+    const e = computeEstimate({ diagnosis: hero, parts: heroParts, settings, baseValue: 9000, manualLines });
+    const manual = e.lines.filter((l) => l.kind === "manual");
+    expect(manual).toEqual([
+      { findingCode: "manual-1", label: "Two front tires", kind: "manual", low: 400, expected: 400, high: 400, note: "Added by the appraiser" },
+      { findingCode: "manual-2", label: "Windshield chip repair", kind: "manual", low: 89.5, expected: 89.5, high: 89.5, note: "Added by the appraiser" },
+    ]);
+    expect(e.totals.expected).toBe(plain.totals.expected + 489.5);
+    expect(e.totals.low).toBe(plain.totals.low + 489.5);
+    expect(e.lines.find((l) => l.kind === "supplies")).toEqual(plain.lines.find((l) => l.kind === "supplies"));
+    expect(e.tradeIn!.suggested).toBe(plain.tradeIn!.suggested - 489.5);
+    expect(e.tradeIn!.explanation).toContain("Two front tires: about $400");
+  });
+
+  it("gives a car with no fault codes a total and an offer from manual lines alone", () => {
+    const clean = { ...hero, findings: [] };
+    const e = computeEstimate({ diagnosis: clean, parts: [], settings: { ...settings, applyReserve: false }, baseValue: 9000, manualLines: [{ label: "Four tires", amount: 800 }] });
+    expect(e.totals).toEqual({ low: 800, expected: 800, high: 800 });
+    expect(e.tradeIn).toMatchObject({ base: 9000, suggested: 8200, deduction: 800, explanation: ["Four tires: about $800"] });
+  });
 });

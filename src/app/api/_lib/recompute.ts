@@ -28,6 +28,7 @@ export function recompute(appraisal: Appraisal, selection: Selection): { estimat
     parts,
     selectedCauses: selection.selectedCauses,
     overrides: selection.orderOverrides,
+    manualLines: selection.manualLines,
     baseValue: appraisal.baseValueCents === null ? null : appraisal.baseValueCents / 100,
     settings: {
       laborRate: selection.laborRate ?? config.LABOR_RATE,

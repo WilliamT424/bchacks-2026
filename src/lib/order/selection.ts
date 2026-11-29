@@ -15,5 +15,12 @@ export const SelectionSchema = z.object({
   // Estimate settings chips (S6). Omitted → config defaults; reserve follows the red flags.
   laborRate: z.number().positive().max(1000).optional(),
   includeReserve: z.boolean().optional(),
+  // Repairs the scan can't see (tires, glass, paint): a label and an all-in amount in the configured
+  // currency. Counted in the totals and the suggested offer (issue #50).
+  manualLines: z
+    .array(z.object({ label: z.string().trim().min(1).max(80), amount: z.number().positive().max(1_000_000) }))
+    .max(20)
+    .optional(),
 });
+export type ManualLine = NonNullable<Selection["manualLines"]>[number];
 export type Selection = z.infer<typeof SelectionSchema>;
