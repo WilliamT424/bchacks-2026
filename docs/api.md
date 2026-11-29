@@ -159,10 +159,11 @@ Errors: `400 invalid_request` (not a valid ScanResult), `404 not_found`.
 
 ### PUT /api/appraisals/:id/scan-status
 
-Body: `{ status: "scanning" | "scan_failed", error?: { code, message, step?, action? } }`. Call it with
+Body: `{ status: "scanning" | "scan_failed" | "cancelled", error?: { code, message, step?, action? } }`. Call it with
 `scanning` when a Bluetooth scan starts and with `scan_failed` when it fails before there is a result. Use a
 catalog code (`scanErrorFor(err)` builds `{ code, message, action }` from a thrown error). `scanning` clears a
 stored error; `scan_failed` without `error` stores the generic `scan_failed` one. Earlier scan data is kept.
+Send `cancelled` when the user leaves mid-scan: the status goes back to what the stored data shows (`draft` with no scan).
 
 `200 { id, status, scanError: { code, message, step?, action?, at } | null }`. Errors: `400 invalid_request`, `404 not_found`.
 
