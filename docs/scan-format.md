@@ -61,7 +61,7 @@ bitmask, `NO DATA`, or a `7F` negative response) gives `null` or a missing key, 
 | `odometer.pidKm` | number \| null | `01A6` (newer cars only), km |
 | `odometer.userKm` | number | the dashboard reading the dealer typed, **in km** (same as the appraisal's `userOdometerKm`) |
 | `engineRunning` | boolean \| null | rpm > 300; null if rpm wasn't read |
-| `errors` | `{ step, code, message }[]` | non-fatal step failures; use catalog codes (`scanErrorFor(err)` in `src/lib/errors/catalog.ts`) |
+| `errors` | `{ step, code, message }[]` | non-fatal step failures; use catalog codes (`scanErrorFor(err)` in `src/lib/errors/catalog.ts`). A module whose answer was broken while another's was kept is recorded too, once per step, with its header in the message |
 | `complete` | boolean | false when the scan stopped early (e.g. Bluetooth dropped) |
 | `rawLog?` | string[] | optional transcript, see above |
 
