@@ -10,14 +10,24 @@ import { appraisalSteps, factsFor, NO_FACTS, type StepFacts, type StepId } from 
 
 type AppraisalFacts = Parameters<typeof factsFor>[0];
 
+// What the last screen learned, so the bar doesn't grey out and fill in again on every step (issue #130).
+const seen = new Map<string, StepFacts>();
+
 export function StepBar({ appraisalId, current }: { appraisalId: string; current: StepId }) {
-  const [facts, setFacts] = useState<StepFacts>(NO_FACTS);
+  const [facts, setFacts] = useState<StepFacts>(() => seen.get(appraisalId) ?? NO_FACTS);
   useEffect(() => {
     let cancelled = false;
     api<AppraisalFacts>(`/appraisals/${appraisalId}`)
-      .then((a) => !cancelled && setFacts(factsFor(a)))
+      .then((a) => {
+        const next = factsFor(a);
+        seen.set(appraisalId, next);
+        if (!cancelled) setFacts(next);
+      })
       // Without the appraisal only Scan (always there) and the current step are shown as available.
-      .catch(() => undefined);
+      .catch(() => {
+        seen.delete(appraisalId);
+        if (!cancelled) setFacts(NO_FACTS);
+      });
     return () => {
       cancelled = true;
     };
