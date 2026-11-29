@@ -41,6 +41,9 @@ export const SignedReportPayloadSchema = z.strictObject({
     }),
   ),
   scanComplete: z.boolean(),
+  // The door-jamb VIN and whether it matches vinFromEcu (null when the car reported no VIN). Optional, so
+  // reports signed before it existed still validate and verify (issue #42).
+  bodyVin: z.strictObject({ value: z.string(), source: z.enum(["barcode", "typed"]), matchesEcu: z.boolean().nullable() }).optional(),
   offer: z
     .strictObject({ currency: z.string(), base: z.number(), suggested: z.number(), deduction: z.number(), explanation: z.array(z.string()) })
     .optional(),
@@ -96,6 +99,10 @@ export function buildSignedPayload(appraisal: Appraisal, opts: PayloadOptions): 
     })),
     scanComplete: scan.complete,
   };
+  if (appraisal.bodyVin) {
+    const ecu = payload.vinFromEcu;
+    payload.bodyVin = { value: appraisal.bodyVin.value, source: appraisal.bodyVin.source, matchesEcu: ecu ? ecu === appraisal.bodyVin.value : null };
+  }
   if (opts.showOffer && tradeIn && appraisal.estimate) {
     payload.offer = {
       currency: appraisal.estimate.currency,

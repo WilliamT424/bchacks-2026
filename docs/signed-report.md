@@ -11,6 +11,8 @@ public key (`GET /api/report-key`), and checks the signature itself. An edited c
   odometer plus the odometer PID if the car reports one, codes by kind, MIL status, readiness monitors,
   reset evidence (distance, warm-ups and time since codes were cleared), red flags with their evidence, and
   whether the scan came from the demo car. Never the customer's name. Offer math only if the dealer asks.
+  Optional `bodyVin` (`{ value, source, matchesEcu }`): the door-jamb VIN and whether it matches the VIN from
+  the car's computer. It is only there when one was entered, so reports signed before it existed still verify.
 - **Canonical JSON** (`src/lib/report/canonical.ts`): keys sorted at every level, no whitespace. The
   browser and the server produce the same bytes.
 - **Signature**: ECDSA P-256 with SHA-256, raw `r||s` (IEEE P1363) encoding, base64url. That is exactly

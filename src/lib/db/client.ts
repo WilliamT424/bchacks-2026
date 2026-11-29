@@ -28,7 +28,8 @@ CREATE TABLE IF NOT EXISTS appraisals (
   selected_causes_json TEXT NULL,
   order_json TEXT NULL,
   scenario_id TEXT NULL,
-  scan_error_json TEXT NULL
+  scan_error_json TEXT NULL,
+  body_vin_json TEXT NULL
 );
 CREATE INDEX IF NOT EXISTS appraisals_created_at ON appraisals (created_at);
 CREATE TABLE IF NOT EXISTS share_tokens (
@@ -61,6 +62,7 @@ CREATE TABLE IF NOT EXISTS parts_cache (
 // an older ./data/app.db gets them here (or run `npm run db:reset`).
 const ADDED_COLUMNS: Array<{ table: string; column: string; type: string }> = [
   { table: "appraisals", column: "scan_error_json", type: "TEXT NULL" },
+  { table: "appraisals", column: "body_vin_json", type: "TEXT NULL" },
 ];
 
 function addMissingColumns(sqlite: Database.Database): void {

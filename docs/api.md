@@ -145,6 +145,16 @@ Typed-in vehicle when the VIN can't be read or decoded. Body: `{ year, make, mod
 Stored with `source: "manual"` (a later scan keeps it), refreshes recalls and red flags.
 `200 { vehicle, recalls, redFlags, notices }`. Errors: `400`, `404 not_found`.
 
+### PUT /api/appraisals/:id/body-vin · DELETE
+
+The VIN from the door-jamb label. Body: `{ vin, source: "barcode" | "typed" }`. Spaces, dashes and the leading `I`
+some door barcodes carry are removed, then it must be 17 VIN characters. A later scan keeps it.
+`200 { bodyVin: { value, source, at }, check: { status: "match" | "mismatch" | "no_ecu_vin", bodyVin, ecuVin, message } }`.
+`message` is neutral: a mismatch says a replaced engine computer or a mis-read label can also cause it.
+GET `/api/appraisals/:id` returns the same `check` as `bodyVinCheck` (null until a door VIN is saved), and a signed
+report issued afterwards carries `bodyVin: { value, source, matchesEcu }`. `DELETE` → `204` removes it.
+Errors: `400 invalid_request`, `404 not_found`.
+
 ### POST /api/appraisals/:id/diagnose
 
 No body. Mock fixture in `AI_MODE=mock`, a live answer (cached) in `AI_MODE=live`; any AI problem falls back to
