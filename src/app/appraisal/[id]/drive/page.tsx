@@ -21,7 +21,7 @@ const clockText = (ms: number) => `${Math.floor(ms / 60_000)}:${String(Math.floo
 
 type Shell = { title: string; back: { href: string; label: string } };
 
-function Recorder({ drive, units, shell }: { drive: DemoDrive; units: Units; shell: Shell }) {
+function Recorder({ drive, units, scannedAt, shell }: { drive: DemoDrive; units: Units; scannedAt: string; shell: Shell }) {
   const [recording, setRecording] = useState(false);
   const [sample, setSample] = useState<DriveSample | null>(null);
   const [codes, setCodes] = useState<string[]>([]);
@@ -126,7 +126,7 @@ function Recorder({ drive, units, shell }: { drive: DemoDrive; units: Units; she
           The recording failed. Start it again.
         </Notice>
       )}
-      {result && !recording && <DriveResults recording={result} units={units} />}
+      {result && !recording && <DriveResults recording={result} units={units} scannedAt={scannedAt} />}
     </PageShell>
   );
 }
@@ -148,7 +148,7 @@ export default function DrivePage() {
   const drive = data?.scan?.transport === "mock" ? demoDriveForVin(data.scan.vin.value) : undefined;
   const shell: Shell = { title: "Test drive", back: { href: `/appraisal/${id}/findings`, label: "Findings" } };
 
-  if (data && drive) return <Recorder drive={drive} units={data.units} shell={shell} />;
+  if (data?.scan && drive) return <Recorder drive={drive} units={data.units} scannedAt={data.scan.finishedAt} shell={shell} />;
 
   let body: ReactNode;
   if (error) body = <ErrorState error={error} onRetry={load} />;

@@ -1217,6 +1217,7 @@ Every interactive element: ≥44×44 px, visible focus ring (`2px solid var(--fo
 **S12 – Test drive** (P1)
 - A start/stop recording screen with elapsed time and a few live values.
 - Afterwards, findings in plain words, sorted by severity, each with its evidence.
+- Above the findings, "Idle and rolling": the first reading with the car stopped and the engine running, and the fastest later reading (20 km/h or more) of the same drive. Coolant, voltage and fuel trims show both values and the change, with no verdict. A value either reading lacks is listed with the reason. It appears only after recording stops.
 - Demo mode plays the scripted drives.
 
 ### 16.7 Copy deck (examples; keep the tone)
