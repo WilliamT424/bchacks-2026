@@ -69,3 +69,6 @@ describe("errorForLine for numbered ELM327 errors", () => {
 ## Done when
 - `npm run check` passes, including the fixed test above (already written for you; don't edit it).
 - The only file you change is `src/lib/obd/parse.ts`.
+
+## Claimed
+By `desktop` at 2026-11-29 00:04.
