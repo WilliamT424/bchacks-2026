@@ -9,7 +9,7 @@ import { RepairProofPanel } from "@/components/RepairProofPanel";
 import { ReportFacts } from "@/components/ReportFacts";
 import { ReportPhotos } from "@/components/ReportPhotos";
 import { SaveAsPdf } from "@/components/SaveAsPdf";
-import { ErrorState, Loading, Notice, PageShell, Panel } from "@/components/ui";
+import { ErrorState, Loading, Notice, PageShell, Panel, Row, Rows } from "@/components/ui";
 import { VerifyBanner, type Verdict } from "@/components/VerifyBanner";
 import { SignedReportPayloadSchema, type SignedReportPayload } from "@/lib/report/payload";
 import { checkReportInBrowser, type PublicJwk } from "@/lib/report/verifyBrowser";
@@ -114,6 +114,15 @@ export default function VerifyPage() {
             </div>
           )}
           {result.report && result.verdict.status === "verified" && result.report.photos && <ReportPhotos reportId={reportId} />}
+          {result.report?.vinFromEcu && result.verdict.status === "verified" && (
+            <div className="print:hidden">
+              <Panel flush>
+                <Rows>
+                  <Row href={`/verify/${reportId}/history`} label="Scan history for this car" detail="Other signed scans with the same VIN" />
+                </Rows>
+              </Panel>
+            </div>
+          )}
           {result.report && <ReportFacts report={result.report} />}
         </>
       )}
