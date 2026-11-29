@@ -410,3 +410,10 @@ exports[`selection for the demo scenarios > misfire-f150 assembles a stable prom
   ],
 }
 `;
+
+exports[`selection for the demo scenarios > repaired-jetta assembles a stable prompt 1`] = `
+{
+  "chars": 6949,
+  "sections": [],
+}
+`;
