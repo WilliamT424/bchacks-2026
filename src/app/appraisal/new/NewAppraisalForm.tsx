@@ -3,9 +3,10 @@
 import { ChevronsUpDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { api, ApiFailure, asFailure } from "@/components/api";
 import { type DistanceUnit, odometerToKm } from "@/components/format";
 import { REGION_GROUPS, regionDefault } from "@/components/regions";
-import { inputClass, labelClass, Notice, PageShell, Panel, primaryButton, Spinner } from "@/components/ui";
+import { ErrorState, inputClass, labelClass, PageShell, Panel, primaryButton, Spinner } from "@/components/ui";
 
 function currencySymbol(currency: string): string {
   const part = new Intl.NumberFormat("en-CA", { style: "currency", currency, currencyDisplay: "narrowSymbol" })
@@ -28,12 +29,12 @@ export function NewAppraisalForm({ defaultUnit, currency, defaultRegion }: Props
   const [region, setRegion] = useState(preset.value);
 
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<ApiFailure | null>(null);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    setError("");
+    setError(null);
     setLoading(true);
 
     try {
@@ -48,25 +49,11 @@ export function NewAppraisalForm({ defaultUnit, currency, defaultRegion }: Props
         ...(region && { region }),
       };
 
-      const response = await fetch("/api/appraisals", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(body),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        setError(data.error?.message || "Failed to create appraisal.");
-        return;
-      }
-
-      router.push(`/appraisal/${data.id}/connect`);
-    } catch {
-      setError("Couldn't create appraisal. Please try again.");
-    } finally {
+      const created = await api<{ id: string }>("/appraisals", "POST", body);
+      // Stays busy until the next screen replaces this one, so a second tap can't make a second appraisal.
+      router.push(`/appraisal/${created.id}/connect`);
+    } catch (err) {
+      setError(asFailure(err));
       setLoading(false);
     }
   }
@@ -215,11 +202,7 @@ export function NewAppraisalForm({ defaultUnit, currency, defaultRegion }: Props
           </label>
         </Panel>
 
-        {error && (
-          <Notice tone="bad" role="alert">
-            {error}
-          </Notice>
-        )}
+        {error && <ErrorState error={error} />}
       </form>
     </PageShell>
   );
