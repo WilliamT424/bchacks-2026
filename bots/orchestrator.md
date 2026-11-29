@@ -78,3 +78,6 @@ and serve the demo or the team's direction: don't pad the queue with noise.
 - 2026-11-28 18:48 MST (a second Claude session, at the user's request): added 2000-110 to 2000-140,
   requeued 020, 040 and 070, added the queue rule. Runs for 040, 060 and 070 ended with Cline's
   `[abort] aborted by another client`; check the worker machines. 060 is left in `tasks/failed/` for review.
+- 2026-11-28 18:55 MST (second session): `aborted by another client` is Cline's loop detector (cline/cline issue
+  15138), not the machines. `bot.py` now warns the coder, retries once and labels the failure. Workers must
+  restart to get it; then requeue 060 and 090.

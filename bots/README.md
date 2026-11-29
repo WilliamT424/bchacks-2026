@@ -99,6 +99,10 @@ If Cline reports a setup problem (not logged in, LM Studio not running, no model
 account instead of LM Studio. Run `cline auth`, choose LM Studio (base URL `http://localhost:1234`), check that
 `cline "say hello"` answers, and restart the worker.
 
+If the output ends with `[abort] aborted by another client`, nothing else interrupted the run. Cline's loop detector
+stopped a model that kept making the same call. The worker retries that task once in a fresh session. If it gets stuck
+again, the task fails with a note saying so.
+
 ## Safety
 
 The worker lets Cline run **any shell command without asking**. The script's limits on which files get

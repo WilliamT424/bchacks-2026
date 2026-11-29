@@ -44,6 +44,12 @@ SETUP_ERROR = re.compile(
     r"^\s*error:?\s.*(?:unauthori[sz]ed|re-?authenticate|not logged in|api key|ECONNREFUSED|"
     r"connection (?:refused|error)|model (?:is )?not (?:found|loaded))", re.M | re.I)
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
+# Cline stops a run when the model keeps making the same tool call, and reports it with this misleading line.
+LOOP_ABORT = re.compile(r"^\s*\[abort\] aborted by another client", re.M)
+LOOP_NOTE = ("The model got stuck repeating itself on both attempts (Cline prints this as "
+             "\"aborted by another client\").")
+RETRY_NOTE = ("An earlier attempt got stuck repeating the same step. Its files may already be there. "
+              "Run `npm run check` first, then fix what it reports.\n\n")
 
 
 class SetupError(Exception):
@@ -54,6 +60,11 @@ def setup_problem(cline_output):
     """The Cline error line that shows a setup problem, or None."""
     match = SETUP_ERROR.search(ANSI.sub("", cline_output or ""))
     return match.group(0).strip() if match else None
+
+
+def got_stuck(cline_output):
+    """True if the run ended because Cline's loop detector stopped it. Only the end of the output counts."""
+    return bool(LOOP_ABORT.search(ANSI.sub("", cline_output or "")[-300:]))
 
 
 SETUP_HELP = ("Run `cline auth`, choose LM Studio with base URL http://localhost:1234 and the loaded model, "
@@ -207,6 +218,10 @@ def run_cline(task, minutes):
         "- Follow AGENTS.md. PLAN.md is large: read only the sections the task names.\n"
         "- Make the smallest change that satisfies 'Done when'.\n"
         "- Do not run git commands. Commits are handled for you.\n"
+        "- A file the task says to create does not exist yet. Write it early, then run `npm run check` and fix "
+        "what it reports.\n"
+        "- Never repeat a command or file read that gave the same result. Try something different: Cline stops "
+        "the run after a few identical calls.\n"
         f"- Do not edit {', '.join(PROTECTED)}.\n"
         "- Do not touch files outside this repository.\n"
         "- Update README.md if setup, structure, or behaviour changes.\n"
@@ -344,6 +359,10 @@ def work_once(args):
     git("checkout", "-qb", branch)
     write_fixed_files(task)
     cline_out = run_cline(task, args.minutes)
+    if got_stuck(cline_out):  # a fresh session usually starts without the habit that trapped the last one
+        log(f"the model got stuck in a loop on {slug}, trying once more")
+        write_fixed_files(task)
+        cline_out = run_cline(RETRY_NOTE + task, args.minutes)
     problem = setup_problem(cline_out)
     if problem:  # the task was never tried: give it back rather than marking it failed
         return_task(claimed.name, slug, args.name)
@@ -385,6 +404,8 @@ def work_once(args):
     else:
         where = f"Code is on `{branch}`." if changed else "No branch."
         note = f"{where} Worker: `{args.name}`.\n\n```\n{output}\n```"
+        if got_stuck(cline_out):
+            note = f"{LOOP_NOTE} {note}"
         if cline_out:  # tells the orchestrator why, e.g. when the agent changed no files
             note += "\n\nEnd of the Cline output:\n\n```\n" + cline_out.replace("```", "'''") + "\n```"
         finish(task_path, FAILED, note)
