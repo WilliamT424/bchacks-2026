@@ -118,6 +118,7 @@ New York DMV page; the per-test `hint`s are not taken from a cited page.
 | `scan` | `ScanResult \| null` | PUT scan |
 | `vehicle` | `VehicleInfo \| null` | VIN decoded or typed in (stays null if the VIN can't be read) |
 | `recalls` | `Recall[] \| null` | recalls were looked up (`null`: not checked; `[]`: none listed) |
+| `recallsCheckedAt` | `string \| null` | when the list was fetched from its source (a cached list keeps that time); null if not checked, or stored before this was kept |
 | `redFlags` | `RedFlag[] \| null` | PUT scan (sorted high → info) |
 | `confidence` | `{ level: "low"\|"medium"\|"high", label, why: string[] (≤ 2) } \| null` | PUT scan |
 | `headline` | `{ dealer: string, customer: string } \| null` | PUT scan |

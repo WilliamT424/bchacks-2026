@@ -29,7 +29,7 @@ export function requireScenario(id: string): DemoScenario {
 export async function demoAppraisal(scenario: DemoScenario, now: Date): Promise<Appraisal> {
   const scan = demoScanAt(scenario, now);
   if (!scan) throw apiError("scan_required", "This demo scenario has no scan result, so it can't have a report.");
-  const { vehicle, recalls } = await enrichScan(scan, null, DEMO_ENRICH);
+  const { vehicle, recalls, recallsCheckedAt = null } = await enrichScan(scan, null, DEMO_ENRICH);
   const iso = now.toISOString();
   return {
     id: `demo-${scenario.id}`,
@@ -45,6 +45,7 @@ export async function demoAppraisal(scenario: DemoScenario, now: Date): Promise<
     scan,
     redFlags: evaluateRedFlags(scan, vehicle, recalls),
     recalls,
+    recallsCheckedAt,
     diagnosis: null,
     parts: null,
     selection: null,
