@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronRight, Copy, FileJson, FileText, PenLine, Radio, RotateCcw, ShieldCheck } from "lucide-react";
+import { Check, ChevronRight, Copy, FileJson, FileText, PenLine, Radio, RotateCcw, ShieldCheck, Sticker } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { QrCode } from "@/components/QrCode";
@@ -135,6 +135,14 @@ export function SignedReport({ state }: { state: SignedReportState }) {
                   <FileText size={22} aria-hidden />
                 </span>
                 Save as PDF
+              </Link>
+            </li>
+            <li>
+              <Link href={`/verify/${report.reportId}/sticker`} className={actionRow}>
+                <span className={actionIcon}>
+                  <Sticker size={22} aria-hidden />
+                </span>
+                Window sticker
               </Link>
             </li>
             <li>

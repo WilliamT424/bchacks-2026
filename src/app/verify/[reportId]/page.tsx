@@ -67,6 +67,11 @@ export default function VerifyPage() {
           {result.report && result.verdict.status === "verified" && <SaveAsPdf reportId={reportId} />}
           {result.report && result.verdict.status === "verified" && before && <RepairProofPanel reportId={reportId} beforeId={before} />}
           {result.report && result.verdict.status === "verified" && (
+            <Link href={`/verify/${encodeURIComponent(reportId)}/sticker`} className={`${secondaryButton} w-full print:hidden`}>
+              Print a window sticker
+            </Link>
+          )}
+          {result.report && result.verdict.status === "verified" && (
             <Panel title="What to ask the seller" flush>
               <ul className="ios-rows">
                 {sellerQuestions(result.report).map((q) => (
