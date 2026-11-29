@@ -30,6 +30,7 @@ type AppraisalSummary = {
   createdAt: string;
   updatedAt: string;
   status: string;
+  customerFirstName: string | null;
   userOdometerKm: number;
   scenarioId: string | null;
   vehicle: {
@@ -284,7 +285,7 @@ export default function Home() {
                       type="search"
                       value={filter.query}
                       onChange={(event) => setFilter({ ...filter, query: event.target.value })}
-                      placeholder="Search year, make or model…"
+                      placeholder="Search year, make, model or name…"
                       className={`${inputClass} rounded-[12px] border-separator bg-surface pl-10`}
                     />
                   </label>
@@ -342,6 +343,7 @@ export default function Home() {
                         }
                         detail={
                           <span className="tnum">
+                            {appraisal.customerFirstName && `${appraisal.customerFirstName} · `}
                             {odometerText(appraisal.userOdometerKm, units)} · {formatDate(appraisal.createdAt)}
                           </span>
                         }

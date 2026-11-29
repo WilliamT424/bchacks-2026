@@ -71,14 +71,16 @@ describe("appraisals repository", () => {
   });
 
   it("lists newest first with summary fields", () => {
-    const first = createAppraisal({ userOdometerKm: 1 }, "US", handle.db);
+    const first = createAppraisal({ userOdometerKm: 1, customerFirstName: "Priya" }, "US", handle.db);
     const second = createAppraisal({ userOdometerKm: 2 }, "US", handle.db);
     // Force distinct timestamps so ordering doesn't depend on clock resolution.
     handle.sqlite.prepare("UPDATE appraisals SET created_at = ? WHERE id = ?").run("2026-01-01T00:00:00.000Z", first.id);
     handle.sqlite.prepare("UPDATE appraisals SET created_at = ? WHERE id = ?").run("2026-01-02T00:00:00.000Z", second.id);
     const list = listAppraisals(50, handle.db);
     expect(list.map((a) => a.id)).toEqual([second.id, first.id]);
-    expect(list[0]).toMatchObject({ flagCounts: { high: 0, medium: 0, info: 0 }, dtcCount: 0, vehicle: null });
+    expect(list[0]).toMatchObject({ flagCounts: { high: 0, medium: 0, info: 0 }, dtcCount: 0, vehicle: null, customerFirstName: null });
+    // The dealer's own list shows the first name (issue #29).
+    expect(list[1].customerFirstName).toBe("Priya");
     expect(listAppraisals(1, handle.db)).toHaveLength(1);
   });
 
