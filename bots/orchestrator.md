@@ -51,6 +51,11 @@ The orchestrator merges the frontend branch into `overnight` whenever it moves. 
 | 2000-090 Drive rule: codes came back | S | queued |
 | 2000-100 Drive rule: unsteady idle | S | queued |
 
+## Keep the queue full
+Every loop run, leave at least 8 tasks in `tasks/todo/`, at least 6 of them Size S, so no worker waits.
+Review failures first and requeue what is still needed, then write new tasks. Each must meet the rules below
+and serve the demo or the team's direction: don't pad the queue with noise.
+
 ## How tasks are written
 - One task touches one or two new files. It names the files to read, the exact signatures, and the expected values.
 - For S tasks the orchestrator writes the test itself as a `## Fixed file`, so passing the gate proves correctness.
@@ -70,3 +75,6 @@ The orchestrator merges the frontend branch into `overnight` whenever it moves. 
   ("Unauthorized"), so 2000-020 failed untried and 2000-040 was orphaned (requeued). bot.py now returns such tasks
   and stops the worker, and checks Cline at startup. Withdrew a planner UI task the desktop had claimed and deleted a
   planner task that would have overwritten pids.ts. laptop-a is working (claimed 2000-060).
+- 2026-11-28 18:48 MST (a second Claude session, at the user's request): added 2000-110 to 2000-140,
+  requeued 020, 040 and 070, added the queue rule. Runs for 040, 060 and 070 ended with Cline's
+  `[abort] aborted by another client`; check the worker machines. 060 is left in `tasks/failed/` for review.
