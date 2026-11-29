@@ -46,6 +46,7 @@ What stays: plug in, scan, red flags (the "codes cleared 9 miles ago" reveal ope
 - **Design tokens:** `src/styles/tokens.css` (PLAN §16.2) and `src/styles/globals.css`. Fonts are self-hosted: Inter (UI), JetBrains Mono (codes, VIN, part numbers), Silkscreen (logo and hero numbers only).
 - **Pages that work (demo mode):** `/`, `/appraisal/new`, `/appraisal/[id]/{connect,scan,findings,diagnosis,estimate}` (the signed report and QR code are on findings), `/verify/[reportId]`, `/verify` (check a copy), `/settings` (device card only).
 - **Pages still empty placeholders:** `/appraisal/[id]/order` and `/r/[token]`.
+- **Test drive:** `/appraisal/[id]/drive` (linked from findings) records the scripted demo drives of the Jetta and Civic and shows the findings. Results aren't saved, and real cars aren't supported yet.
 - **Shared components:** `src/components` (`api.ts` for calls and errors, `ui.tsx`, `format.ts`, `QrCode`, `ReportFacts`, `VerifyBanner`). Reuse them for new screens.
 - **Not built yet:** Bluetooth connection; Playwright tests.
 - **Helpers you can import:**

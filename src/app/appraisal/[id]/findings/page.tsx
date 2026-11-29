@@ -220,6 +220,10 @@ export default function FindingsPage() {
         <SignedReport appraisalId={id} />
       </div>
 
+      <Link href={`/appraisal/${id}/drive`} className={`${secondaryButton} w-full`}>
+        TEST DRIVE
+      </Link>
+
       <Link href={`/appraisal/${id}/connect`} className="inline-flex min-h-11 items-center font-mono-code text-xs underline">
         SCAN AGAIN
       </Link>

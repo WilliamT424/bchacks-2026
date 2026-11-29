@@ -1,0 +1,20 @@
+import type { DriveFinding, DriveRecording } from "../types";
+
+export function checkOverheat(recording: DriveRecording): DriveFinding | null {
+  const temps = recording.samples.flatMap((s) => (s.coolantC === undefined ? [] : [{ t: s.t, c: s.coolantC }]));
+  if (temps.length === 0) return null;
+
+  // The first time the peak was reached.
+  const peak = temps.reduce((best, s) => (s.c > best.c ? s : best));
+  if (peak.c < 110) return null;
+
+  const minutes = Math.round((peak.t - recording.samples[0].t) / 60000);
+  return {
+    id: "DRIVE-OVERHEAT",
+    severity: "high",
+    title: "Engine ran hot",
+    detail: `The coolant reached ${peak.c} °C, ${minutes} minutes into the drive. Above 110 °C risks engine damage.`,
+    likelyCause: "Often low coolant, a failing water pump, a stuck thermostat or a blocked radiator.",
+    evidence: [{ label: "Highest coolant temperature", value: `${peak.c} °C` }],
+  };
+}
