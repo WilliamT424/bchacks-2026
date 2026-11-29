@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Protects test-drive narration (docs/ai-skill.md): findings from the real drive rules fit the input schema,
+// Protects test-drive narration (docs/ai.md): findings from the real drive rules fit the input schema,
 // the AI must write exactly one point per given finding (unknown ones dropped, missing ones repaired), banned
 // words are rewritten, and mock mode or any AI problem gives the template.
 

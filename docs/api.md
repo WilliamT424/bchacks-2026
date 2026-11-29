@@ -207,7 +207,7 @@ the knowledge base, never an error. `200 DiagnosisResult`:
 `{ source: "ai"|"fixture"|"kb-fallback", model: string|null, promptVersion, createdAt, cached, notice: string|null, unverifiedCodes: string[], warnings: string[], diagnosis: Diagnosis }`.
 Show `notice` when it isn't null (demo or offline). Clears parts, selection, estimate and order.
 `promptVersion` is `diagnose-v3+trade-in-appraisal@…` when the appraisal skill is on (`AI_SKILL`, see
-[ai-skill.md](ai-skill.md)), `diagnose-v2` when it is off.
+[ai.md](ai.md)), `diagnose-v2` when it is off.
 Errors: `404 not_found`, `409 scan_required`.
 
 ### GET · POST · DELETE /api/appraisals/:id/chat
@@ -279,7 +279,7 @@ it is `[]`: the chat needs a scan first. Errors: `404 not_found`.
 
 ### POST /api/appraisals/:id/drive/narrate
 
-Plain-English narration of a recorded test drive, from the appraisal skill ([ai-skill.md](ai-skill.md)). The
+Plain-English narration of a recorded test drive, from the appraisal skill ([ai.md](ai.md)). The
 phone runs the drive rules (`src/lib/drive`) and sends what they produced. Body:
 `{ summary: { minutes, distanceKm, maxSpeedKph: number|null, maxCoolantC: number|null, codesSeen: string[] }, findings: DriveFinding[] }`
 (at most 12 findings). The AI writes one point per finding and never adds one; mock mode and any AI problem give a
@@ -397,7 +397,7 @@ them. Poll every few seconds and hide the code when answers stop (`handoverScree
 ### GET /api/reports/:reportId/explain · GET /api/report/:token/explain
 
 A plain-English "what this report means" for the verify page (by report id) and the customer report (by share
-token), from the appraisal skill ([ai-skill.md](ai-skill.md)). Never an AI error: mock mode (`AI_MODE=mock`) and
+token), from the appraisal skill ([ai.md](ai.md)). Never an AI error: mock mode (`AI_MODE=mock`) and
 any AI problem give a standard explanation built from the copy deck. `200 ReportExplanationResult`:
 `{ source: "ai"|"template", model: string|null, promptVersion, createdAt, cached, notice: string|null, label, explanation: { summary, points: string[], askTheSeller: string[] } }`.
 Always show `label` next to it ("AI explanation of this report. It is not part of the signed report."): the

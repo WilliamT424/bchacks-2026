@@ -43,7 +43,7 @@ export type DiagnoseOptions = {
   db?: Db;
   now?: Date;
   timeoutMs?: number;
-  // Use the trade-in appraisal skill (docs/ai-skill.md) instead of the short v2 prompt. Default: AI_SKILL.
+  // Use the trade-in appraisal skill (docs/ai.md) instead of the short v2 prompt. Default: AI_SKILL.
   skill?: boolean;
   // Called with the usage of every live response (the eval reports cost and cache hits with it).
   onUsage?: (usage: Anthropic.Usage) => void;

@@ -1,6 +1,6 @@
 // LIVE AI diagnosis eval (PLAN.md §13.7). Human-run only: it calls the real API and costs money.
 // Never run it in tests. Usage: npm run eval:ai   (needs Anthropic credentials, e.g. ANTHROPIC_API_KEY)
-// A/B the appraisal skill (docs/ai-skill.md): npm run eval:ai -- --skill off   (default: AI_SKILL, else on)
+// A/B the appraisal skill (docs/ai.md): npm run eval:ai -- --skill off   (default: AI_SKILL, else on)
 // Pass bar: 100% schema-valid AI answers, >= 80% of expected cause keywords, 0 part numbers or URLs.
 // Writes artifacts/eval-ai-<date>-skill-<on|off>.md and a .json with every answer for a manual read.
 import fs from "node:fs";
