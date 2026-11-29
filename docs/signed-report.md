@@ -53,6 +53,12 @@ public key (`GET /api/report-key`), and checks the signature itself. An edited c
   makes faking harder, not impossible: a modified app could fake the log as well as the values.
 - Demo-car scans are signed too, but carry `demo: true` so the verify page can say so.
 
+## Listing summary
+
+**Copy for your listing** on the signed report panel shares (or copies) two lines built only from the signed payload
+(`src/lib/report/listing.ts`): date, fault codes, self-tests, whether codes or the battery were reset recently, any
+other warnings, and the verify link. Facts cannot be left out, and demo reports start with "DEMO DATA".
+
 ## Link preview card
 
 A shared verify link shows a preview card (`src/app/verify/[reportId]/opengraph-image.tsx`, words from
